@@ -640,6 +640,8 @@ function renderMixChart(D, cy, base, focusName){
     const yf = y(f), yt = y(t);
     if (f > 0) svg += `<path d="M${cx-bw/2},${H-Bm} V${yf+ (rest>0?0:4)} ${rest>0?'':`Q${cx-bw/2},${yf} ${cx-bw/2+4},${yf} H${cx+bw/2-4} Q${cx+bw/2},${yf} ${cx+bw/2},${yf+4}`} H${cx+bw/2} V${H-Bm} Z" fill="var(--focus)"/>`;
     if (rest > 0) { const top = yt, bot = yf - (f > 0 ? 2 : 0); if (bot - top > 0.5) svg += `<path d="M${cx-bw/2},${bot} V${top+4} Q${cx-bw/2},${top} ${cx-bw/2+4},${top} H${cx+bw/2-4} Q${cx+bw/2},${top} ${cx+bw/2},${top+4} V${bot} Z" fill="var(--rest)"/>`; }
+    if (t > 0) svg += `<text x="${cx}" y="${yt - 5}" text-anchor="middle" font-size="9" font-weight="700" fill="var(--t2)">${money(t)}</text>`;   // 30-Nov-2026: month total on each bar
+    if (f > 0 && H - Bm - yf > 14) svg += `<text x="${cx}" y="${H - Bm - 4}" text-anchor="middle" font-size="8.5" font-weight="700" fill="#fff">${money(f)}</text>`;
     svg += `<text x="${cx}" y="${H-8}" text-anchor="middle" font-size="11" fill="var(--t3)">${MNAME[m]}</text>`;
     svg += `<rect class="hit" data-i="${i}" x="${cx-band/2}" y="${T}" width="${band}" height="${H-T-Bm}" fill="transparent"/>`;
   });
@@ -1248,11 +1250,16 @@ function renderPerfCharts(D, cy, base){
   shownMs.forEach((m, i) => {
     const x0 = L + i * bw, w = Math.min(22, bw * 0.36);
     const vb = val(base, m), vc = val(cy, m);
-    svg += `<rect x="${x0 + bw/2 - w - 1}" y="${y(vb)}" width="${w}" height="${Math.max(0, H - Bm - y(vb))}" fill="var(--base)" rx="2"/>`;
-    const full = fullOf(m); if (full) { const lx = x0 + bw/2 - w - 1, yy = y(vb), yf = y(full); svg += `<rect x="${lx + 0.75}" y="${yf}" width="${w - 1.5}" height="${Math.max(0, yy - yf)}" rx="3" fill="#b9c7dc" fill-opacity=".18" stroke="#7f93b5" stroke-width="1.5" stroke-dasharray="4 3"/><line x1="${lx - 4}" x2="${lx + w + 4}" y1="${yf}" y2="${yf}" stroke="#5b6f93" stroke-width="2"/><text x="${lx + w/2}" y="${yf - 18}" text-anchor="middle" font-size="9.5" font-weight="700" fill="#5b6f93">${fmt(full)}</text><text x="${lx + w/2}" y="${yf - 7}" text-anchor="middle" font-size="8.5" fill="#5b6f93">full ${MNAME[m]} LY</text>`; }
-    svg += `<rect x="${x0 + bw/2 + 1}" y="${y(vc)}" width="${w}" height="${Math.max(0, H - Bm - y(vc))}" fill="var(--focus)" rx="2"/>`;
-    if (vc) { const g = growth(vc, vb); if (g !== null) svg += `<text x="${x0 + bw/2}" y="${Math.min(y(vc), y(vb)) - 6}" text-anchor="middle" font-size="10" font-weight="700" fill="${g >= 0 ? 'var(--good)' : 'var(--bad)'}">${g >= 0 ? '+' : ''}${(g*100).toFixed(0)}%</text>`; }
-    if (vc) svg += `<text x="${x0 + bw/2 + 1 + w/2}" y="${y(vc) - (growth(vc, vb) !== null ? 18 : 5)}" text-anchor="middle" font-size="9.5" fill="var(--t2)" stroke="#fff" stroke-width="3" paint-order="stroke">${fmt(vc)}</text>`;
+    // 30-Nov-2026 (user): this year's bar first, last year's second; value on both bars
+    const xc0 = x0 + bw/2 - w - 1, xl0 = x0 + bw/2 + 1;
+    svg += `<rect x="${xl0}" y="${y(vb)}" width="${w}" height="${Math.max(0, H - Bm - y(vb))}" fill="var(--base)" rx="2"/>`;
+    const full = fullOf(m); if (full) { const lx = xl0, yy = y(vb), yf = y(full); svg += `<rect x="${lx + 0.75}" y="${yf}" width="${w - 1.5}" height="${Math.max(0, yy - yf)}" rx="3" fill="#b9c7dc" fill-opacity=".18" stroke="#7f93b5" stroke-width="1.5" stroke-dasharray="4 3"/><line x1="${lx - 4}" x2="${lx + w + 4}" y1="${yf}" y2="${yf}" stroke="#5b6f93" stroke-width="2"/><text x="${lx + w/2}" y="${yf - 18}" text-anchor="middle" font-size="9.5" font-weight="700" fill="#5b6f93">${fmt(full)}</text><text x="${lx + w/2}" y="${yf - 7}" text-anchor="middle" font-size="8.5" fill="#5b6f93">full ${MNAME[m]} LY</text>`; }
+    svg += `<rect x="${xc0}" y="${y(vc)}" width="${w}" height="${Math.max(0, H - Bm - y(vc))}" fill="var(--focus)" rx="2"/>`;
+    const fsz = shownMs.length > 8 ? 8 : 9;
+    let ly1 = y(vb) - 5, cy1 = y(vc) - 5; if (vc && vb && Math.abs(cy1 - ly1) < 12) { if (cy1 <= ly1) cy1 = ly1 - 11; else ly1 = cy1 - 11; }   // keep the two labels apart
+    if (vb) svg += `<text x="${xl0 + w/2}" y="${ly1}" text-anchor="middle" font-size="${fsz}" fill="var(--t3)" stroke="#fff" stroke-width="3" paint-order="stroke">${fmt(vb)}</text>`;
+    if (vc) svg += `<text x="${xc0 + w/2}" y="${cy1}" text-anchor="middle" font-size="${fsz + 0.5}" font-weight="700" fill="var(--t2)" stroke="#fff" stroke-width="3" paint-order="stroke">${fmt(vc)}</text>`;
+    if (vc) { const g = growth(vc, vb); if (g !== null) svg += `<text x="${x0 + bw/2}" y="${Math.min(vb ? ly1 : 1e9, cy1, full ? y(full) - 18 : 1e9) - 12}" text-anchor="middle" font-size="10" font-weight="700" fill="${g >= 0 ? 'var(--good)' : 'var(--bad)'}">${g >= 0 ? '+' : ''}${(g*100).toFixed(0)}%</text>`; }
     svg += `<text x="${x0 + bw/2}" y="${H - 9}" text-anchor="middle" font-size="11" fill="var(--t2)">${MNAME[m]}</text>`;
     svg += `<rect class="hit" data-m="${m}" x="${x0}" y="${T}" width="${bw}" height="${H - T - Bm}" fill="transparent"/>`;
   });
@@ -1278,6 +1285,9 @@ function renderPerfCharts(D, cy, base){
     s2 += `<text x="${xc(i)}" y="${H - 9}" text-anchor="middle" font-size="11" fill="var(--t2)">${MNAME[m]}</text>`;
     s2 += `<circle cx="${xc(i)}" cy="${yc(cb[i])}" r="3" fill="var(--base)"/>`;
     if (i <= lastIdx) s2 += `<circle cx="${xc(i)}" cy="${yc(cc[i])}" r="3.5" fill="var(--focus)"/>`;
+    // 30-Nov-2026 (user): running total written at every point (this year above its line, last year below its line)
+    if (i < lastIdx) s2 += `<text x="${xc(i)}" y="${yc(cc[i]) - 8}" text-anchor="middle" font-size="8.5" font-weight="700" fill="var(--t2)" stroke="#fff" stroke-width="3" paint-order="stroke">${fmt(cc[i])}</text>`;
+    s2 += `<text x="${xc(i)}" y="${yc(cb[i]) + 14}" text-anchor="middle" font-size="8.5" fill="var(--t3)" stroke="#fff" stroke-width="3" paint-order="stroke">${fmt(cb[i])}</text>`;
     s2 += `<rect class="hit" data-i="${i}" x="${xc(i) - (W-L-R)/Math.max(shownMs.length,1)/2}" y="${T}" width="${(W-L-R)/Math.max(shownMs.length,1)}" height="${H-T-Bm}" fill="transparent"/>`;
   });
   if (lastIdx >= 0) { const g = growth(cc[lastIdx], cb[lastIdx]);

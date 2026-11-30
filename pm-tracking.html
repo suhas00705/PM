@@ -526,7 +526,7 @@ function barChart(host, cats, labelOf, vals, valLabels){
   for (let v = 0; v <= max + 1e-9; v += step) svg += `<line x1="${Lm}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="#eceff4"/><text x="${Lm-6}" y="${y(v)+4}" text-anchor="end" font-size="11" fill="#7a8fb8">${v >= 100 ? Math.round(v).toLocaleString('en-IN') : v.toFixed(v < 10 ? 1 : 0)}</text>`;
   cats.forEach((c, i) => {
     const cx = Lm + band * i + band / 2, v = vals[c];
-    [['ly', C_LY, cx - gap/2 - bw], ['cy', C_CY, cx + gap/2]].forEach(([k, col, x0]) => {
+    [['cy', C_CY, cx - gap/2 - bw], ['ly', C_LY, cx + gap/2]].forEach(([k, col, x0]) => {
       const yy = y(v[k]), h = H - B - yy;
       if (h > 0.5) svg += `<path d="M${x0},${H-B} V${yy + Math.min(4, h)} Q${x0},${yy} ${x0 + Math.min(4, bw/2)},${yy} H${x0 + bw - Math.min(4, bw/2)} Q${x0 + bw},${yy} ${x0 + bw},${yy + Math.min(4, h)} V${H-B} Z" fill="${col}"/>`;
       if (k === 'ly' && v.lyFull) { const yf = y(v.lyFull); svg += `<rect x="${x0 + 0.75}" y="${yf}" width="${bw - 1.5}" height="${Math.max(0, yy - yf)}" rx="3" fill="#b9c7dc" fill-opacity=".18" stroke="#7f93b5" stroke-width="1.5" stroke-dasharray="4 3"/><line x1="${x0 - 4}" x2="${x0 + bw + 4}" y1="${yf}" y2="${yf}" stroke="#5b6f93" stroke-width="2"/><text x="${x0 + bw/2}" y="${yf - 18}" text-anchor="middle" font-size="9.5" font-weight="700" fill="#5b6f93">${Math.round(v.lyFull).toLocaleString('en-IN')}</text><text x="${x0 + bw/2}" y="${yf - 7}" text-anchor="middle" font-size="8.5" fill="#5b6f93">full ${esc(labelOf(c))} LY</text>`; }
@@ -553,11 +553,11 @@ function renderGrowth(){
   $('gTitle').textContent = `Growth — ${docName}, ${fyLabel(cy)} vs ${fyLabel(base)}`;
   const md = d => d ? new Date(d).toLocaleDateString('en-IN', {day:'2-digit', month:'short'}) : '—';
   $('gSub').innerHTML = `${per} · ${G.regions.length ? G.regions.length + ' region(s)' : 'all regions'} · Rs Lakhs (DocTotalFC). Last year's ${G.data.max_date ? MNAME[new Date(G.data.max_date).getMonth() + 1] : ''} is cut at ${md(G.data.base_cut)} to match this year's latest date (${md(G.data.max_date)}). Prepaid/Smart excludes Govt Projects.`;
-  const leg = `<span><span class="sw" style="background:${C_LY}"></span>${fyLabel(base)}</span><span><span class="sw" style="background:${C_CY}"></span>${fyLabel(cy)}</span>`;
+  const leg = `<span><span class="sw" style="background:${C_CY}"></span>${fyLabel(cy)}</span><span><span class="sw" style="background:${C_LY}"></span>${fyLabel(base)}</span>`;
   $('gLeg1').innerHTML = leg; $('gLeg2').innerHTML = leg;
   const prodCats = GROWTH_PRODUCTS.filter(p => G.products.includes(p));
   barChart($('gChart1'), prodCats, c => c, byP, true);
-  barChart($('gChart2'), mSel, m => MNAME[m], byM, false);
+  barChart($('gChart2'), mSel, m => MNAME[m], byM, true);
   const T = prodCats.reduce((a,p) => ({ly:a.ly + byP[p].ly, cy:a.cy + byP[p].cy}), {ly:0, cy:0});
   $('gTable1').innerHTML = `<table><thead><tr><th>Product basket</th><th></th><th>${fyLabel(base)}</th><th>${fyLabel(cy)}</th><th>Growth</th><th>Change (L)</th></tr></thead><tbody>
     ${prodCats.map(p => `<tr><td>${esc(p)}</td><td></td><td>${f2(byP[p].ly)}</td><td>${f2(byP[p].cy)}</td><td>${grTxt(byP[p].cy, byP[p].ly)}</td><td>${byP[p].cy - byP[p].ly >= 0 ? '+' : '−'}${f2(Math.abs(byP[p].cy - byP[p].ly))}</td></tr>`).join('')}
@@ -744,7 +744,7 @@ function hbarChart(host, list, key){
     const y0 = T + i * rowH, bh = 11;
     const name = d.s.length > 30 ? d.s.slice(0, 29) + '…' : d.s;
     svg += `<text x="${LBL - 10}" y="${y0 + 14}" text-anchor="end" font-size="11.5" fill="#16264d">${esc(name)}</text><text x="${LBL - 10}" y="${y0 + 26}" text-anchor="end" font-size="9.5" fill="#7a8fb8">${esc(d.p)}</text>`;
-    [[d[ly], C_LY, y0 + 4], [d[cyk], C_CY, y0 + 4 + bh + 2]].forEach(([v, col, yy]) => {
+    [[d[cyk], C_CY, y0 + 4], [d[ly], C_LY, y0 + 4 + bh + 2]].forEach(([v, col, yy]) => {
       const w = Math.max(0, x(v) - LBL);
       if (w > 0.5) svg += `<path d="M${LBL},${yy} H${LBL + w - Math.min(4, w)} Q${LBL + w},${yy} ${LBL + w},${yy + Math.min(4, bh/2)} V${yy + bh - Math.min(4, bh/2)} Q${LBL + w},${yy + bh} ${LBL + w - Math.min(4, w)},${yy + bh} H${LBL} Z" fill="${col}"/>`;
       svg += `<text x="${LBL + w + 5}" y="${yy + 9.5}" font-size="10" fill="#3b5384">${fmt(v)}</text>`;
@@ -769,7 +769,7 @@ function renderSeries(){
   $('sTitle').textContent = `Product series growth — ${docName}, ${fyLabel(cy)} vs ${fyLabel(base)}`;
   const md = d => d ? new Date(d).toLocaleDateString('en-IN', {day:'2-digit', month:'short'}) : '—';
   $('sSub').innerHTML = `${per} · ${SG.products.length === GROWTH_PRODUCTS.length ? 'all 5 products' : SG.products.join(', ') || 'no product'} · ${SG.series.length ? SG.series.length + ' series' : 'all series'} · ${SG.regions.length ? SG.regions.length + ' region(s)' : 'all regions'}. Value = DocTotalFC in Rs Lakhs, Qty in pcs. Last year's latest month is cut at ${md(SG.data.base_cut)} (like-for-like). Prepaid/Smart excludes Govt Projects.`;
-  $('sLeg').innerHTML = `<span><span class="sw" style="background:${C_LY}"></span>${fyLabel(base)}</span><span><span class="sw" style="background:${C_CY}"></span>${fyLabel(cy)}</span>`;
+  $('sLeg').innerHTML = `<span><span class="sw" style="background:${C_CY}"></span>${fyLabel(cy)}</span><span><span class="sw" style="background:${C_LY}"></span>${fyLabel(base)}</span>`;
   const TOP = 15, shown = SG.all ? list : list.slice(0, TOP);
   $('sChartTitle').textContent = `By product series — ${k === 'v' ? 'value (Rs L)' : 'quantity (pcs)'}`;
   $('sChartSub').textContent = list.length > TOP && !SG.all ? `Top ${TOP} of ${list.length} series by ${k === 'v' ? 'value' : 'qty'}` : `${list.length} series`;

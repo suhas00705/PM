@@ -36,6 +36,12 @@ html.pmx:not(.app-mode) .card>.card-h:first-child label{color:#dff4ff}
 html.pmx:not(.app-mode) .card>.card-h:first-child .btn{background:rgba(255,255,255,.15);color:#fff;border-color:rgba(255,255,255,.55)}
 html.pmx:not(.app-mode) .selection-block,html.pmx:not(.app-mode) .filters{border-left:4px solid #0089b8!important}
 
+/* drop-downs (multi-select pop-ups) must sit above the next glass module: the glass blur makes each module its own layer */
+html.pmx:not(.app-mode) .pmx-hero,html.pmx:not(.app-mode) body>.wrap>.bar,html.pmx:not(.app-mode) .filters,html.pmx:not(.app-mode) .card,html.pmx:not(.app-mode) .gbox,html.pmx:not(.app-mode) .cbox,html.pmx:not(.app-mode) .selection-block,html.pmx:not(.app-mode) .table-card{position:relative}
+html.pmx:not(.app-mode) .pmx-hero:hover,html.pmx:not(.app-mode) .pmx-hero:focus-within,html.pmx:not(.app-mode) body>.wrap>.bar:hover,html.pmx:not(.app-mode) body>.wrap>.bar:focus-within,html.pmx:not(.app-mode) .filters:hover,html.pmx:not(.app-mode) .filters:focus-within,html.pmx:not(.app-mode) .card:hover,html.pmx:not(.app-mode) .card:focus-within,html.pmx:not(.app-mode) .gbox:hover,html.pmx:not(.app-mode) .gbox:focus-within,html.pmx:not(.app-mode) .cbox:hover,html.pmx:not(.app-mode) .cbox:focus-within,html.pmx:not(.app-mode) .selection-block:hover,html.pmx:not(.app-mode) .selection-block:focus-within,html.pmx:not(.app-mode) .table-card:hover,html.pmx:not(.app-mode) .table-card:focus-within{z-index:60}
+html.pmx:not(.app-mode) .pmx-hero:has(.open),html.pmx:not(.app-mode) body>.wrap>.bar:has(.open),html.pmx:not(.app-mode) .filters:has(.open),html.pmx:not(.app-mode) .card:has(.open),html.pmx:not(.app-mode) .gbox:has(.open),html.pmx:not(.app-mode) .cbox:has(.open),html.pmx:not(.app-mode) .selection-block:has(.open),html.pmx:not(.app-mode) .table-card:has(.open){z-index:60}
+html.pmx:not(.app-mode) .ms-pop,html.pmx:not(.app-mode) .ms-panel{z-index:80!important}
+
 /* ---------- KPI tiles = Deep Ocean ---------- */
 html.pmx:not(.app-mode) .kpi,html.pmx:not(.app-mode) .tile{background:linear-gradient(150deg,#06416e,#0a6a8f)!important;border:0!important;border-radius:14px!important;color:#e6f6ff!important;box-shadow:0 10px 24px rgba(6,65,110,.25)!important;position:relative;overflow:hidden;transition:transform .25s,box-shadow .25s}
 html.pmx:not(.app-mode) .kpi:hover,html.pmx:not(.app-mode) .tile:hover{transform:translateY(-4px);box-shadow:0 16px 30px rgba(6,65,110,.32)!important}
@@ -43,8 +49,8 @@ html.pmx:not(.app-mode) .kpi .l,html.pmx:not(.app-mode) .kpi .lbl,html.pmx:not(.
 html.pmx:not(.app-mode) .kpi .v,html.pmx:not(.app-mode) .kpi .val,html.pmx:not(.app-mode) .tile .val{color:#fff!important;font-family:inherit;font-weight:800;text-shadow:0 0 14px rgba(95,245,220,.35)}
 html.pmx:not(.app-mode) .kpi .s,html.pmx:not(.app-mode) .tile .row,html.pmx:not(.app-mode) .tile .s{color:#d6e3f5!important}
 html.pmx:not(.app-mode) .kpi b,html.pmx:not(.app-mode) .tile b{color:#fff}
-html.pmx:not(.app-mode) .kpi .gr-up,html.pmx:not(.app-mode) .tile .gr-up,html.pmx:not(.app-mode) .kpi .up,html.pmx:not(.app-mode) .tile .up{color:#5ff5dc!important}
-html.pmx:not(.app-mode) .kpi .gr-dn,html.pmx:not(.app-mode) .tile .gr-dn,html.pmx:not(.app-mode) .kpi .dn,html.pmx:not(.app-mode) .tile .dn{color:#ff9aa8!important}
+html.pmx:not(.app-mode) .kpi .gr-up,html.pmx:not(.app-mode) .tile .gr-up,html.pmx:not(.app-mode) .kpi .up,html.pmx:not(.app-mode) .tile .up{color:#8ff0b2!important}
+html.pmx:not(.app-mode) .kpi .gr-dn,html.pmx:not(.app-mode) .tile .gr-dn,html.pmx:not(.app-mode) .kpi .dn,html.pmx:not(.app-mode) .tile .dn{color:#ffb0b0!important}
 html.pmx:not(.app-mode) .kpi:before,html.pmx:not(.app-mode) .tile:before{content:'';position:absolute;top:0;bottom:0;left:0;width:40%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.14),transparent);transform:translateX(-120%);animation:pmxShimmer 4s 1.5s infinite;pointer-events:none}
 
 /* ---------- charts = Deep Ocean panel (as the Products run-rate chart) ---------- */
@@ -97,7 +103,7 @@ html.pmx:not(.app-mode) .sb-chip{background:rgba(0,137,184,.10);color:#005fa8}
 html.pmx:not(.app-mode) .card,html.pmx:not(.app-mode) .table-card,html.pmx:not(.app-mode) .selection-block,html.pmx:not(.app-mode) .kpi,html.pmx:not(.app-mode) .tile{animation:pmxRise .6s cubic-bezier(.2,.8,.2,1) backwards}
 html.pmx:not(.app-mode) .kpi:nth-child(2),html.pmx:not(.app-mode) .tile:nth-child(2){animation-delay:.06s}html.pmx:not(.app-mode) .kpi:nth-child(3),html.pmx:not(.app-mode) .tile:nth-child(3){animation-delay:.12s}html.pmx:not(.app-mode) .kpi:nth-child(4),html.pmx:not(.app-mode) .tile:nth-child(4){animation-delay:.18s}html.pmx:not(.app-mode) .kpi:nth-child(5),html.pmx:not(.app-mode) .tile:nth-child(5){animation-delay:.24s}html.pmx:not(.app-mode) .kpi:nth-child(n+6),html.pmx:not(.app-mode) .tile:nth-child(n+6){animation-delay:.3s}
 html.pmx:not(.app-mode) .card+.card{animation-delay:.1s}
-html.pmx:not(.app-mode) svg rect.pmx-bar{transform-box:fill-box;transform-origin:bottom;animation:pmxGrow .9s cubic-bezier(.2,.8,.2,1) backwards}
-html.pmx:not(.app-mode) svg rect.pmx-barx{transform-box:fill-box;transform-origin:left;animation:pmxGrowX .9s cubic-bezier(.2,.8,.2,1) backwards}
+html.pmx:not(.app-mode) svg .pmx-bar{transform-box:fill-box;transform-origin:bottom;animation:pmxGrow .9s cubic-bezier(.2,.8,.2,1) backwards}
+html.pmx:not(.app-mode) svg .pmx-barx{transform-box:fill-box;transform-origin:left;animation:pmxGrowX .9s cubic-bezier(.2,.8,.2,1) backwards}
 html.pmx:not(.app-mode) .chart-bar-fill{transform-origin:left;animation:pmxGrowX .9s cubic-bezier(.2,.8,.2,1) backwards}
 @media(prefers-reduced-motion:reduce){html.pmx:not(.app-mode) *{animation:none!important;transition:none!important}}

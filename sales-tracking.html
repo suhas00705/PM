@@ -143,7 +143,7 @@
 
   <div class="card">
     <div class="card-h"><div><h2 id="mTitle">Month-wise — this year vs last year</h2><div class="sub" id="mSub"></div></div>
-      <div class="glegend"><span><span class="sw" style="background:#b9c7dc"></span><span id="lgLY"></span></span><span><span class="sw" style="background:#0073C8"></span><span id="lgCY"></span></span></div></div>
+      <div class="glegend"><span><span class="sw" style="background:#0073C8"></span><span id="lgCY"></span></span><span><span class="sw" style="background:#b9c7dc"></span><span id="lgLY"></span></span></div></div>
     <div class="chart" id="monthChart"></div>
   </div>
 
@@ -365,7 +365,7 @@ function vChart(host, cats, labelOf, vals, unit, onClick, dimFn){
   for (let v = 0; v <= max + 1e-9; v += step) svg += `<line x1="${Lm}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="#eceff4"/><text x="${Lm-6}" y="${y(v)+4}" text-anchor="end" font-size="11" fill="#7a8fb8">${axisLbl(v)}</text>`;
   cats.forEach((c, i) => {
     const cx = Lm + band * i + band / 2, v = vals[c], dim = dimFn && dimFn(c);
-    [['ly', C_LY, cx - gap/2 - bw], ['cy', C_CY, cx + gap/2]].forEach(([k, col, x0]) => {
+    [['cy', C_CY, cx - gap/2 - bw], ['ly', C_LY, cx + gap/2]].forEach(([k, col, x0]) => {
       const yy = y(v[k]), h = H - B - yy;
       if (h > 0.5) svg += bar(x0, yy, bw, h, H, B, col);
       // 20-Nov-2026 (user): running month – thin dashed outline up to last year's FULL month, labelled; growth % stays same-day
@@ -376,7 +376,7 @@ function vChart(host, cats, labelOf, vals, unit, onClick, dimFn){
         svg += `<text x="${x0 + bw/2}" y="${yf - 18}" text-anchor="middle" font-size="9.5" font-weight="700" fill="#5b6f93">${fl}</text>`;
         svg += `<text x="${x0 + bw/2}" y="${yf - 7}" text-anchor="middle" font-size="8.5" fill="#5b6f93">full ${esc(labelOf(c))} LY</text>`;
       }
-      if (v[k] && band > 52) svg += `<text x="${x0 + bw/2}" y="${yy - 5}" text-anchor="middle" font-size="9.5" fill="#3b5384">${unit === 'L' ? Math.round(v[k]).toLocaleString('en-IN') : f0(v[k])}</text>`;
+      if (v[k] && band > 24) svg += `<text x="${x0 + bw/2}" y="${yy - 5}" text-anchor="middle" font-size="${band > 52 ? 9.5 : 8}" fill="#3b5384">${unit === 'L' ? Math.round(v[k]).toLocaleString('en-IN') : f0(v[k])}</text>`;
     });
     svg += `<text x="${cx}" y="${H - B + 16}" text-anchor="middle" font-size="11.5" fill="${dim ? '#9aa8c4' : '#16264d'}">${esc(labelOf(c))}</text>`;
     const g = dim ? null : grNum(v.cy, v.ly);
@@ -401,7 +401,7 @@ function hChart(host, list, unit, onClick, W0){
     const y0 = T + i * rowH, bh = 10, name = d.label.length > 30 ? d.label.slice(0, 29) + '…' : d.label;
     svg += `<text x="${LBL - 10}" y="${y0 + (d.sub ? 13 : 18)}" text-anchor="end" font-size="11.5" fill="#16264d">${esc(name)}</text>`;
     if (d.sub) svg += `<text x="${LBL - 10}" y="${y0 + 25}" text-anchor="end" font-size="9.5" fill="#7a8fb8">${esc(d.sub)}</text>`;
-    [[d.ly, C_LY, y0 + 5], [d.cy, C_CY, y0 + 5 + bh + 2]].forEach(([v, col, yy]) => {
+    [[d.cy, C_CY, y0 + 5], [d.ly, C_LY, y0 + 5 + bh + 2]].forEach(([v, col, yy]) => {
       const w = Math.max(0, x(v) - LBL);
       if (w > 0.5) svg += `<rect x="${LBL}" y="${yy}" width="${w}" height="${bh}" rx="3" fill="${col}"/>`;
       svg += `<text x="${LBL + w + 5}" y="${yy + 9}" font-size="10" fill="#3b5384">${unit === 'L' ? f2(v) : f0(v)}</text>`;
@@ -566,8 +566,8 @@ function renderFocus(){
   // one tile per focus product, each with its own scale (ATeS is far bigger than the rest)
   $('focusChart').innerHTML = '<div class="ftiles">' + FOC.map(f => { const v = vals[f], mx = Math.max(v.cy, v.ly, 1e-9), fm = k === 'v' ? (x => f2(x) + ' L') : f0;
     return `<div class="ftile"><div class="fn">${esc(f)}</div><div class="fv">${fm(v.cy)}</div><div class="fg">${grTxt(v.cy, v.ly)}</div>
-      <div class="fb"><span>${fyLabel(S.D.meta.base).replace('FY ','')}</span><i style="width:${v.ly / mx * 100}%;background:${C_LY}"></i><b>${fm(v.ly)}</b></div>
-      <div class="fb"><span>${fyLabel(S.D.meta.cy).replace('FY ','')}</span><i style="width:${v.cy / mx * 100}%;background:${C_CY}"></i><b>${fm(v.cy)}</b></div></div>`; }).join('') + '</div>';
+      <div class="fb"><span>${fyLabel(S.D.meta.cy).replace('FY ','')}</span><i style="width:${v.cy / mx * 100}%;background:${C_CY}"></i><b>${fm(v.cy)}</b></div>
+      <div class="fb"><span>${fyLabel(S.D.meta.base).replace('FY ','')}</span><i style="width:${v.ly / mx * 100}%;background:${C_LY}"></i><b>${fm(v.ly)}</b></div></div>`; }).join('') + '</div>';
   const tot = groupBy(rows, () => 'a', true).get('a') || { cy:0 }, ftot = FOC.reduce((s, f) => s + (g.get(f) ? g.get(f).cy : 0), 0);
   $('fpSub').textContent = `${FOC.join(' · ')} — ${f2(ftot)} L this year = ${tot.cy ? (ftot / tot.cy * 100).toFixed(1) : '0.0'}% of sales in the current filters`;
   // table

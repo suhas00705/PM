@@ -60,14 +60,20 @@
   function isRed(c) { return c[0] > c[1] + 50 && c[0] > c[2] + 30; }
   // each chart gets its own gradient id: a shared id breaks when the first chart holding it is hidden (bars vanish)
   var mintN = 0;
+  // Products palette: this year = teal->mint gradient (#0a9f9a -> #2ee6c9), last year = soft steel blue
+  var LY_FILL = 'rgba(159,208,255,.45)', LY_LINE = 'rgba(159,208,255,.75)', UP = '#8ff0b2', DN = '#ffb0b0';
   function mint(svg) {
-    if (svg.__pmxMint && svg.querySelector('#' + svg.__pmxMint)) return svg.__pmxMint;
-    var NS = 'http://www.w3.org/2000/svg', defs = D.createElementNS(NS, 'defs'), g = D.createElementNS(NS, 'linearGradient');
-    svg.__pmxMint = g.id = 'pmxMint' + (++mintN); g.setAttribute('x1', '0'); g.setAttribute('y1', '0'); g.setAttribute('x2', '0'); g.setAttribute('y2', '1');
-    [['0', '#5ff5dc'], ['1', '#00a3a3']].forEach(function (s) { var st = D.createElementNS(NS, 'stop'); st.setAttribute('offset', s[0]); st.setAttribute('stop-color', s[1]); g.appendChild(st); });
-    defs.appendChild(g); svg.insertBefore(defs, svg.firstChild);
-    return svg.__pmxMint;
+    if (svg.__pmxMint && svg.querySelector('#' + svg.__pmxMint + 'v')) return svg.__pmxMint;
+    var NS = 'http://www.w3.org/2000/svg', defs = D.createElementNS(NS, 'defs'), id = 'pmxMint' + (++mintN);
+    [['v', '0', '1', '0', '0'], ['h', '0', '0', '1', '0']].forEach(function (o) {      // v: bottom->top, h: left->right
+      var g = D.createElementNS(NS, 'linearGradient'); g.id = id + o[0];
+      g.setAttribute('x1', o[1]); g.setAttribute('y1', o[2]); g.setAttribute('x2', o[3]); g.setAttribute('y2', o[4]);
+      [['0', '#0a9f9a'], ['1', '#2ee6c9']].forEach(function (s) { var st = D.createElementNS(NS, 'stop'); st.setAttribute('offset', s[0]); st.setAttribute('stop-color', s[1]); g.appendChild(st); });
+      defs.appendChild(g); });
+    svg.insertBefore(defs, svg.firstChild);
+    return (svg.__pmxMint = id);
   }
+  function isGrey(c) { return Math.max(c[0], c[1], c[2]) - Math.min(c[0], c[1], c[2]) <= 45 && lum(c) > 0.5 && lum(c) <= 0.9; }
   function tint(svg) {
     var gid = mint(svg);
     each('text, tspan', function (t) {
@@ -75,31 +81,32 @@
       var ts = getComputedStyle(t), k = rgb(ts.stroke);
       if (k && lum(k) > 0.8) { t.style.stroke = 'rgba(6,65,110,.9)'; t.style.strokeWidth = '2.5px'; }   // white halo -> dark halo (white halo blurs light text)
       var c = rgb(ts.fill); if (!c || lum(c) > 0.7) return;                       // already light
-      t.style.fill = isGreen(c) ? '#5ff5dc' : isRed(c) ? '#ff9aa8' : '#e6f6ff';
+      t.style.fill = isGreen(c) ? UP : isRed(c) ? DN : '#e6f6ff';
       if (!ts.fontWeight || +ts.fontWeight < 600) t.style.fontWeight = '600';
-      var fs = parseFloat(ts.fontSize); if (fs && fs < 10.5) t.style.fontSize = '10.5px';   // tiny labels are hard to read on dark
+      var fs = parseFloat(ts.fontSize); if (fs && fs < 9) t.style.fontSize = '9px';   // tiny labels are hard to read on dark (kept small enough not to collide)
     }, svg);
     each('rect, path, circle, polygon, polyline, line, ellipse', function (e) {
       if (e.__pmx || e.closest('defs')) return; e.__pmx = true;
       var st = getComputedStyle(e), f = rgb(st.fill), k = rgb(st.stroke), tag = e.tagName.toLowerCase();
+      var bb = null; try { bb = e.getBBox(); } catch (x) {}
+      var bw = bb ? bb.width : +e.getAttribute('width') || 0, bh = bb ? bb.height : +e.getAttribute('height') || 0;
+      var shape = (tag === 'rect' || (tag === 'path' && !/[Aa]/.test(e.getAttribute('d') || ''))) && bw > 2 && bh > 2;
+      var barish = shape && ((bh > bw * 0.6 && bw < 80) || (bw > bh * 2 && bh < 40));
       if (f) {
         var L = lum(f);
         if (L > 0.9) e.style.fill = 'rgba(255,255,255,.06)';                       // white / very light backgrounds and tracks
-        else if (isBlue(f) && L < 0.55) e.style.fill = f[3] < 0.6 ? 'rgba(46,230,201,' + f[3] + ')' : tag === 'rect' ? 'url(#' + gid + ')' : '#2ee6c9';   // brand-blue series -> mint (see-through hover bands stay see-through)
+        else if (isBlue(f) && L < 0.55) e.style.fill = f[3] < 0.6 ? 'rgba(46,230,201,' + f[3] + ')' : shape ? 'url(#' + gid + (bh >= bw ? 'v' : 'h') + ')' : '#2ee6c9';   // this year -> teal/mint (see-through hover bands stay see-through)
+        else if (isGrey(f)) e.style.fill = LY_FILL;                                 // last year (grey) -> soft steel blue
         else if (L < 0.18) e.style.fill = '#e6f6ff';                               // navy markers
       }
       if (k) {
         var LK = lum(k);
-        if (LK > 0.8) e.style.stroke = 'rgba(255,255,255,.14)';                    // grid lines
+        if (LK > 0.8) e.style.stroke = 'rgba(255,255,255,.14)';                    // grid lines, white rims
         else if (isBlue(k) && LK < 0.55) e.style.stroke = k[3] < 0.6 ? 'rgba(46,230,201,' + k[3] + ')' : '#2ee6c9';
+        else if (isGrey(k)) e.style.stroke = LY_LINE;
         else if (LK < 0.18) e.style.stroke = '#e6f6ff';
       }
-      if (tag === 'rect' && !reduce) {                                             // bar grow-in
-        var w = +e.getAttribute('width'), h = +e.getAttribute('height');
-        if (w > 0 && h > 0 && e.style.fill.indexOf('rgba(255,255,255') < 0) {
-          if (h > w * 0.6 && w < 80) e.classList.add('pmx-bar'); else if (w > h * 2 && h < 40) e.classList.add('pmx-barx');
-        }
-      }
+      if (barish && !reduce && f && e.style.fill.indexOf('rgba(255,255,255') < 0) e.classList.add(bh >= bw ? 'pmx-bar' : 'pmx-barx');   // bar grow-in
     }, svg);
   }
   // HTML text / legend swatches inside a dark panel or KPI tile: dark colours -> light, brand blue -> mint
@@ -118,9 +125,10 @@
           return;
         }
       }
-      if (!swatchOnly && c && lum(c) < 0.5 && el.childNodes.length && /\S/.test(el.textContent)) el.style.setProperty('color', isGreen(c) ? '#5ff5dc' : isRed(c) ? '#ff9aa8' : isBlue(c) ? '#9fe8ff' : '#e6f6ff', 'important');
+      if (!swatchOnly && c && lum(c) < 0.5 && el.childNodes.length && /\S/.test(el.textContent)) el.style.setProperty('color', isGreen(c) ? UP : isRed(c) ? DN : isBlue(c) ? '#9fe8ff' : '#e6f6ff', 'important');
       var b = rgb(st.backgroundColor), r = el.getBoundingClientRect();
-      if (b && r.width <= 40 && r.height <= 40 && isBlue(b) && lum(b) < 0.55) el.style.setProperty('background-color', '#2ee6c9', 'important');
+      if (b && r.width <= 40 && r.height <= 40 && isBlue(b) && lum(b) < 0.55) el.style.setProperty('background', 'linear-gradient(90deg,#0a9f9a,#2ee6c9)', 'important');
+      else if (b && r.width <= 40 && r.height <= 40 && isGrey(b) && !/\S/.test(el.textContent)) el.style.setProperty('background', '#8fbbe8', 'important');   // last-year swatch
       var bt = rgb(st.borderTopColor);
       if (bt && r.height <= 6 && isBlue(bt) && lum(bt) < 0.55 && parseFloat(st.borderTopWidth) > 0) el.style.setProperty('border-top-color', '#2ee6c9', 'important');
     }, root);
@@ -177,7 +185,8 @@
       each('*', function (el) {
         if (el.__pmxT) return; el.__pmxT = true;
         var st = getComputedStyle(el), b = rgb(st.backgroundColor), c = rgb(st.color), bt = rgb(st.borderTopColor);
-        if (b && isBlue(b) && lum(b) < 0.55) el.style.setProperty('background-color', '#2ee6c9', 'important');
+        if (b && isBlue(b) && lum(b) < 0.55) el.style.setProperty('background', 'linear-gradient(90deg,#0a9f9a,#2ee6c9)', 'important');
+        else if (b && isGrey(b) && !/\S/.test(el.textContent)) el.style.setProperty('background', 'rgba(159,208,255,.6)', 'important');
         if (c && isBlue(c) && lum(c) < 0.55) el.style.setProperty('color', '#5ff5dc', 'important');
         if (bt && isBlue(bt) && lum(bt) < 0.55 && parseFloat(st.borderTopWidth) > 0) el.style.setProperty('border-top-color', '#2ee6c9', 'important');
       }, t);
