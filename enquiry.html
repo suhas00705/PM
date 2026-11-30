@@ -1,0 +1,957 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Enquiry Decoder</title>
+<!-- Enquiry Decoder (30-Nov-2026): drop any enquiry / BOQ (Excel, PDF, scanned PDF or photo) from any sender,
+     split it by Elmeasure basket, match our cat codes, list what is not ours, download and save to Supabase. -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<style>
+:root{--ink:#0b2942;--ink2:#3c5a78;--mut:#6f88a3;--ocean:#005fa8;--sea:#0089b8;--mint:#2ee6c9;--line:#dbe7f3;--glass:rgba(255,255,255,.84);--ok:#14a06b;--mid:#d98a00;--sug:#7b5cff;--bad:#d64545}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:'Calibri','Carlito','Segoe UI',sans-serif;color:var(--ink);font-size:14px;min-height:100vh;
+ background:radial-gradient(900px 480px at 0% -10%,rgba(0,137,184,.20),transparent 60%),radial-gradient(800px 460px at 100% 0%,rgba(46,230,201,.18),transparent 55%),radial-gradient(700px 500px at 50% 110%,rgba(0,95,168,.12),transparent 60%),#eef4fa;background-attachment:fixed}
+.wrap{max-width:1500px;margin:0 auto;padding:16px}
+button{font-family:inherit;cursor:pointer}
+input,select,textarea{font-family:inherit;font-size:14px;color:var(--ink)}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes orb{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(-26px,18px) scale(1.15)}}
+@keyframes pulse{0%,100%{opacity:.5}50%{opacity:1}}
+@keyframes scan{0%{top:0}100%{top:calc(100% - 3px)}}
+@keyframes dash{to{background-position:40px 0,-40px 100%,0 -40px,100% 40px}}
+@keyframes shimmer{from{transform:translateX(-120%)}to{transform:translateX(260%)}}
+@keyframes grow{from{width:0}}
+@keyframes spin{to{transform:rotate(360deg)}}
+/* hero */
+.hero{position:relative;overflow:hidden;background:linear-gradient(110deg,#005fa8,#0089b8 55%,#00a3a3);border-radius:18px;padding:18px 22px;color:#fff;box-shadow:0 12px 30px rgba(0,95,168,.25);display:flex;gap:16px;align-items:center;flex-wrap:wrap;animation:rise .6s both}
+.hero:after{content:'';position:absolute;width:220px;height:220px;right:6%;top:-90px;border-radius:50%;background:radial-gradient(circle,rgba(0,255,220,.45),transparent 70%);animation:orb 7s ease-in-out infinite;pointer-events:none}
+.hero:before{content:'';position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.06) 1px,transparent 1px);background-size:22px 22px;pointer-events:none}
+.hero>*{position:relative;z-index:1}
+.logo{width:46px;height:46px;border-radius:14px;background:rgba(255,255,255,.16);display:grid;place-items:center;border:1px solid rgba(255,255,255,.35)}
+.hero h1{margin:0;font-size:24px;letter-spacing:.3px}
+.hero .sub{margin:2px 0 0;color:#dff4ff;font-size:13.5px}
+.hero .sub:before{content:'\25CF  ';color:#5ff5dc;animation:pulse 1.6s infinite}
+.hero .sp{flex:1}
+.hbtn{background:rgba(255,255,255,.15);color:#fff;border:1px solid rgba(255,255,255,.55);border-radius:12px;padding:9px 14px;font-weight:700;font-size:13.5px;display:inline-flex;gap:7px;align-items:center;transition:.2s}
+.hbtn:hover{background:rgba(255,255,255,.28)}
+/* cards */
+.card{background:var(--glass);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.9);border-radius:16px;box-shadow:0 8px 24px rgba(11,41,66,.08);margin-top:14px;overflow:hidden;animation:rise .6s .1s both}
+.card>.hd{background:linear-gradient(110deg,#0b3d66,#005fa8 60%,#0089b8);color:#fff;padding:10px 16px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.card>.hd h2{margin:0;font-size:15.5px;letter-spacing:.3px}
+.card>.hd .note{color:#cfe9ff;font-size:12.5px}
+.card>.hd .sp{flex:1}
+.card>.bd{padding:14px 16px}
+.step{width:22px;height:22px;border-radius:50%;background:var(--mint);color:#03121f;display:grid;place-items:center;font-weight:800;font-size:12.5px}
+/* sender */
+.grid2{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:16px}
+@media(max-width:900px){.grid2{grid-template-columns:1fr}}
+.lbl{font-size:12px;font-weight:700;color:var(--ink2);text-transform:uppercase;letter-spacing:.6px;margin:0 0 6px}
+.chips{display:flex;flex-wrap:wrap;gap:7px}
+.chip{border:1px solid var(--line);background:#fff;color:var(--ink2);border-radius:999px;padding:7px 12px;font-weight:700;font-size:13px;transition:.2s;display:inline-flex;gap:6px;align-items:center}
+.chip:hover{border-color:var(--sea);color:var(--ocean)}
+.chip.on{background:linear-gradient(110deg,#005fa8,#00a3a3);color:#fff;border-color:transparent;box-shadow:0 0 0 3px rgba(46,230,201,.25)}
+.fld{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.fld .f{display:flex;flex-direction:column}
+.fld .f.w{grid-column:1/-1}
+.inp{border:1px solid var(--line);background:#fff;border-radius:10px;padding:9px 11px;outline:none;transition:.2s;width:100%}
+.inp:focus{border-color:var(--sea);box-shadow:0 0 0 3px rgba(0,137,184,.15)}
+/* drop zone */
+.drop{position:relative;min-height:190px;border-radius:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:18px;cursor:pointer;color:#dff4ff;overflow:hidden;
+ background:linear-gradient(90deg,#5ff5dc 50%,transparent 50%) 0 0/20px 2px repeat-x,linear-gradient(90deg,#5ff5dc 50%,transparent 50%) 0 100%/20px 2px repeat-x,linear-gradient(0deg,#5ff5dc 50%,transparent 50%) 0 0/2px 20px repeat-y,linear-gradient(0deg,#5ff5dc 50%,transparent 50%) 100% 0/2px 20px repeat-y,radial-gradient(500px 200px at 50% 0%,rgba(46,230,201,.22),transparent 70%),linear-gradient(160deg,#0b2942,#0b3d66 60%,#075a78);
+ animation:dash 1.6s linear infinite;transition:transform .2s}
+.drop:hover,.drop.over{transform:scale(1.01)}
+.drop.over{box-shadow:0 0 0 4px rgba(46,230,201,.35)}
+.drop .scan{position:absolute;left:0;right:0;height:3px;background:linear-gradient(90deg,transparent,#5ff5dc,transparent);box-shadow:0 0 14px #5ff5dc;animation:scan 2.4s ease-in-out infinite alternate;opacity:.75}
+.drop b{font-size:17px;color:#fff;display:block;margin:8px 0 3px}
+.drop .fmt{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin-top:10px}
+.drop .fmt span{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);border-radius:8px;padding:3px 8px;font-size:12px;font-weight:700}
+.drop input{display:none}
+.drop .ic{width:54px;height:54px;border-radius:16px;background:rgba(46,230,201,.16);border:1px solid rgba(46,230,201,.5);display:grid;place-items:center}
+.file{display:flex;align-items:center;gap:10px;margin-top:10px;font-size:13px;color:var(--ink2)}
+.file b{color:var(--ink)}
+/* progress */
+.prog{margin-top:12px;display:none}
+.prog.on{display:block}
+.prog .t{font-size:13px;color:var(--ink2);display:flex;gap:8px;align-items:center}
+.prog .bar{height:8px;border-radius:99px;background:#e2edf7;overflow:hidden;margin-top:6px}
+.prog .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#005fa8,#2ee6c9);transition:width .3s}
+.spin{width:14px;height:14px;border-radius:50%;border:2px solid #cfe2f3;border-top-color:var(--sea);animation:spin .8s linear infinite}
+/* KPI */
+.kpis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin-top:14px}
+@media(max-width:1000px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.kpi{position:relative;overflow:hidden;border-radius:16px;padding:14px 16px;color:#fff;background:linear-gradient(150deg,#0b2942,#0b3d66 55%,#0a4f7a);box-shadow:0 10px 24px rgba(11,41,66,.20);animation:rise .6s both;transition:transform .25s}
+.kpi:hover{transform:translateY(-4px)}
+.kpi:before{content:'';position:absolute;top:0;bottom:0;width:40%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.12),transparent);animation:shimmer 3.5s 1.2s infinite}
+.kpi .k{font-size:12px;color:#9fd0ff;text-transform:uppercase;letter-spacing:.7px;font-weight:700}
+.kpi .v{font-size:27px;font-weight:800;margin-top:4px;text-shadow:0 0 14px rgba(95,245,220,.35)}
+.kpi .s{font-size:12.5px;color:#cfe9ff;margin-top:2px}
+.kpi:nth-child(2){animation-delay:.06s}.kpi:nth-child(3){animation-delay:.12s}.kpi:nth-child(4){animation-delay:.18s}.kpi:nth-child(5){animation-delay:.24s}
+.kpi.mint .v{color:#8ff0b2}.kpi.amber .v{color:#ffd27a}.kpi.rose .v{color:#ffb0b0}
+/* basket bars */
+.two{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:14px}
+@media(max-width:1000px){.two{grid-template-columns:1fr}}
+.panel{background:linear-gradient(160deg,#0b2942,#0b3d66);border-radius:14px;padding:14px;color:#dff4ff}
+.brow{display:grid;grid-template-columns:130px 1fr 92px;gap:10px;align-items:center;padding:5px 6px;border-radius:9px;cursor:pointer;transition:.2s}
+.brow:hover,.brow.on{background:rgba(46,230,201,.12)}
+.brow .n{font-weight:700;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.brow .tr{height:16px;border-radius:6px;background:rgba(255,255,255,.07);overflow:hidden;position:relative}
+.brow .tr i{display:block;height:100%;border-radius:6px;background:linear-gradient(90deg,#00c6ff,#2ee6c9);animation:grow 1s cubic-bezier(.2,.8,.2,1) both}
+.brow .tr em{position:absolute;left:8px;top:0;font-style:normal;font-size:11px;line-height:16px;color:#03121f;font-weight:800}
+.brow .a{text-align:right;font-weight:800;color:#fff;font-size:13px}
+.conf{display:flex;height:16px;border-radius:8px;overflow:hidden;margin:10px 0 12px}
+.conf i{display:block;height:100%;animation:grow 1s both}
+.legend{display:flex;flex-wrap:wrap;gap:12px;font-size:12.5px}
+.legend span:before{content:'';display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;background:var(--c)}
+.tip{font-size:12.5px;color:#9fd0ff;margin-top:12px;line-height:1.5}
+/* toolbar */
+.tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.btn{border:1px solid var(--line);background:#fff;color:var(--ocean);border-radius:10px;padding:8px 13px;font-weight:700;font-size:13px;display:inline-flex;gap:6px;align-items:center;transition:.2s}
+.btn:hover{border-color:var(--sea);box-shadow:0 4px 12px rgba(0,137,184,.15)}
+.btn.pri{background:linear-gradient(110deg,#005fa8,#00a3a3);color:#fff;border-color:transparent}
+.btn.pri:hover{box-shadow:0 6px 16px rgba(0,137,184,.35)}
+.btn:disabled{opacity:.5;cursor:default}
+.hd .btn{border-color:rgba(255,255,255,.5);background:rgba(255,255,255,.14);color:#fff}
+.hd .btn.pri{background:linear-gradient(110deg,#2ee6c9,#00c6ff);color:#03121f}
+.srch{border:1px solid rgba(255,255,255,.5);background:rgba(255,255,255,.14);color:#fff;border-radius:10px;padding:8px 11px;outline:none;width:210px}
+.srch::placeholder{color:#cfe9ff}
+/* quote table */
+.tw{overflow:auto;max-height:70vh;border-radius:12px;border:1px solid var(--line)}
+table{border-collapse:separate;border-spacing:0;width:100%;font-size:13.5px}
+th{position:sticky;top:0;z-index:2;background:linear-gradient(180deg,#0b3d66,#005fa8);color:#fff;font-weight:700;text-align:left;padding:9px 10px;white-space:nowrap;font-size:12.5px;letter-spacing:.3px}
+td{padding:7px 10px;border-bottom:1px solid #e8f0f8;vertical-align:middle}
+tbody tr.it:nth-child(even) td{background:rgba(0,137,184,.035)}
+tbody tr.it{transition:background .2s}
+tbody tr.it:hover td{background:rgba(46,230,201,.10)}
+tr.bk td{background:linear-gradient(90deg,#e3f2fb,#eefaf7);font-weight:800;color:var(--ocean);border-bottom:1px solid #cfe2f3;position:sticky;top:36px;z-index:1}
+tr.bk td .amt{float:right;color:var(--ink)}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+td.code{font-family:Consolas,'Courier New',monospace;font-size:12.5px;color:#0b3d66;font-weight:700;white-space:nowrap}
+td.desc{color:var(--ink2);min-width:220px}
+td .need{color:var(--mut);font-size:12px;display:block;margin-top:2px}
+.msel{border:1px solid var(--line);border-radius:8px;padding:5px 6px;background:#fff;max-width:190px;font-weight:700;color:var(--ink)}
+.qin{width:72px;border:1px solid var(--line);border-radius:8px;padding:5px 6px;text-align:right;font-weight:700}
+.badge{display:inline-block;border-radius:999px;padding:2px 9px;font-size:11.5px;font-weight:800;white-space:nowrap}
+.b-High,.b-Learned{background:#ddf6ea;color:var(--ok)}.b-Learned{box-shadow:inset 0 0 0 1px #14a06b}.b-Medium{background:#fff1d6;color:var(--mid)}.b-Suggested{background:#ece6ff;color:var(--sug)}.b-Not{background:#fde3e3;color:var(--bad)}.b-Manual{background:#dff1ff;color:var(--ocean)}
+.x{border:0;background:transparent;color:#9fb3c8;font-size:16px;line-height:1;padding:2px 6px;border-radius:6px}
+.x:hover{background:#fde3e3;color:var(--bad)}
+.src{position:relative;display:inline-block;color:var(--sea);font-weight:700;font-size:12px;cursor:help;border-bottom:1px dotted var(--sea)}
+.src .pop{display:none;position:absolute;right:0;top:18px;z-index:20;background:#0b2942;color:#dff4ff;border-radius:10px;padding:8px 10px;width:320px;font-weight:400;box-shadow:0 10px 24px rgba(0,0,0,.3);line-height:1.45}
+.src:hover .pop{display:block}
+tfoot td{position:sticky;bottom:0;background:#0b2942;color:#fff;font-weight:800;border:0}
+.find{border:1px dashed var(--sea);border-radius:8px;padding:5px 8px;width:100%;min-width:200px;background:#f6fbff}
+/* side lists */
+.lists{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:start}
+@media(max-width:1000px){.lists{grid-template-columns:1fr}}
+.li{display:flex;gap:10px;align-items:flex-start;padding:8px 4px;border-bottom:1px solid #e8f0f8;font-size:13.5px}
+.li .q{min-width:74px;text-align:right;font-weight:800;color:var(--ink)}
+.li .w{color:var(--mut);font-size:12px}
+.empty{color:var(--mut);padding:10px 4px}
+/* drawer */
+.dim{position:fixed;inset:0;background:rgba(3,18,31,.45);backdrop-filter:blur(2px);display:none;z-index:40}
+.dim.on{display:block}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(560px,100%);background:#f4f9fd;z-index:41;transform:translateX(105%);transition:transform .35s cubic-bezier(.2,.8,.2,1);display:flex;flex-direction:column;box-shadow:-20px 0 40px rgba(0,0,0,.25)}
+.drawer.on{transform:none}
+.drawer .hd{background:linear-gradient(110deg,#0b3d66,#005fa8 60%,#0089b8);color:#fff;padding:14px 16px;display:flex;gap:10px;align-items:center}
+.drawer .hd h2{margin:0;font-size:16px;flex:1}
+.drawer .bd{padding:12px 14px;overflow:auto;flex:1}
+.sv{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:9px;cursor:pointer;transition:.2s}
+.sv:hover{border-color:var(--sea);box-shadow:0 6px 16px rgba(0,137,184,.15);transform:translateX(-3px)}
+.sv .t{font-weight:800;color:var(--ink)}
+.sv .m{font-size:12.5px;color:var(--mut);margin-top:3px;display:flex;gap:10px;flex-wrap:wrap}
+.tag{display:inline-block;background:#e3f2fb;color:var(--ocean);border-radius:6px;padding:1px 7px;font-size:11.5px;font-weight:800}
+/* review (scanned PDF) */
+.review textarea{width:100%;min-height:260px;border:1px solid var(--line);border-radius:12px;padding:10px;font-family:Consolas,'Courier New',monospace;font-size:12.5px}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(30px);opacity:0;background:#0b2942;color:#fff;padding:10px 16px;border-radius:12px;font-weight:700;box-shadow:0 10px 30px rgba(0,0,0,.3);transition:.3s;z-index:60}
+.toast.on{opacity:1;transform:translateX(-50%)}
+.hide{display:none!important}
+@media(max-width:640px){.wrap{padding:10px}.fld{grid-template-columns:1fr}.brow{grid-template-columns:90px 1fr 70px}.srch{width:100%}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hero">
+    <div class="logo"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#5ff5dc" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h10l6 6v10H4z"/><path d="M14 4v6h6"/><circle cx="10.5" cy="14.5" r="2.6"/><path d="M12.4 16.4 15 19"/></svg></div>
+    <div><h1>Enquiry Decoder</h1><p class="sub">Drop any enquiry or BOQ: it's split by our basket, matched to our cat codes and made quote-ready</p></div>
+    <div class="sp"></div>
+    <button class="hbtn" id="bNew" title="Start a new enquiry">&#8635; New</button>
+    <button class="hbtn" id="bSaved"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg> Saved enquiries</button>
+  </div>
+
+  <div class="card" id="inCard">
+    <div class="hd"><span class="step">1</span><h2>Who sent it, and the file</h2><span class="note">Excel · PDF · scanned PDF · photo</span></div>
+    <div class="bd grid2">
+      <div>
+        <p class="lbl">Sender type</p>
+        <div class="chips" id="stype"></div>
+        <div class="fld">
+          <div class="f"><label class="lbl" for="sname">Sender name</label><input class="inp" id="sname" placeholder="Company / person"></div>
+          <div class="f"><label class="lbl" for="sref">Reference / enquiry no.</label><input class="inp" id="sref" placeholder="Optional"></div>
+          <div class="f w"><label class="lbl" for="sproj">Project</label><input class="inp" id="sproj" placeholder="Filled from the file when it has a title"></div>
+        </div>
+      </div>
+      <div>
+        <label class="drop" id="drop">
+          <div class="scan"></div>
+          <div class="ic"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#5ff5dc" stroke-width="2" stroke-linecap="round"><path d="M12 16V4"/><path d="m6 10 6-6 6 6"/><path d="M4 20h16"/></svg></div>
+          <b>Drop the enquiry here</b><span>or click to choose a file</span>
+          <div class="fmt"><span>.xlsx</span><span>.xls</span><span>.csv</span><span>.pdf</span><span>scanned .pdf</span><span>.jpg / .png</span></div>
+          <input type="file" id="file" accept=".xlsx,.xls,.xlsm,.csv,.pdf,.png,.jpg,.jpeg,.webp">
+        </label>
+        <div class="file hide" id="fileInfo"></div>
+        <div class="prog" id="prog"><div class="t"><span class="spin"></span><span id="progT">Reading…</span></div><div class="bar"><i id="progB"></i></div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card review hide" id="revCard">
+    <div class="hd"><span class="step">2</span><h2>Check the text read from the scan</h2><span class="note">Fix any misread line, then decode</span><span class="sp"></span><button class="btn pri" id="bDecode">Decode &#8594;</button></div>
+    <div class="bd"><textarea id="revText" spellcheck="false"></textarea><p class="tip" style="color:var(--mut)">One line per row. Keep the quantity at the end of the line (for example “MCCB 250A 4P 36kA … Nos 4”).</p></div>
+  </div>
+
+  <div id="res" class="hide">
+    <div class="kpis" id="kpis"></div>
+
+    <div class="card">
+      <div class="hd"><span class="step">2</span><h2>Break-up by basket</h2><span class="note">Click a basket to filter the quote list</span></div>
+      <div class="bd two">
+        <div class="panel" id="bars"></div>
+        <div class="panel">
+          <p class="lbl" style="color:#9fd0ff">Match quality (lines)</p>
+          <div class="conf" id="confBar"></div>
+          <div class="legend" id="confLeg"></div>
+          <p class="tip"><b style="color:#8ff0b2">High</b> rating, poles and kA all match. <b style="color:#ffd27a">Medium</b> close match, check one spec. <b style="color:#c6b6ff">Suggested</b> picked from the description, confirm the model. <b style="color:#5ff5dc">Learned</b> your team chose this item for the same wording before. Use the model drop-down to switch to another of our models: when you save, the tab remembers your choice for next time.</p>
+          <div id="topInfo" class="tip"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="hd"><span class="step">3</span><h2>Quote-ready list: our items</h2><span class="note" id="qNote"></span><span class="sp"></span>
+        <input class="srch" id="q" placeholder="Search model, code, description">
+        <button class="btn" id="bCopy" title="Copy the list to paste into a quote or mail">&#10697; Copy</button>
+        <button class="btn" id="bXl">&#8681; Excel</button>
+        <button class="btn pri" id="bSave">&#9729; Save</button>
+      </div>
+      <div class="bd"><div class="tw"><table>
+        <thead><tr><th>#</th><th>Our model</th><th>Cat code</th><th>Description</th><th class="num">Qty</th><th>Unit</th><th class="num">MRP (₹)</th><th class="num">Amount (₹)</th><th>Match</th><th>From enquiry</th><th></th></tr></thead>
+        <tbody id="tb"></tbody><tfoot id="tf"></tfoot></table></div></div>
+    </div>
+
+    <div class="lists">
+      <div class="card"><div class="hd"><h2>Not recognised: check these</h2><span class="note">Pick our item to add it to the quote</span></div><div class="bd" id="unk"></div></div>
+      <div class="card"><div class="hd"><h2>Not ours</h2><span class="note">Panels, cables, CTs, busbars and other items we don't supply</span></div><div class="bd" id="not"></div></div>
+    </div>
+  </div>
+</div>
+
+<div class="dim" id="dim"></div>
+<div class="drawer" id="drawer">
+  <div class="hd"><h2>Saved enquiries</h2><button class="hbtn" id="bClose">&#10005;</button></div>
+  <div class="bd">
+    <input class="inp" id="sq" placeholder="Search sender, project, reference, file or cat code" style="margin-bottom:12px">
+    <div id="svList"></div>
+  </div>
+</div>
+<datalist id="dlItems"></datalist>
+<div class="toast" id="toast"></div>
+
+<script>
+/* enquiry engine (30-Nov-2026) – reads an enquiry / BOQ (rows from Excel or PDF), picks out every device with its quantity,
+ * multiplies by the panel / item quantity, matches each device to an Elmeasure cat code from the product master,
+ * and returns a consolidated, quote-ready list. Pure functions: used by enquiry.html and by the test script. */
+(function (G) {
+  'use strict';
+  const num = v => { if (v == null || v === '') return null; const n = parseFloat(String(v).replace(/,/g, '').trim()); return isFinite(n) ? n : null; };
+  const clean = s => String(s == null ? '' : s).replace(/[–—−]/g, '-').replace(/[‘’“”]/g, "'").replace(/\s+/g, ' ').trim();
+  const norm = s => clean(s).toUpperCase().replace(/[^A-Z0-9]/g, '');
+
+  /* ---------------- product master ---------------- */
+  function indexItems(master, comp) {
+    const cols = master.cols, all = master.items.map(r => { const o = {}; cols.forEach((c, i) => o[c] = r[i]); o.mrp = +o.mrp || 0; return o; });
+    const P = { all, mccb: [], acb: [], mcb: [], rccb: [], iso: [], db: [], spd: [], ats: [], cont: [], ev: [], olr: [], addon: [], acc: [], comp: [] };
+    all.forEach(o => {
+      const d = o.desc || '';
+      let m;
+      if ((m = d.match(/^MCCB,\s*(\d+)A,\s*(\d)P,(.*?)Icu\/Ics:\s*(\d+)/i)) && !/solar/i.test(d)) P.mccb.push({ o, a:+m[1], p:+m[2], mp:/\bMP/i.test(m[3]), ka:+m[4] });
+      else if ((m = d.match(/ACB,\s*(\d+)A,\s*(\d)\s*Pole,.*?(\d+)\s*kA/i))) P.acb.push({ o, a:+m[1], p:+m[2], ka:+m[3], draw:/drawout/i.test(d), elec:/electrical/i.test(d) });
+      else if ((m = d.match(/^(\d+(?:\.\d+)?)A\s+([BCD])\s+Series\s+(SPN|SP|DP|TPN|TP|FP)\s+MCB/i))) P.mcb.push({ o, a:+m[1], curve:m[2].toUpperCase(), p:poleOf(m[3]), pole:m[3].toUpperCase() });
+      else if ((m = d.match(/^(\d+)A\s+(DP|FP)\s+RCCB\s+(\d+)mA/i))) P.rccb.push({ o, a:+m[1], p:poleOf(m[2]), ma:+m[3] });
+      else if ((m = d.match(/^(\d+)A\s+(SP|DP|TP|FP)\s+MCB Isolator/i))) P.iso.push({ o, a:+m[1], p:poleOf(m[2]) });
+      else if ((m = d.match(/^(VTPN|HTPN|SPN|TPN)\s+(\d+)\s*WAY/i))) P.db.push({ o, kind:m[1].toUpperCase(), ways:+m[2] });
+      else if (o.series === 'SPD' && (m = d.match(/(1P\+N|3P\+N)/i))) P.spd.push({ o, p:m[1] === '3P+N' ? 4 : 2, t12:/Type 1\+2/i.test(d), rs:/Remote/i.test(d) });
+      else if (/Transfer Switch/i.test(o.basket) && (m = d.match(/(\d+)A\s+Automatic Transfer Switch\s+4P/i))) P.ats.push({ o, a:+m[1], gen2:/Gen 2/i.test(o.series) });
+      else if ((m = d.match(/^Contactor,\s*(\d)\s*pole,\s*(\d+)A/i))) P.cont.push({ o, p:+m[1], a:+m[2] });
+      if (o.basket === 'EV Charger') P.ev.push({ o });
+      if ((m = d.match(/^Thermal Overload Relay,?\s*FR\d,?\s*([\d.]+)\s*-\s*([\d.]+)\s*A/i))) P.olr.push({ o, lo:+m[1], hi:+m[2] });
+      if ((m = d.match(/^(Top|Side) Add-On Block,.*?(\d)NO,?\s*(\d)NC/i))) P.addon.push({ o, top:/^Top/i.test(m[1]), no:+m[2], nc:+m[3] });
+      if (/Accessories/i.test(o.model) || /^(Delta |Sigma )?(Shunt Release|Under Voltage Release|Spreader Terminals|Extended Rotary Handle|Rotary Handle|Motor Operat)/i.test(d)) P.acc.push({ o });
+    });
+    // competitor model -> our cat code
+    (comp && comp.rows || []).forEach(r => {
+      const ours = all.find(o => o.catcode === r.catcode) || all.find(o => norm(o.model) === norm(r.elm));
+      ['lk', 'schneider', 'multispan', 'secure'].forEach(b => String(r[b] || '').split(/[,/]| or /i).forEach(t => {
+        const k = norm(t); if (k.length >= 4 && ours) P.comp.push({ k, brand:b, text:clean(t), o:ours });
+      }));
+    });
+    P.comp.sort((a, b) => b.k.length - a.k.length);
+    P.byCode = new Map(all.map(o => [norm(o.catcode), o]));
+    return P;
+  }
+  function poleOf(s) {
+    s = String(s || '').toUpperCase().replace(/\s+/g, '');
+    if (/TP\+N|TPN|TP&N|FP|4P|4POLE|FOURPOLE|TPNL|TP\+NL/.test(s)) return 4;
+    if (/^TP$|3P|3POLE|TRIPLE/.test(s)) return 3;
+    if (/DP|2P|2POLE|DOUBLE|SPN/.test(s)) return 2;
+    if (/SP|1P|SINGLE/.test(s)) return 1;
+    return null;
+  }
+  function polesIn(t) {
+    const m = t.match(/\b(TP\s*\+\s*N(?:L)?|TPN|TP\s*&\s*N|FP|4\s*P(?:ole)?|TP|3\s*P(?:ole)?|DP|2\s*P(?:ole)?|SPN|SP|1\s*P(?:ole)?)\b/i);
+    return m ? poleOf(m[1]) : null;
+  }
+
+  /* ---------------- reading rows ---------------- */
+  // aoa = array of rows (arrays of cells) from one Excel sheet
+  function rowsFromSheet(aoa) {
+    const rows = aoa.map(r => (r || []).map(c => c == null ? '' : String(c)));
+    let hdr = -1, cDesc = -1, cQty = -1, cUnit = -1, cSno = -1, cAdd = [];
+    for (let i = 0; i < Math.min(rows.length, 40) && hdr < 0; i++) {
+      const r = rows[i].map(c => clean(c).toLowerCase());
+      const d = r.findIndex(c => /^(item\s*)?desc|description|particular|specification|item\s*name|material|^item$|product|^reference$|^ref\.?$|^component/.test(c));
+      const q = r.findIndex(c => /^(qty|quantity|qnty|nos\.?|quan)/.test(c) || /\bqty\b|quantity/.test(c));
+      if (d >= 0 && q >= 0) { hdr = i; cDesc = d; cQty = q; cUnit = r.findIndex(c => /^(unit|uom|units)\b/.test(c)); cSno = r.findIndex(c => /^(s\.?\s*no|sl\.?\s*no|sr\.?\s*no|item\s*no|no\.?)\.?$/.test(c));
+        cAdd = r.map((c, j) => j !== d && j !== q && /spec|rating|^make|brand|cat[ae]?log|cat\.?\s*no|^model|part\s*no|^type|^size/.test(c) ? j : -1).filter(j => j >= 0); }
+    }
+    if (hdr < 0) {   // no header: longest-text column = description, the numeric column after it = qty
+      const n = Math.max(0, ...rows.map(r => r.length)), len = Array(n).fill(0), nums = Array(n).fill(0);
+      rows.forEach(r => r.forEach((c, j) => { len[j] += clean(c).length; if (num(c) != null && !/[a-z]/i.test(c)) nums[j]++; }));
+      cDesc = len.indexOf(Math.max(...len));
+      let best = -1; for (let j = cDesc + 1; j < n; j++) if (best < 0 || nums[j] > nums[best]) best = j; cQty = best;
+      cSno = cDesc > 0 ? 0 : -1;
+    }
+    const out = [];
+    rows.slice(hdr + 1).forEach(r => {
+      let text = clean(r[cDesc] || '').length ? String(r[cDesc]) : '';
+      const add = cAdd.map(j => clean(r[j])).filter(Boolean).join(' '); if (add && text) text += ' ' + add;
+      const sno = cSno >= 0 && cSno !== cDesc ? clean(r[cSno]) : '';
+      const qty = cQty >= 0 ? num(r[cQty]) : null, unit = cUnit >= 0 ? clean(r[cUnit]) : '';
+      const extra = r.filter((c, j) => j !== cDesc && j !== cQty && j !== cUnit && j !== cSno && clean(c)).map(clean).join(' ');
+      if (!clean(text) && qty == null && !sno) return;
+      out.push({ sno, text: clean(text) ? text : extra, unit, qty });
+    });
+    return { rows: out, header: hdr, cols: { desc:cDesc, qty:cQty, unit:cUnit, sno:cSno, add:cAdd }, top: rows.slice(0, Math.max(hdr, 0)).map(r => r.map(clean).filter(Boolean).join(' ')).filter(Boolean) };
+  }
+  // lines = text lines (PDF / OCR). Pull "S.No … text … unit qty" out of each line.
+  const UNIT = '(nos?\\.?|no\\.s|sets?|pcs|pieces?|each|ea|mtrs?|rmt|rm|meters?|metres?|m|lot|ls|job|kg|pair|units?)';
+  function rowsFromLines(lines) {
+    const out = [], top = [];
+    let started = false;
+    lines.forEach(L => {
+      let t = clean(L); if (!t) return;
+      if (!started && /(description|particulars|qty|quantity)/i.test(t)) { started = true; return; }
+      if (!started && out.length === 0 && top.length < 6) top.push(t);
+      let sno = '', qty = null, unit = '';
+      const ms = t.match(/^((?:\d+\.)*\d+|[a-z]|[ivx]{1,4})[).:]?\s+(?=\S)/i);
+      if (ms && !/^\d+\s*(nos?|sets?|a\b|amp|kw|kva|mm|sq)/i.test(t)) { sno = ms[1]; t = t.slice(ms[0].length); }
+      let mq = t.match(new RegExp('\\s' + UNIT + '\\s*[|:]?\\s*([\\d,]+(?:\\.\\d+)?)(?:\\s+[\\d,.]+){0,2}\\s*$', 'i'));
+      if (mq) { unit = mq[1]; qty = num(mq[2]); t = t.slice(0, mq.index); }
+      else if ((mq = t.match(new RegExp('\\s([\\d,]+(?:\\.\\d+)?)\\s*' + UNIT + '\\s*$', 'i')))) { qty = num(mq[1]); unit = mq[2]; t = t.slice(0, mq.index); }
+      else if (/^(supply|installation)\b/i.test(t) && (mq = t.match(/\s([\d,]+(?:\.\d+)?)\s*$/))) { qty = num(mq[1]); t = t.slice(0, mq.index); }
+      out.push({ sno, text: t.replace(/\s*\|\s*/g, ' ').trim(), unit, qty });
+    });
+    return { rows: out, header: -1, top };
+  }
+
+
+  /* ---------------- PDF / OCR words -> table grid ----------------
+     words: [{s:text, x, y, w}] for one page (y grows downward). Returns lines of cells. */
+  function linesFromWords(words) {
+    const W = words.filter(o => o.s && o.s.trim()).sort((a, b) => a.y - b.y || a.x - b.x), L = [];
+    W.forEach(o => { const l = L.find(l => Math.abs(l.y - o.y) <= Math.max(3, (o.h || 10) * 0.45)); if (l) l.w.push(o); else L.push({ y:o.y, w:[o] }); });
+    return L.sort((a, b) => a.y - b.y).map(l => {
+      const ws = l.w.sort((a, b) => a.x - b.x), cells = [];
+      ws.forEach(o => { const c = cells[cells.length - 1], gap = c ? o.x - (c.x + c.w) : 99, ch = (o.w / Math.max(1, o.s.length)) || 5;
+        if (c && gap < Math.max(4, ch * 1.6)) { c.ws.push(o); c.s += (gap > ch * 0.25 ? ' ' : '') + o.s; c.w = o.x + o.w - c.x; } else cells.push({ s:o.s, x:o.x, w:o.w, ws:[o] }); });
+      return cells;
+    });
+  }
+  // lines of cells (all pages) -> aoa using the header line's columns; null when no header is found
+  function gridFromLines(lines) {
+    const txt = cs => cs.map(c => c.s).join(' ');
+    const isH = cs => /(desc|particular|item|reference|component|specification)/i.test(txt(cs)) && /\b(qty|quantity|qnty)\b/i.test(txt(cs)) && cs.length >= 2;
+    const hi = lines.findIndex(isH); if (hi < 0) return null;
+    const H = lines[hi], hs = H.map(c => c.s.trim()), n = H.length;
+    const cen = H.map(c => c.x + c.w / 2);
+    const iDesc = hs.findIndex(h => /(desc|particular|item|reference|component|specification)/i.test(h)), iSno = hs.findIndex(h => /^(s\.?\s*no|sl|sr|#|item\s*no)/i.test(h));
+    // column i starts at lo[i]: up to the description, right after the previous header; after it, a little before its own header
+    const lo = H.map((c, i) => !i ? -1e9 : i <= iDesc ? H[i - 1].x + H[i - 1].w + 2 : c.x - 6);
+    const colOf = w => { if (/^[\d,.]+$/.test(w.s.trim())) { const m = w.x + w.w / 2; let b = 0; cen.forEach((x, i) => { if (Math.abs(x - m) < Math.abs(cen[b] - m)) b = i; }); return b; }
+      let b = 0; lo.forEach((x, i) => { if (w.x >= x) b = i; }); return b; };
+    const aoa = [], key = hs.join('|').toLowerCase();
+    lines.forEach((cs, i) => {
+      if (i < hi) { aoa.push([txt(cs)]); return; }
+      const r = Array(n).fill('');
+      cs.forEach(c => (c.ws || [c]).forEach(w => { const k = colOf(w); r[k] = r[k] ? r[k] + ' ' + w.s.trim() : w.s.trim(); }));
+      if (i > hi && r.join('|').toLowerCase() === key) return;                                   // header repeated on a new page
+      if (r.every((v, k) => !v || (k !== iDesc && k !== iSno && /^(rate|amount|total|[\d,.]+)$/i.test(v))) && !r[iDesc]) return;  // page total / amount lines
+      if (iSno >= 0 && iDesc >= 0 && !r[iSno]) { const m = r[iDesc].match(/^((?:\d+\.)*\d+|[IVX]{1,4})\s+(?=[A-Z])/); if (m) { r[iSno] = m[1]; r[iDesc] = r[iDesc].slice(m[0].length); } }
+      aoa.push(r);
+    });
+    // join wrapped description lines: rows with no S.No / qty continue the row above
+    const out = [aoa[0]].concat([]); const q = hs.findIndex(h => /\b(qty|quantity|qnty)\b/i.test(h));
+    for (let i = 1; i < aoa.length; i++) {
+      const r = aoa[i], p = out[out.length - 1];
+      // "4." inside a spec list (while the BOQ itself numbers 1, 1.1, 6 ...) is a list point, not a new item
+      if (iSno >= 0 && /^\d+\.$/.test(r[iSno] || '') && !(q >= 0 && r[q])) { const last = [...out].reverse().find(x => x[iSno]); if (last && !/\.$/.test(last[iSno])) { r[iDesc] = r[iSno] + ' ' + r[iDesc]; r[iSno] = ''; } }
+      const cont = r.length === n && p.length === n && i > hi + 1 && !r[iSno] && !(q >= 0 && r[q]) && !(q >= 0 && p[q]) && r[iDesc] && p[iDesc]
+        && !/^\s*(supply|installation)\s*$/i.test(r[iDesc]) && !/^\s*(supply|installation)\s*$/i.test(p[iDesc]);
+      if (!cont) { out.push(r); continue; }
+      const nl = /[.:;]\s*$|[-–]\s*\d+\s*(nos?|sets?|no'?s|pcs)\.?\s*$/i.test(p[iDesc]) || /^\s*(•|[-*]|\(?[a-z]\)|\(?[ivx]+\)|\d+\)|[A-Z][\w /&]{2,20}\s*:)/i.test(r[iDesc]);
+      p[iDesc] += (nl ? '\n' : ' ') + r[iDesc];
+    }
+    return out;
+  }
+
+  /* ---------------- competitor catalogue numbers -> plain spec ----------------
+     Hager h3 MCCB (hager.com catalogue): H + breaking letter (H 25kA, N 40kA, M 50kA, E 70kA, P 110kA) + frame letter + amps,
+     last digit +1 = 4 pole (HMW400 3P, HMW401 4P). L&K MX0 22E = auxiliary contactor 2NO+2NC. */
+  const STD_A = [16,20,25,32,40,50,63,80,100,125,160,200,250,320,400,500,630,800,1000,1250,1600];
+  function decodeCompetitor(t) {
+    let add = '';
+    const h = t.match(/\bH([HNMEP])[A-Z](\d{3})[A-Z]{1,3}\b/);
+    if (h && !/\d+\s*A\b/i.test(t.replace(h[0], ''))) {
+      let n = +h[2], p = 3; if (!STD_A.includes(n) && STD_A.includes(n - 1)) { n -= 1; p = 4; }
+      if (STD_A.includes(n)) add += ` MCCB ${n}A ${p}P ${({ H:25, N:40, M:50, E:70, P:110 })[h[1]]}kA`;
+    }
+    if (/\bMX\s*0?\s*22\s*E\b/i.test(t) && !/contactor/i.test(t)) add += ' auxiliary contactor 2NO+2NC';
+    return add ? t + ' ' + add.trim() : t;
+  }
+
+  /* ---------------- device extraction ---------------- */
+  const amps = t => { const m = t.match(/(?<![\dkKmM./])(\d+(?:\.\d+)?)\s*(?:A|Amps?|Amp)(?![a-z])/i); return m ? +m[1] : null; };
+  const kaOf = t => { const m = t.match(/(\d+(?:\.\d+)?)\s*kA/i); return m ? +m[1] : null; };
+  const inlineQty = t => { const m = t.match(/[-:x×]\s*(\d+)\s*(?:nos?\.?|sets?|no'?s|pcs)\b/i) || t.match(/\b(\d+)\s*(?:nos?\.?|no'?s|sets?|pcs)\b/i); return m ? +m[1] : 1; };
+  // returns [{dev, label, attrs..., q}]  (q = count inside this line, before the item / panel quantity)
+  function extract(seg, idx) {
+    let t = clean(seg); if (!t) return [];
+    // long spec paragraphs: keep only the sentences that do not say "shall" (those are conditions, not items)
+    if (t.length > 160) t = t.split(/(?<=[.;])\s+(?=[A-Z0-9])/).filter(x => !/\bshall\b/i.test(x)).join(' ');
+    if (!t) return [];
+    if (/^(supply|installation)?\s*(of|and|&)?\s*(installation\s*of\s*)?pedestal/i.test(t) && !/with\s+EVSE/i.test(t)) return [{ dev:'not', label:'EV charger pedestal', q:inlineQty(t) }];
+    if (/\bshall\b|^note\b|^\d\)\s|^(supply|installation)$|^total\b|^metering\s*:?$|^outgoings?\s*:?$/i.test(t)) return [];
+    t = decodeCompetitor(t);
+    const out = [], q = inlineQty(t);
+    // our own cat code written in the line
+    if (idx && idx.byCode) { const tk = t.split(/[\s,;|()]+/).map(norm).filter(x => x.length >= 6); const hit = tk.map(x => idx.byCode.get(x)).find(Boolean);
+      if (hit) return [{ dev:'comp', item:hit, label:`${hit.catcode} (our cat code)`, q }]; }
+    // competitor model named in the line
+    const nt = norm(t);
+    if (idx) { const c = idx.comp.find(c => nt.includes(c.k)); if (c) { out.push({ dev:'comp', item:c.o, label:`${c.text} (${c.brand.toUpperCase()}) → ${c.o.model}`, q }); return out; } }
+    // distribution board line: "4WAY VTPNMCCB DB with 125A FP MCCB as incomer and 18nos 40Amp SPMCBs as outgoings"
+    let m = t.match(/(\d+)\s*-?\s*way\s*(VTPN|HTPN|TPN|SPN|SPDB|PPI)?\s*(MCCB|MCB)?\s*(DB|D\.B\.?|distribution board)/i);
+    if (m) {
+      out.push({ dev:'db', ways:+m[1], kind:(m[2] || (/(phase|TPN)/i.test(t) ? 'VTPN' : 'SPN')).toUpperCase(), mccbDb:/MCCB/i.test(m[3] || ''), label:`${m[1]}-way ${(m[2] || '').toUpperCase()} ${m[3] ? m[3].toUpperCase() + ' ' : ''}DB`.replace(/\s+/g, ' '), q:1 });
+      const inc = t.match(/(\d+)\s*A(?:mps?)?\s*(SP|DP|TPN|TP|FP|4P|3P)?\s*(MCCB|MCB|RCCB|RCBO|isolator)\s*(?:as\s*)?incom/i);
+      if (inc) out.push(devOf(inc[3], +inc[1], poleOf(inc[2] || 'FP'), null, false, 1, `${inc[1]}A ${(inc[2] || '').toUpperCase()} ${inc[3].toUpperCase()} (incomer)`));
+      const og = [...t.matchAll(/(\d+)\s*nos?\.?\s*(\d+)\s*A(?:mps?)?\s*(SP|DP|TPN|TP|FP)\s*(MCB|MCCB|RCBO)s?/gi)];
+      og.forEach(o => out.push(devOf(o[4], +o[2], poleOf(o[3]), null, false, +o[1], `${o[2]}A ${o[3].toUpperCase()} ${o[4].toUpperCase()} (outgoing)`)));
+      return out;
+    }
+    const a = amps(t), ka = kaOf(t), p = polesIn(t), mp = /micro\s*processor|\bMP\b|electronic|LSI|LSIG/i.test(t);
+    const has = re => re.test(t);
+    if (has(/\bbus\s*-?\s*bar\b/i) && !has(/\b(MCCB|ACB|MCB)\b/)) return [{ dev:'not', label:'Busbar ' + (a ? a + 'A' : ''), q }];
+    if (has(/indication\s*lamp|indicating\s*lamp|pilot\s*lamp/i)) return [{ dev:'not', label:'Phase indication lamps', q }];
+    // accessories (matched to the breaker listed above them), overload relays, add-on blocks
+    if (has(/shunt\s*(trip|release)|\bST\b\s*coil/i)) return [{ dev:'ACC', kind:'Shunt Release', label:'Shunt release', q }];
+    if (has(/under\s*-?\s*volt(age)?\s*(release|trip)|\bUVR\b|\bUV\s*release/i)) return [{ dev:'ACC', kind:'Under Voltage Release', label:'Under-voltage release', q }];
+    if (has(/closing\s*(coil|release)/i)) return [{ dev:'ACC', kind:'Closing Coil', label:'Closing coil', q }];
+    if (has(/aux\w*\.?[^+&]*(\+|&|and)\s*(trip\s*alarm|TAC\b)/i)) return [{ dev:'ACC', kind:'Auxiliary\\+Trip Alarm Contact', label:'Aux + trip alarm contact', q }];
+    if (has(/trip\s*alarm\s*contact/i)) return [{ dev:'ACC', kind:'^Trip Alarm Contact', label:'Trip alarm contact', q }];
+    if (has(/aux\w*\.?\s*contact(?!\s*block)/i) && !has(/contactor|switch|push\s*button|indicator/i)) return [{ dev:'ACC', kind:'^Auxiliary Contact,', label:'Auxiliary contact', q }];
+    if (has(/sprea?d(er|ers)\b/i)) return [{ dev:'ACC', kind:'Spreader Terminals', label:'Spreader terminals', q }];
+    if (has(/rotary\s*(operating\s*)?handle|\bROM\b|extended\s*rotary/i)) return [{ dev:'ACC', kind:'Rotary Handle', label:'Rotary handle', q }];
+    if (has(/overload\s*relay|\bO\/?L\s*relay|\bOLR\b|thermal\s*o\/?l/i)) { const r = t.match(/(\d+(?:\.\d+)?)\s*-\s*(\d+(?:\.\d+)?)\s*A/i);
+      return [{ dev:'OLR', lo:r ? +r[1] : null, hi:r ? +r[2] : null, label:`Overload relay ${r ? r[1] + '-' + r[2] + 'A' : ''}`.trim(), q }]; }
+    if (has(/add\s*-?\s*on|aux(iliary)?\.?\s*contact\s*block/i) && !has(/^\s*\d\s*N[OC]\s*contact\s*block/i)) { const c = t.match(/(\d)\s*NO\s*\+?\s*(\d)\s*NC/i);
+      return [{ dev:'ADDON', side:/side|front|left|right/i.test(t), no:c ? +c[1] : 1, nc:c ? +c[2] : 1, label:`Add-on block ${c ? c[1] + 'NO+' + c[2] + 'NC' : ''}`.trim(), q }]; }
+    if (has(/\bACB\b|air\s*circuit\s*breaker/i)) out.push(devOf('ACB', a, p || 4, ka, true, q, null, { draw:/draw\s*-?\s*out|\b[ME]DO\b/i.test(t), elec:/electrical|motori[sz]ed|\bEDO\b|\bEF\b/i.test(t) }));
+    else if (has(/\bMCCB\b|moulded\s*case/i)) out.push(devOf('MCCB', a, p || 4, ka, mp, q));
+    else if (has(/\bRCBO\b/i)) out.push(devOf('RCBO', a, p || 2, null, false, q, null, { ma:(t.match(/(\d+)\s*mA/i) || [])[1] }));
+    else if (has(/\bRCCB\b|\bELCB\b|residual current/i)) out.push(devOf('RCCB', a, p || 4, null, false, q, null, { ma:(t.match(/(\d+)\s*mA/i) || [])[1] }));
+    else if (has(/isolator/i) && !has(/\bisolators?\b.*\bmeter/i)) out.push(devOf('ISOLATOR', a, p || 4, null, false, q));
+    else if (has(/\bMCB\b|miniature circuit/i)) out.push(devOf('MCB', a, p || 1, null, false, q, null, { curve:(t.match(/\b([BCD])\s*(?:curve|series|type)\b/i) || [])[1] }));
+    else if (has(/capaci\w*\s*duty/i) || (has(/contactor/i) && has(/kvar/i))) { const kv = (t.match(/(\d+(?:\.\d+)?)\s*kvar/i) || [])[1]; out.push({ dev:'CAPC', kvar:kv ? +kv : null, label:`Capacitor duty contactor ${kv ? kv + ' kVAr' : ''}`.trim(), q }); }
+    else if (has(/aux\w*\.?\s*contactor/i)) { const c = t.match(/(\d)\s*NO\s*\+?\s*(\d)\s*NC/i); out.push({ dev:'AUXC', no:c ? +c[1] : 2, nc:c ? +c[2] : 2, label:`Auxiliary contactor ${c ? c[1] + 'NO+' + c[2] + 'NC' : ''}`.trim(), q }); }
+    else if (has(/contactor/i)) { const mm = t.match(/\b(?:MNX|MX|MO|LC1D|LC1F|3TF|3RT|CN|AF|E3MX)\s*-?\s*(\d{1,3})\b/i); out.push(devOf('CONTACTOR', a || (mm ? +mm[1] : null), p || 3, null, false, q)); }
+    else if (has(/\bATS\b|\bATeS\b|automatic\s*transfer|auto\s*change\s*over|changeover\s*switch/i)) out.push(devOf('ATS', a, 4, null, false, q));
+    else if (has(/\bEVSE\b|EV\s*charg|electric vehicle|charging\s*(station|point|socket)/i)) {
+      const kw = (t.match(/(\d+(?:\.\d+)?)\s*kW/i) || [])[1];
+      out.push({ dev:'EV', kw:kw ? +kw : null, dc:/\bDC\b/i.test(t), three:/three\s*phase|3\s*ph|3-ph/i.test(t), bike:/bike|2\s*wheeler|two\s*wheeler/i.test(t), label:`EV charger ${kw ? kw + ' kW ' : ''}${/\bDC\b/i.test(t) ? 'DC' : 'AC'}`, q });
+    }
+    else if (has(/\bAPFC\b|power\s*factor\s*(controller|relay)|pf\s*controller/i)) out.push({ dev:'APFC', stages:+((t.match(/(\d+)\s*(?:stage|step)/i) || [])[1] || 0), label:'APFC controller', q });
+    else if (has(/prepaid/i)) out.push({ dev:'PREPAID', three:!/single\s*phase|1\s*ph/i.test(t), label:'Prepaid meter', q });
+    else if (has(/smart\s*meter/i)) out.push({ dev:'SMART', three:!/single\s*phase|1\s*ph/i.test(t), label:'Smart meter', q });
+    else if (has(/load\s*manager|\bLM\b/i)) out.push({ dev:'LM', label:'Load manager', q });
+    else if (has(/multi\s*-?\s*function|\bMFM\b|energy\s*meter|kwh\s*meter|power\s*meter|digital\s*meter|\bTVM\b/i)) out.push({ dev:'MFM', mfm:/multi\s*-?\s*function|\bMFM\b/i.test(t), rs:/rs\s*-?\s*485|modbus|communicat/i.test(t), din:/\bdin\b/i.test(t), cls:(t.match(/class\s*(0\.2s?|0\.5s?|1(?:\.0)?)/i) || [])[1], label:'Energy meter / MFM' + (/rs\s*-?\s*485|modbus/i.test(t) ? ' (RS485)' : ''), q });
+    else if (has(/volt\s*meter|voltmeter/i)) out.push({ dev:'VM', three:!/single\s*phase/i.test(t), label:'Digital voltmeter', q });
+    else if (has(/amp?\.?\s*meter|ammeter/i)) out.push({ dev:'AM', three:!/single\s*phase/i.test(t), label:'Digital ammeter', q });
+    else if (has(/\bVAF\b|frequency\s*meter|pf\s*meter/i)) out.push({ dev:'VAF', label:'VAF meter', q });
+    else if (has(/\bACCL\b|auto\s*change\s*over\s*current\s*limiter|current\s*limiter/i)) out.push({ dev:'ACCL', three:/three|3\s*ph/i.test(t), label:'ACCL', q });
+    else if (has(/\bSPD\b|\bTVSS\b|surge/i)) out.push(devOf('SPD', a, p || 4, null, false, q));
+    // extras inside the same line
+    if (out.length && out[0].dev !== 'SPD' && has(/\bTVSS\b|\bSPD\b|surge/i)) out.push(devOf('SPD', null, p || 4, null, false, q, 'SPD / TVSS (with ' + out[0].label + ')'));
+    const ct = t.match(/\bCTs?\b[^.]*?(\d+)\s*\/\s*([15])\s*A/i);
+    if (ct) out.push({ dev:'not', label:`CT ${ct[1]}/${ct[2]}A (resin cast)`, q: q * (/three|3\s*ph|selector/i.test(t) || out.some(o => o.three) ? 3 : 1) });
+    if (has(/selector\s*switch/i) && out.length) out.push({ dev:'not', label:'Selector switch', q });
+    return out;
+  }
+  function devOf(dev, a, p, ka, mp, q, label, more) {
+    dev = String(dev).toUpperCase();
+    const pl = { 1:'SP', 2:'DP', 3:'TP', 4:'4P' }[p] || '';
+    return Object.assign({ dev, a, p, ka, mp, q, label: label || `${dev} ${a ? a + 'A ' : ''}${pl}${ka ? ' ' + ka + 'kA' : ''}${mp ? ' MP' : ''}`.trim() }, more || {});
+  }
+
+  /* ---------------- matching ---------------- */
+  const sfx = o => /-\d$/.test(o.catcode || '') ? 1 : 0;   // prefer the plain cat code over '-1' variants
+  // house preferences (from our own quotes): plain cat code, then exact kA, then EN over EU/EY MCCBs and Delta over Sigma ACBs, then price
+  let WANT = null;
+  const pref = o => (/^E\dN/.test(o.catcode) || /^Delta/.test(o.desc) ? 0 : 1);
+  const kaGap = x => WANT && WANT.ka && x.ka ? (x.ka === WANT.ka ? 0 : 1) : 0;
+  const byPrice = (a, b) => sfx(a.o) - sfx(b.o) || kaGap(a) - kaGap(b) || pref(a.o) - pref(b.o) || (a.o.mrp || 9e9) - (b.o.mrp || 9e9);
+  function pick(list, exact, relax) {
+    let c = list.filter(exact).sort(byPrice); if (c.length) return { best:c[0].o, alts:c.slice(0, 8).map(x => x.o), conf:'High' };
+    if (relax) { c = list.filter(relax).sort(byPrice); if (c.length) return { best:c[0].o, alts:c.slice(0, 8).map(x => x.o), conf:'Medium' }; }
+    return null;
+  }
+  const kw = (P, re, pref) => { const c = P.all.filter(o => re.test(o.desc) && (!pref || pref(o))).sort((a, b) => sfx(a) - sfx(b) || (a.mrp || 9e9) - (b.mrp || 9e9)); return c.length ? { best:c[0], alts:c.slice(0, 8), conf:'Suggested' } : null; };
+  function match(d, P, parent) {
+    const r = match0(d, P, parent);
+    if (d.dev === 'ACC' && /Trip Alarm/.test(d.kind) && (!r || r.conf !== 'High')) { const r2 = match0({ ...d, kind:'^Auxiliary Contact,' }, P, parent); if (r2 && r2.conf === 'High') { r2.conf = 'Medium'; return r2; } }
+    return r;
+  }
+  function match0(d, P, parent) {
+    WANT = d;
+    switch (d.dev) {
+      case 'comp': return { best:d.item, alts:[d.item], conf:'High' };
+      case 'MCCB': return pick(P.mccb, x => x.a === d.a && x.p === d.p && x.ka >= (d.ka || 0) && x.mp === !!d.mp,
+                              x => x.a === d.a && (x.p === d.p || !d.p) && x.ka >= (d.ka || 0) * 0.7 && (!d.mp || x.mp))
+                          || (d.mp ? pick(P.mccb.filter(x => x.mp && x.p === d.p && x.a >= d.a && x.ka >= (d.ka || 0)).sort((x, y) => x.a - y.a).filter((x, i, L) => x.a === L[0].a), () => false, () => true) : null)
+                          || pick(P.mccb, () => false, x => x.a === d.a && (x.p === d.p || !d.p) && x.ka >= (d.ka || 0) * 0.7);
+      case 'ACB': return pick(P.acb, x => x.a === d.a && x.p === d.p && x.ka >= (d.ka || 0) && (d.draw ? x.draw : !x.draw) && (!d.elec || x.elec), x => x.a === d.a && x.p === d.p && x.ka >= (d.ka || 0) && (!d.elec || x.elec)) || pick(P.acb, () => false, x => x.a === d.a && x.ka >= (d.ka || 0) * 0.8);
+      case 'MCB': return pick(P.mcb, x => x.a === d.a && x.p === d.p && x.curve === (d.curve || 'C').toUpperCase(), x => x.a === d.a && x.p === d.p);
+      case 'RCBO': { const r = pick(P.rccb, x => x.a === d.a && x.p === d.p && (!d.ma || x.ma === +d.ma), x => x.a >= (d.a || 0) && x.p === d.p); if (r) r.conf = 'Medium'; return r; }
+      case 'RCCB': return pick(P.rccb, x => x.a === d.a && x.p === d.p && (!d.ma || x.ma === +d.ma), x => x.a >= (d.a || 0) && x.p === d.p);
+      case 'ISOLATOR': return pick(P.iso, x => x.a === d.a && x.p === d.p, x => x.a >= (d.a || 0) && x.p === d.p);
+      case 'db': { const k = d.kind === 'SPN' || d.kind === 'SPDB' ? 'SPN' : d.kind === 'HTPN' ? 'HTPN' : 'VTPN';
+        return pick(P.db, x => x.kind === k && x.ways === d.ways, x => x.kind === k && x.ways >= d.ways); }
+      case 'SPD': return pick(P.spd, x => x.p === (d.p === 2 || d.p === 1 ? 2 : 4) && !x.t12 && !x.rs, x => x.p === (d.p === 2 || d.p === 1 ? 2 : 4));
+      case 'ATS': return pick(P.ats, x => x.a === d.a && x.gen2, x => x.a >= (d.a || 0));
+      case 'CONTACTOR': return pick(P.cont, x => x.a === d.a && x.p === d.p && /240VAC/.test(x.o.desc), x => x.a === d.a && x.p === d.p) || (() => { const L = P.cont.filter(x => x.p === d.p && /240VAC/.test(x.o.desc) && d.a && Math.abs(x.a - d.a) / d.a <= 0.1).sort((x, y) => Math.abs(x.a - d.a) - Math.abs(y.a - d.a)); return L.length ? { best:L[0].o, alts:L.slice(0, 8).map(x => x.o), conf:'Medium' } : null; })() || pick(P.cont, x => x.a >= (d.a || 0) && x.p === d.p && /240VAC/.test(x.o.desc)) || pick(P.cont, () => false, x => x.a >= (d.a || 0) && /240VAC/.test(x.o.desc));
+      case 'EV': {
+        const L = P.ev.map(x => x.o), f = re => L.filter(o => re.test(o.desc + ' ' + o.model));
+        let c = d.dc || (d.kw && d.kw > 22) ? f(/DC/) : d.bike ? f(/Bike/) : d.three || (d.kw && d.kw > 7.5) ? f(/3 Phase-11\/22/) : f(/1 Phase-7\.4kW/);
+        return c.length ? { best:c[0], alts:L, conf: d.kw && Math.abs((d.kw || 0) - 7.4) > 0.5 && !d.three && !d.dc ? 'Medium' : 'High' } : null; }
+      case 'VM': return kw(P, d.three ? /Three Phase Voltmeter/ : /Single Phase Voltmeter/, o => !/96x48|DC/.test(o.desc) && /Cl 1\.0/.test(o.desc)) || kw(P, d.three ? /Three Phase Voltmeter/ : /Single Phase Voltmeter/);
+      case 'AM': return kw(P, d.three ? /Three Phase Ammeter, Cl 1\.0/ : /Single Phase Ammeter, Cl 1\.0/, o => !/96x48|DC|Hanging/.test(o.desc));
+      case 'VAF': return kw(P, /VAF Meter/, o => !/Hanging/.test(o.desc));
+      case 'MFM': return (d.mfm && kw(P, d.rs ? /^MFM, Cl 1\.0, RS485/ : /^MFM, Cl 1\.0(?!.*RS485)/, o => o.basket === 'Panel Meters' && !/DIN|Direct|Hanging|Clip|Inbuilt/i.test(o.desc + o.series))) || kw(P, d.rs ? /^MFM, Cl 1\.0, RS485/ : /^(MFM|Energy Meter)/, o => o.basket === 'Panel Meters' && !/DIN|Direct|Hanging|Clip|Inbuilt/i.test(o.desc + o.series) && (!d.din || /DIN/.test(o.series)));
+      case 'LM': return kw(P, /Load Manager/, o => o.basket === 'Panel Meters') || kw(P, /Load Manager/);
+      case 'APFC': return kw(P, /Power Factor Controller/, o => !d.stages || new RegExp('\\b' + d.stages + ' Stage').test(o.desc)) || kw(P, /Power Factor Controller/);
+      case 'PREPAID': return kw(P, d.three ? /prepaid.*(three|3)\s*phase|3 phase.*prepaid/i : /prepaid.*(single|1)\s*phase|1 phase.*prepaid/i) || kw(P, /prepaid/i);
+      case 'SMART': return kw(P, d.three ? /Three Phase Smart meter/i : /Single Phase Smart meter/i);
+      case 'ACCL': return kw(P, d.three ? /Three Phase ACCL/ : /Single Phase ACCL/);
+      case 'OLR': return pick(P.olr, x => x.lo === d.lo && x.hi === d.hi, x => d.hi && x.lo <= d.hi && x.hi >= d.lo);
+      case 'ADDON': return pick(P.addon, x => (d.side ? !x.top : x.top) && x.no === d.no && x.nc === d.nc && (!parent || !parent.cont || new RegExp('E\\dMX\\s*[^,]*?(\\d+)-(\\d+)').test(x.o.desc)), x => x.no === d.no && x.nc === d.nc);
+      case 'CAPC': return kw(P, /capac\w* duty Contactor, 3 pole/i, o => !d.kvar || new RegExp(',\\s*' + String(d.kvar).replace('.', '\\.') + '\\s*kVAr', 'i').test(o.desc)) || kw(P, /capac\w* duty Contactor, 3 pole/i);
+      case 'AUXC': return kw(P, new RegExp('^Auxiliary Contactor,240VAC with ' + (d.no ? d.no + 'NO' : '') + (d.nc ? d.nc + 'NC' : '')), null) || kw(P, /^Auxiliary Contactor,240VAC/);
+      case 'ACC': {
+        const kind = new RegExp(d.kind.replace(/ /g, '\\s*').replace(/\^Delta|\^/g, m => m), 'i'), kind2 = new RegExp('^(Delta |Sigma )?' + d.kind.replace(/^\^/, '').replace(/ /g, '\\s*'), 'i');
+        let L = P.acc.filter(x => kind.test(x.o.desc) || kind2.test(x.o.desc));
+        if (parent && parent.item) {
+          const pm = parent.item, isAcb = /ACB/.test(pm.desc), fam = (pm.desc.match(/^(Delta|Sigma)/) || [])[1];
+          if (isAcb) { const c = L.filter(x => x.o.series === 'ACB' && (!fam || new RegExp('^' + fam, 'i').test(x.o.desc)));
+            const v = c.filter(x => /240/.test(x.o.desc)); if (c.length) return { best:(v[0] || c[0]).o, alts:c.slice(0, 8).map(x => x.o), conf:'High' }; }
+          const mm = String(pm.model || '').match(/^E(\d)([A-Z])\s*(\d{3,4})/i);   // E3N 400D -> frame "EN 400"
+          if (mm) { const tag = 'E' + mm[2].toUpperCase() + ' ?(?:[\\dA-Z]+[,/] ?)*' + mm[3] + '(?![\\d])', fr = new RegExp(tag, 'i'), poles = mm[1] + 'P';
+            let c = L.filter(x => x.o.series !== 'ACB' && fr.test(x.o.desc));
+            if (!c.length) c = L.filter(x => x.o.series !== 'ACB' && new RegExp('E' + mm[2] + '\\d?0?' + mm[3] + '$', 'i').test(x.o.catcode));
+            const sx = (String(pm.model).match(/\d{3,4}\s*([A-Z])\b/i) || [])[1];   // frame letter, e.g. 250C vs 250D
+            if (sx) c.sort((x, y) => (new RegExp(mm[3] + '\\s*' + sx + '\\b|' + mm[3] + '[A-Z]?/' + sx, 'i').test(y.o.desc) ? 1 : 0) - (new RegExp(mm[3] + '\\s*' + sx + '\\b|' + mm[3] + '[A-Z]?/' + sx, 'i').test(x.o.desc) ? 1 : 0));   // e.g. EROMEN0125 for EN 125
+            if (/Spreader/.test(d.kind)) c = L.filter(x => new RegExp(',' + poles + ',' + mm[3] + 'A', 'i').test(x.o.desc)).concat(c);
+            if (c.length) return { best:c[0].o, alts:c.slice(0, 8).map(x => x.o), conf:'High' }; }
+        }
+        if (parent && parent.item && parent.item.basket === 'SWITCHGEAR') { const sw = L.filter(x => x.o.basket === 'SWITCHGEAR'); if (sw.length) L = sw; }
+        L.sort((a, b) => (a.o.mrp || 9e9) - (b.o.mrp || 9e9));
+        return L.length ? { best:L[0].o, alts:L.slice(0, 8).map(x => x.o), conf:'Suggested' } : null; }
+    }
+    return null;
+  }
+
+  // key for remembering a pick: the enquiry line in plain lower-case words + what we read from it
+  const learnKey = c => (String(c.raw || '').toLowerCase().replace(/[^a-z0-9.]+/g, ' ').trim().slice(0, 300) + '#' + c.label).toLowerCase();
+
+  /* ---------------- walk the BOQ ---------------- */
+  const isMajor = s => /^(\d+)(\.0+)?$|^[IVX]+$/i.test(s);
+  function analyse(R, P) {
+    const rows = R.rows, out = [], not = [], unk = []; let parent = null;
+    let section = '', heading = null, hComps = [], pending = [];
+    const where = () => [section, heading && heading.text !== section ? clean(heading.text).slice(0, 70) : ''].filter(Boolean).join(' › ');
+    const emit = (comps, mult, unit, src) => comps.forEach(c => {
+      const qty = (c.q || 1) * mult; if (!(qty > 0)) return;
+      if (c.dev === 'not') { not.push({ label:c.label, qty, unit:'Nos', from:src }); return; }
+      let m = match(c, P, parent);
+      const lk = learnKey(c);                                   // a pick sales confirmed earlier wins
+      if (P.learn && P.learn.has(lk) && P.byCode.has(norm(P.learn.get(lk)))) { const it = P.byCode.get(norm(P.learn.get(lk))); m = { best:it, alts:[it].concat(m ? m.alts : []), conf:'Learned' }; }
+      if (/^(ACB|MCCB|CONTACTOR)$/.test(c.dev)) parent = { dev:c.dev, item:m ? m.best : null, cont:c.dev === 'CONTACTOR' };
+      out.push({ dev:c.dev, need:c.label, key:lk, qty, unit: unit || 'Nos', from:src, item: m ? m.best : null, alts: m ? m.alts : [], conf: m ? m.conf : 'Not found' });
+    });
+    rows.forEach(r => {
+      const t = clean(r.text), q = r.qty;
+      const isInst = q != null && /^(installation|install|testing|commissioning|erection|labou?r|fixing)\b/i.test(t) && !/supply/i.test(t);
+      if (isInst) return;
+      const isSup = q != null && /^(supply|supply\s*(?:&|and)\s*install\w*|s\s*[&+]\s*i|supply,?\s*installation.*)$/i.test(t);
+      if (isSup) {
+        const comps = pending.length ? pending : hComps;
+        if (comps.length) {
+          emit(comps, q, r.unit, where());
+          if (pending.length && heading && !hComps.length && q > 0) not.push({ label:'Panel / enclosure: ' + clean(heading.text).slice(0, 60), qty:q, unit:r.unit || 'No', from:section });
+        } else if (heading && q > 0) not.push({ label:clean(heading.text).slice(0, 90), qty:q, unit:r.unit, from:section });
+        pending = []; hComps = [];
+        return;
+      }
+      const segs = String(r.text || '').split(/\n+/).map(clean).filter(Boolean);
+      const comps = [].concat(...segs.map(s => extract(s, P).map(c => (c.raw = s, c))));
+      if (r.sno && isMajor(r.sno) && q == null) { section = t.split(/[\n.:,]|\s(?=supply\b)/i)[0].slice(0, 60); const dev = comps.filter(c => c.dev !== 'not'); heading = dev.length ? r : null; hComps = dev.length ? comps : []; pending = []; return; }
+      if (q != null) {
+        if (q <= 0) return;
+        const src = where();
+        if (comps.length) emit(comps, q, r.unit, [src, r.sno ? '' : ''].filter(Boolean).join(''));
+        else if (/^[A-Z0-9][A-Z0-9\-\/.]{3,24}$/i.test(t) && /\d/.test(t) && /[A-Z]/i.test(t)) unk.push({ label:t, qty:q, unit:r.unit || 'Nos', from:src });   // looks like a model code we don't know
+        else not.push({ label:t.slice(0, 90) || '(no text)', qty:q, unit:r.unit, from:src });
+        return;
+      }
+      if (r.sno) { heading = r; hComps = comps; pending = []; return; }
+      if (comps.length) pending.push(...comps);
+    });
+    return { lines: out, not, unk };
+  }
+
+  /* ---------------- consolidate for the quote ---------------- */
+  function consolidate(A) {
+    const g = new Map();
+    A.lines.forEach(l => {
+      const k = l.item ? 'I|' + (l.item.catcode || l.item.model + l.item.desc) : 'N|' + l.need;
+      const o = g.get(k) || { item:l.item, need:l.need, dev:l.dev, qty:0, unit:l.unit, conf:l.conf, alts:l.alts, from:new Map(), keys:[] };
+      if (l.key && !o.keys.includes(l.key)) o.keys.push(l.key);
+      o.qty += l.qty; o.from.set(l.from || '—', (o.from.get(l.from || '—') || 0) + l.qty);
+      if (l.conf === 'Medium' || l.conf === 'Suggested') o.conf = o.conf === 'High' ? l.conf : o.conf;
+      g.set(k, o);
+    });
+    const groups = [...g.values()].map(o => ({ ...o, from:[...o.from.entries()].map(([w, q]) => ({ w, q })), basket: o.item ? o.item.basket : 'To check', amt: o.item ? (o.item.mrp || 0) * o.qty : 0 }));
+    const nb = new Map(); A.not.forEach(n => { const k = n.label + '|' + n.unit; const o = nb.get(k) || { ...n, qty:0, from:[] }; o.qty += n.qty; if (n.from && !o.from.includes(n.from)) o.from.push(n.from); nb.set(k, o); });
+    return { groups, not:[...nb.values()], unk:A.unk || [] };
+  }
+
+  G.ENQ = { learnKey, indexItems, rowsFromSheet, rowsFromLines, linesFromWords, gridFromLines, extract, match, analyse, consolidate, clean };
+})(typeof window !== 'undefined' ? window : globalThis);
+
+</script>
+<script>
+(function () {
+'use strict';
+const SUPA = 'https://xfdfbrfudsaxqgpsdboa.supabase.co/rest/v1';
+const KEY  = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InhmZGZicmZ1ZHNheHFncHNkYm9hIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODE3OTA1MzgsImV4cCI6MjA5NzM2NjUzOH0.sfUC5Mn_d7-FGkvQHyD01kdGM81TjG4VWzXoFv43n94';
+const TYPES = ['Panel builder', 'Contractor', 'Consultant', 'Builder', 'Channel partner', 'End customer', 'OEM', 'Other'];
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' })[c]);
+const inr = n => (Math.round(n || 0)).toLocaleString('en-IN');
+const lakh = n => (n / 1e5).toLocaleString('en-IN', { minimumFractionDigits:2, maximumFractionDigits:2 });
+const toast = m => { const t = $('toast'); t.textContent = m; t.classList.add('on'); clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove('on'), 2600); };
+const me = () => { try { const p = parent && parent.__userPerms; return p ? (p.name || p.email || '') : ''; } catch (e) { return ''; } };
+
+let P = null, MASTER = null, BYCODE = new Map();
+const S = { type:'Panel builder', file:'', groups:[], not:[], unk:[], lines:0, filter:'', q:'', savedId:null };
+
+/* ---------- product master ---------- */
+async function loadMaster() {
+  if (P) return P;
+  let items, comp;
+  if (window.__ENQ_DATA) { items = window.__ENQ_DATA.items; comp = window.__ENQ_DATA.comp; }
+  else {
+    const [a, b] = await Promise.all([fetch('/enquiry-items.json', { cache:'no-cache' }), fetch('/enquiry-comp.json', { cache:'no-cache' })]);
+    if (!a.ok) throw new Error('Product list could not be loaded'); items = await a.json(); comp = b.ok ? await b.json() : { rows:[] };
+  }
+  P = ENQ.indexItems(items, comp); MASTER = P.all; MASTER.forEach(o => BYCODE.set(o.catcode, o));
+  // picks sales confirmed on earlier enquiries (Supabase); the tab still works if this table is not there yet
+  try { const L = await rpc('enquiry_learn_get', {}); P.learn = new Map((L || []).map(r => [r.k, r.c])); } catch (e) { P.learn = new Map(); }
+  $('dlItems').innerHTML = MASTER.map(o => `<option value="${esc(o.catcode)} · ${esc(o.model)} · ${esc(o.desc)}">`).join('');
+  return P;
+}
+
+/* ---------- sender ---------- */
+$('stype').innerHTML = TYPES.map(t => `<button class="chip${t === S.type ? ' on' : ''}" data-t="${t}">${t}</button>`).join('');
+$('stype').onclick = e => { const b = e.target.closest('.chip'); if (!b) return; S.type = b.dataset.t; [...$('stype').children].forEach(c => c.classList.toggle('on', c === b)); };
+
+/* ---------- progress ---------- */
+const prog = (t, p) => { $('prog').classList.toggle('on', t != null); if (t != null) { $('progT').textContent = t; $('progB').style.width = Math.round((p || 0) * 100) + '%'; } };
+
+/* ---------- file reading ---------- */
+const drop = $('drop');
+['dragenter', 'dragover'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.add('over'); }));
+['dragleave', 'drop'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.remove('over'); }));
+drop.addEventListener('drop', e => { const f = e.dataTransfer.files[0]; if (f) handle(f); });
+$('file').onchange = e => { const f = e.target.files[0]; if (f) handle(f); e.target.value = ''; };
+
+async function handle(f) {
+  S.file = f.name; S.savedId = null;
+  $('fileInfo').classList.remove('hide');
+  $('fileInfo').innerHTML = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0089b8" stroke-width="2"><path d="M4 4h10l6 6v10H4z"/><path d="M14 4v6h6"/></svg><b>${esc(f.name)}</b> · ${(f.size / 1024).toFixed(0)} KB`;
+  $('revCard').classList.add('hide');
+  try {
+    prog('Loading the product list…', .05); await loadMaster();
+    const ext = (f.name.split('.').pop() || '').toLowerCase(), buf = await f.arrayBuffer();
+    if (/^(xlsx|xls|xlsm|csv)$/.test(ext)) { prog('Reading the sheet…', .3); decodeSheets(XLSX.read(buf, { type:'array' })); }
+    else if (ext === 'pdf') await readPdf(buf);
+    else if (/^(png|jpe?g|webp)$/.test(ext)) await ocrImages([await blobToCanvas(new Blob([buf]))]);
+    else { prog(null); toast('Please drop an Excel, PDF or image file'); }
+  } catch (e) { console.error(e); prog(null); toast('Could not read this file: ' + e.message); }
+}
+
+function decodeSheets(wb) {
+  const parts = [];
+  wb.SheetNames.forEach(n => { const aoa = XLSX.utils.sheet_to_json(wb.Sheets[n], { header:1, raw:false, defval:'' }); if (aoa.filter(r => r.join('').trim()).length >= 2) parts.push({ name:n, R:ENQ.rowsFromSheet(aoa) }); });
+  run(parts);
+}
+
+async function readPdf(buf) {
+  pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+  const doc = await pdfjsLib.getDocument({ data:new Uint8Array(buf) }).promise;
+  let lines = [], chars = 0;
+  for (let i = 1; i <= doc.numPages; i++) {
+    prog(`Reading PDF page ${i} of ${doc.numPages}…`, .1 + .5 * i / doc.numPages);
+    const pg = await doc.getPage(i), vp = pg.getViewport({ scale:1 }), tc = await pg.getTextContent();
+    const words = tc.items.map(it => ({ s:it.str, x:it.transform[4], y:vp.height - it.transform[5], w:it.width, h:it.height || Math.abs(it.transform[3]) }));
+    chars += words.reduce((a, w) => a + w.s.trim().length, 0);
+    lines = lines.concat(ENQ.linesFromWords(words));
+  }
+  if (chars < 40 * doc.numPages) {                         // no text layer: a scanned PDF
+    const cans = [];
+    for (let i = 1; i <= doc.numPages; i++) { prog(`Preparing scanned page ${i} of ${doc.numPages}…`, .1 + .2 * i / doc.numPages);
+      const pg = await doc.getPage(i), vp = pg.getViewport({ scale:2.2 }), c = document.createElement('canvas'); c.width = vp.width; c.height = vp.height;
+      await pg.render({ canvasContext:c.getContext('2d'), viewport:vp }).promise; cans.push(c); }
+    return ocrImages(cans);
+  }
+  fromLines(lines);
+}
+
+function fromLines(lines) {
+  const aoa = ENQ.gridFromLines(lines);
+  const R = aoa ? ENQ.rowsFromSheet(aoa) : ENQ.rowsFromLines(lines.map(l => l.map(c => c.s).join(' | ')));
+  run([{ name:'PDF', R }]);
+}
+
+async function blobToCanvas(blob) { const bm = await createImageBitmap(blob), c = document.createElement('canvas'); c.width = bm.width; c.height = bm.height; c.getContext('2d').drawImage(bm, 0, 0); return c; }
+function loadScript(src) { return new Promise((ok, ko) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = () => ko(new Error('could not load ' + src)); document.head.appendChild(s); }); }
+
+async function ocrImages(cans) {
+  prog('Loading the text reader (first time takes a few seconds)…', .3);
+  if (!window.Tesseract) await loadScript('https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js');
+  const wk = await Tesseract.createWorker('eng', 1, { logger:m => { if (m.status === 'recognizing text') prog(`Reading scanned page ${wk && wk.__pg || 1} of ${cans.length}… ${Math.round(m.progress * 100)}%`, .35 + .6 * (((wk && wk.__pg || 1) - 1) + m.progress) / cans.length); } });
+  let lines = [];
+  for (let i = 0; i < cans.length; i++) { wk.__pg = i + 1;
+    const { data } = await wk.recognize(cans[i]);
+    const words = (data.words || []).map(w => ({ s:w.text, x:w.bbox.x0, y:(w.bbox.y0 + w.bbox.y1) / 2 + i * 1e5, w:w.bbox.x1 - w.bbox.x0, h:w.bbox.y1 - w.bbox.y0 }));
+    lines = lines.concat(ENQ.linesFromWords(words)); }
+  await wk.terminate(); prog(null);
+  S.ocrLines = lines;
+  $('revText').value = lines.map(l => l.map(c => c.s).join('  |  ')).join('\n');
+  $('revCard').classList.remove('hide'); $('res').classList.add('hide');
+  $('revCard').scrollIntoView({ behavior:'smooth', block:'start' });
+}
+$('bDecode').onclick = () => {
+  const txt = $('revText').value.split('\n');
+  // edited text: rebuild cells from the "|" separators the reader put in; keep the word positions when unchanged
+  const orig = (S.ocrLines || []).map(l => l.map(c => c.s).join('  |  '));
+  const same = orig.length === txt.length && orig.every((t, i) => t === txt[i]);
+  if (same) fromLines(S.ocrLines); else run([{ name:'Scan', R:ENQ.rowsFromLines(txt) }]);
+  $('revCard').classList.add('hide');
+};
+
+/* ---------- decode ---------- */
+function run(parts) {
+  prog('Matching against our ' + MASTER.length.toLocaleString('en-IN') + ' items…', .9);
+  const lines = [], not = [], unk = []; let top = [], n = 0;
+  parts.forEach(p => { const A = ENQ.analyse(p.R, P), tag = parts.length > 1 ? p.name + ' › ' : '';
+    A.lines.forEach(l => { l.from = tag + (l.from || ''); lines.push(l); }); A.not.forEach(x => { x.from = tag + (x.from || ''); not.push(x); }); (A.unk || []).forEach(x => { x.from = tag + (x.from || ''); unk.push(x); });
+    n += p.R.rows.length; if (!top.length) top = p.R.top || []; });
+  const C = ENQ.consolidate({ lines, not, unk });
+  S.lines = n; S.top = top;
+  S.groups = C.groups.map(g => ({ code:g.item ? g.item.catcode : '', keys:g.keys || [], need:g.need, qty:g.qty, unit:g.unit || 'Nos', conf:g.item ? g.conf : 'Not', alts:(g.alts || []).map(a => a.catcode), from:g.from }));
+  S.not = C.not; S.unk = C.unk;
+  // project / sender from the title rows
+  const t = top.map(x => ENQ.clean(x)).filter(Boolean);
+  if (!$('sproj').value) $('sproj').value = (t.find(x => /project|apartment|residen|villa|tower|hospital|mall|plant|factory|school|hotel|office/i.test(x)) || t.find(x => !/^m\/s|^bill of|^boq|^bom/i.test(x)) || '').slice(0, 120);
+  if (!$('sname').value) { const ms = t.find(x => /^m\/s\.?/i.test(x)); if (ms) $('sname').value = ms.replace(/^m\/s\.?\s*/i, '').slice(0, 120); }
+  prog(null); S.filter = ''; S.q = ''; $('q').value = '';
+  $('res').classList.remove('hide'); render();
+  $('res').scrollIntoView({ behavior:'smooth', block:'start' });
+}
+
+/* ---------- render ---------- */
+const mlabel = o => !o.model || /accessor|^ct$|-lvs/i.test(o.model) ? o.catcode : o.model;
+const itemOf = g => g.code ? BYCODE.get(g.code) : null;
+const amt = g => { const o = itemOf(g); return o ? (o.mrp || 0) * g.qty : 0; };
+const CONF = [['Learned', '#5ff5dc', 'Learned'], ['High', '#2ee6c9', 'High'], ['Medium', '#ffc857', 'Medium'], ['Suggested', '#a08bff', 'Suggested'], ['Manual', '#7cc4ff', 'Picked by you'], ['Not', '#ff8a8a', 'Not found']];
+
+function render() {
+  const G = S.groups, ours = G.filter(g => g.code), val = ours.reduce((a, g) => a + amt(g), 0);
+  const chk = G.filter(g => !/^(High|Learned|Manual)$/.test(g.conf)).length + S.unk.length;
+  const baskets = new Map(); ours.forEach(g => { const b = itemOf(g).basket || 'Other'; const o = baskets.get(b) || { n:0, v:0, q:0 }; o.n++; o.v += amt(g); o.q += g.qty; baskets.set(b, o); });
+  $('kpis').innerHTML = [
+    ['Rows read', S.lines.toLocaleString('en-IN'), esc(S.file), ''],
+    ['Our items', ours.length, ours.reduce((a, g) => a + g.qty, 0).toLocaleString('en-IN') + ' pcs in ' + baskets.size + ' baskets', 'mint'],
+    ['Value at MRP', '₹ ' + lakh(val) + ' L', 'before discount', ''],
+    ['To check', chk, 'medium / suggested / not recognised', 'amber'],
+    ['Not ours', S.not.length, S.not.reduce((a, x) => a + (x.qty || 0), 0).toLocaleString('en-IN') + ' qty (cables, panels, CTs…)', 'rose'] ]
+    .map(([k, v, s, c]) => `<div class="kpi ${c}"><div class="k">${k}</div><div class="v">${v}</div><div class="s">${s}</div></div>`).join('');
+  // basket bars
+  const B = [...baskets.entries()].sort((a, b) => b[1].v - a[1].v), mx = Math.max(1, ...B.map(b => b[1].v));
+  $('bars').innerHTML = '<p class="lbl" style="color:#9fd0ff">Value by basket (₹ lakh at MRP) · items</p>' + (B.map(([b, o], i) =>
+    `<div class="brow${S.filter === b ? ' on' : ''}" data-b="${esc(b)}"><span class="n" title="${esc(b)}">${esc(b)}</span><span class="tr"><i style="width:${Math.max(4, o.v / mx * 100)}%;animation-delay:${i * .06}s"></i><em>${o.n}</em></span><span class="a">${lakh(o.v)}</span></div>`).join('') || '<p class="empty" style="color:#9fd0ff">No items of ours found.</p>')
+    + (S.filter ? `<p class="tip"><a href="#" id="clrF" style="color:#5ff5dc">Show all baskets</a></p>` : '');
+  $('bars').onclick = e => { if (e.target.id === 'clrF') { e.preventDefault(); S.filter = ''; render(); return; } const r = e.target.closest('.brow'); if (r) { S.filter = S.filter === r.dataset.b ? '' : r.dataset.b; render(); } };
+  // confidence
+  const cc = CONF.map(([k, c, l]) => [l, c, G.filter(g => g.conf === k).length]).filter(x => x[2]); const tot = G.length || 1;
+  $('confBar').innerHTML = cc.map(([l, c, n]) => `<i style="width:${n / tot * 100}%;background:${c}" title="${l}: ${n}"></i>`).join('');
+  $('confLeg').innerHTML = cc.map(([l, c, n]) => `<span style="--c:${c}">${l} <b>${n}</b></span>`).join('');
+  $('topInfo').innerHTML = S.top && S.top.length ? 'From the file: ' + S.top.slice(0, 3).map(esc).join(' · ') : '';
+  table();
+  lists();
+}
+
+function table() {
+  const q = S.q.toLowerCase();
+  const rows = S.groups.map((g, i) => ({ g, i, o:itemOf(g) })).filter(({ g, o }) => (!S.filter || (o && o.basket === S.filter))
+    && (!q || [g.need, g.code, o && o.model, o && o.desc].join(' ').toLowerCase().includes(q)));
+  const by = new Map(); rows.forEach(r => { const b = r.o ? r.o.basket || 'Other' : 'To check'; (by.get(b) || by.set(b, []).get(b)).push(r); });
+  const order = [...by.keys()].sort((a, b) => (a === 'To check') - (b === 'To check') || a.localeCompare(b));
+  let n = 0, html = '';
+  order.forEach(b => {
+    const L = by.get(b).sort((x, y) => amt(y.g) - amt(x.g)), v = L.reduce((a, r) => a + amt(r.g), 0);
+    html += `<tr class="bk"><td colspan="11">${esc(b)} · ${L.length} item${L.length > 1 ? 's' : ''}<span class="amt">₹ ${inr(v)}</span></td></tr>`;
+    L.forEach(({ g, i, o }) => { n++;
+      const alts = [...new Set([g.code].concat(g.alts || []).filter(Boolean))].map(c => BYCODE.get(c)).filter(Boolean);
+      const model = o ? `<select class="msel" data-i="${i}" title="Switch to another of our models">${alts.map(a => `<option value="${esc(a.catcode)}"${a.catcode === g.code ? ' selected' : ''}>${esc(mlabel(a))}${a.catcode === g.code ? '' : ' · ₹' + inr(a.mrp)}</option>`).join('')}<option value="__find">Other item…</option></select>`
+                      : `<input class="find" list="dlItems" data-i="${i}" placeholder="Type model / cat code to pick">`;
+      const from = (g.from || []).map(f => `<div>${esc((f.w || '—').length > 90 ? f.w.slice(0, 88) + '…' : f.w || '—')} <b>× ${f.q}</b></div>`).join('');
+      html += `<tr class="it"><td>${n}</td><td>${model}</td><td class="code">${o ? esc(o.catcode) : '—'}</td><td class="desc">${o ? esc(o.desc) : '<b style="color:#d64545">No match in our range</b>'}<span class="need">asked: ${esc(g.need)}</span></td>
+        <td class="num"><input class="qin" type="number" min="0" step="1" data-i="${i}" value="${g.qty}"></td><td>${esc(g.unit)}</td><td class="num">${o ? inr(o.mrp) : '—'}</td><td class="num"><b>${o ? inr(amt(g)) : '—'}</b></td>
+        <td><span class="badge b-${g.conf}">${g.conf === 'Not' ? 'Not found' : g.conf === 'Manual' ? 'Picked' : g.conf}</span></td>
+        <td><span class="src">${(g.from || []).length} place${(g.from || []).length === 1 ? '' : 's'}<span class="pop">${from}</span></span></td>
+        <td><button class="x" data-del="${i}" title="Remove from the quote">&#10005;</button></td></tr>`;
+    });
+  });
+  $('tb').innerHTML = html || '<tr><td colspan="11" class="empty">Nothing matches the filter.</td></tr>';
+  const all = rows.filter(r => r.o), v = all.reduce((a, r) => a + amt(r.g), 0);
+  $('tf').innerHTML = `<tr><td colspan="4">${S.filter ? esc(S.filter) + ' total' : 'Total (our items)'}</td><td class="num">${all.reduce((a, r) => a + r.g.qty, 0).toLocaleString('en-IN')}</td><td></td><td></td><td class="num">₹ ${inr(v)}</td><td colspan="3">₹ ${lakh(v)} L</td></tr>`;
+  $('qNote').textContent = S.filter ? 'Filtered: ' + S.filter : 'All baskets · grouped and totalled';
+}
+
+const whereTxt = f => { const L = [...new Set([].concat(f || []).filter(Boolean).map(w => w.length > 70 ? w.slice(0, 68) + '…' : w))]; return esc(L.slice(0, 3).join(' · ')) + (L.length > 3 ? ` <b>+${L.length - 3} more</b>` : ''); };
+function lists() {
+  $('unk').innerHTML = S.unk.length ? S.unk.map((u, i) => `<div class="li"><span class="q">${u.qty} ${esc(u.unit || '')}</span><div style="flex:1"><b>${esc(u.label)}</b><div class="w">${esc(u.from || '')}</div><input class="find" list="dlItems" data-u="${i}" placeholder="Pick our item for this line" style="margin-top:6px"></div><button class="x" data-unot="${i}" title="Move to Not ours">&#8594;</button></div>`).join('')
+    : '<p class="empty">Every line was understood.</p>';
+  $('not').innerHTML = S.not.length ? S.not.map(x => `<div class="li"><span class="q">${(+x.qty || 0).toLocaleString('en-IN')} ${esc(x.unit || '')}</span><div><b>${esc(x.label)}</b><div class="w">${whereTxt(x.from)}</div></div></div>`).join('')
+    : '<p class="empty">Nothing outside our range.</p>';
+}
+
+/* ---------- edits ---------- */
+const codeFrom = v => { const c = String(v || '').split(' · ')[0].trim(); return BYCODE.has(c) ? c : (MASTER.find(o => o.model.toLowerCase() === c.toLowerCase()) || {}).catcode; };
+document.addEventListener('change', e => {
+  const t = e.target;
+  if (t.classList.contains('qin')) { const g = S.groups[+t.dataset.i]; g.qty = Math.max(0, +t.value || 0); render(); return; }
+  if (t.classList.contains('msel')) { const g = S.groups[+t.dataset.i]; if (t.value === '__find') { g.alts = [g.code].concat(g.alts || []); g.code = ''; g.conf = 'Not'; } else { g.code = t.value; g.conf = 'Manual'; } render(); return; }
+  if (t.classList.contains('find')) { const c = codeFrom(t.value); if (!c) { toast('Pick an item from the list'); return; }
+    if (t.dataset.i != null) { const g = S.groups[+t.dataset.i]; g.code = c; g.conf = 'Manual'; }
+    else { const u = S.unk.splice(+t.dataset.u, 1)[0]; S.groups.push({ code:c, need:u.label, qty:u.qty, unit:u.unit || 'Nos', conf:'Manual', alts:[], from:[{ w:u.from, q:u.qty }] }); }
+    render(); }
+});
+document.addEventListener('click', e => {
+  const d = e.target.closest('[data-del]'); if (d) { const g = S.groups.splice(+d.dataset.del, 1)[0]; S.not.push({ label:g.need + ' (removed)', qty:g.qty, unit:g.unit, from:[] }); render(); toast('Removed: moved to Not ours'); return; }
+  const u = e.target.closest('[data-unot]'); if (u) { const x = S.unk.splice(+u.dataset.unot, 1)[0]; S.not.push({ label:x.label, qty:x.qty, unit:x.unit, from:[x.from] }); render(); }
+});
+$('q').oninput = e => { S.q = e.target.value; table(); };
+
+/* ---------- outputs ---------- */
+function quoteRows() {
+  const rows = []; let n = 0;
+  [...S.groups].filter(g => g.code).map(g => ({ g, o:itemOf(g) })).sort((a, b) => a.o.basket.localeCompare(b.o.basket) || amt(b.g) - amt(a.g))
+    .forEach(({ g, o }) => rows.push({ 'S.No':++n, Basket:o.basket, Series:o.series, Model:mlabel(o), 'Cat code':o.catcode, Description:o.desc, Qty:g.qty, Unit:g.unit, 'MRP (Rs)':o.mrp, 'Amount (Rs)':o.mrp * g.qty, Match:g.conf === 'Manual' ? 'Picked' : g.conf, 'Asked in enquiry':g.need }));
+  return rows;
+}
+$('bXl').onclick = () => {
+  const wb = XLSX.utils.book_new(), R = quoteRows(), tot = R.reduce((a, r) => a + r['Amount (Rs)'], 0);
+  const head = [['Elmeasure: enquiry break-up'], ['Sender type', S.type], ['Sender', $('sname').value], ['Project', $('sproj').value], ['Reference', $('sref').value], ['File', S.file], ['Date', new Date().toLocaleDateString('en-IN')], []];
+  const ws = XLSX.utils.aoa_to_sheet(head); XLSX.utils.sheet_add_json(ws, R, { origin:-1 }); XLSX.utils.sheet_add_aoa(ws, [['', '', '', '', '', 'Total', R.reduce((a, r) => a + r.Qty, 0), '', '', tot]], { origin:-1 });
+  ws['!cols'] = [6, 14, 16, 18, 18, 52, 8, 7, 11, 13, 10, 40].map(w => ({ wch:w }));
+  XLSX.utils.book_append_sheet(wb, ws, 'Quote list');
+  const chk = S.groups.filter(g => !g.code).map(g => ({ 'Asked in enquiry':g.need, Qty:g.qty, Unit:g.unit })).concat(S.unk.map(u => ({ 'Asked in enquiry':u.label, Qty:u.qty, Unit:u.unit })));
+  if (chk.length) XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(chk), 'To check');
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(S.not.map(x => ({ Item:x.label, Qty:x.qty, Unit:x.unit, Where:[].concat(x.from || []).join(', ') }))), 'Not ours');
+  const nm = ($('sname').value || $('sproj').value || 'Enquiry').replace(/[^\w\- ]+/g, '').trim().slice(0, 40) || 'Enquiry';
+  XLSX.writeFile(wb, `Enquiry break-up - ${nm}.xlsx`);
+};
+$('bCopy').onclick = async () => {
+  const R = quoteRows(), txt = ['S.No\tModel\tCat code\tDescription\tQty\tUnit\tMRP\tAmount'].concat(R.map(r => [r['S.No'], r.Model, r['Cat code'], r.Description, r.Qty, r.Unit, r['MRP (Rs)'], r['Amount (Rs)']].join('\t'))).join('\n');
+  try { await navigator.clipboard.writeText(txt); toast('Copied ' + R.length + ' lines: paste into Excel or a mail'); } catch (e) { toast('Copy is blocked here: use Excel instead'); }
+};
+
+/* ---------- Supabase ---------- */
+const H = () => ({ apikey:KEY, Authorization:'Bearer ' + KEY, 'Content-Type':'application/json' });
+const rpc = async (fn, body) => { const r = await fetch(SUPA + '/rpc/' + fn, { method:'POST', headers:H(), body:JSON.stringify(body || {}) }); if (!r.ok) throw new Error((await r.text()).slice(0, 160)); return r.json(); };
+$('bSave').onclick = async () => {
+  if (!S.groups.length && !S.not.length) { toast('Nothing to save yet'); return; }
+  const btn = $('bSave'); btn.disabled = true;
+  const val = S.groups.reduce((a, g) => a + amt(g), 0);
+  const p = { id:S.savedId, sender_type:S.type, sender_name:$('sname').value.trim(), project:$('sproj').value.trim(), reference:$('sref').value.trim(), file_name:S.file,
+    items:S.groups.filter(g => g.code).length, value:Math.round(val), created_by:me(), codes:S.groups.filter(g => g.code).map(g => g.code).join(' '),
+    data:{ v:1, lines:S.lines, top:S.top, groups:S.groups, not:S.not, unk:S.unk } };
+  // remember every pick sales changed, so the same wording is matched the same way next time
+  const teach = []; S.groups.forEach(g => { if (g.conf === 'Manual' && g.code) (g.keys || []).forEach(k => teach.push({ k, c:g.code })); });
+  try { const id = await rpc('enquiry_save', { p }); S.savedId = id;
+    if (teach.length) { try { await rpc('enquiry_learn_put', { p:teach, p_by:me() }); teach.forEach(t => P.learn.set(t.k, t.c)); } catch (e) { console.warn(e); } }
+    toast('Saved · ' + (p.sender_name || p.project || p.file_name) + (teach.length ? ` · learnt ${teach.length} pick${teach.length > 1 ? 's' : ''}` : '')); }
+  catch (e) { console.error(e); toast('Save failed: ' + e.message); }
+  btn.disabled = false;
+};
+async function listSaved() {
+  const L = $('svList'); L.innerHTML = '<p class="empty"><span class="spin" style="display:inline-block;vertical-align:middle"></span> Loading…</p>';
+  try { const rows = await rpc('enquiry_list', { q:$('sq').value.trim() });
+    L.innerHTML = rows.length ? rows.map(r => `<div class="sv" data-id="${r.id}"><div class="t">${esc(r.sender_name || r.project || r.file_name || 'Enquiry')}</div>
+      <div class="m"><span class="tag">${esc(r.sender_type || '')}</span><span>${esc(r.project || '')}</span></div>
+      <div class="m"><span>${new Date(r.created_at).toLocaleString('en-IN', { dateStyle:'medium', timeStyle:'short' })}</span><span>${r.items} items</span><span>₹ ${lakh(+r.value || 0)} L</span>${r.reference ? `<span>Ref ${esc(r.reference)}</span>` : ''}${r.created_by ? `<span>by ${esc(r.created_by)}</span>` : ''}</div></div>`).join('')
+      : '<p class="empty">No saved enquiries match.</p>';
+  } catch (e) { L.innerHTML = `<p class="empty">Could not load the saved list (${esc(e.message)}).</p>`; }
+}
+let sqT; $('sq').oninput = () => { clearTimeout(sqT); sqT = setTimeout(listSaved, 300); };
+const openDrawer = on => { $('drawer').classList.toggle('on', on); $('dim').classList.toggle('on', on); if (on) listSaved(); };
+$('bSaved').onclick = () => openDrawer(true); $('bClose').onclick = $('dim').onclick = () => openDrawer(false);
+$('svList').onclick = async e => {
+  const c = e.target.closest('.sv'); if (!c) return;
+  try { await loadMaster(); const r = await rpc('enquiry_get', { p_id:+c.dataset.id }); if (!r) return;
+    S.savedId = r.id; S.type = r.sender_type || 'Other'; S.file = r.file_name || ''; const d = r.data || {};
+    S.groups = d.groups || []; S.not = d.not || []; S.unk = d.unk || []; S.lines = d.lines || 0; S.top = d.top || [];
+    $('sname').value = r.sender_name || ''; $('sproj').value = r.project || ''; $('sref').value = r.reference || '';
+    [...$('stype').children].forEach(b => b.classList.toggle('on', b.dataset.t === S.type));
+    $('fileInfo').classList.remove('hide'); $('fileInfo').innerHTML = `Saved enquiry · <b>${esc(S.file)}</b>`;
+    S.filter = ''; S.q = ''; openDrawer(false); $('res').classList.remove('hide'); render();
+  } catch (err) { toast('Could not open: ' + err.message); }
+};
+$('bNew').onclick = () => { Object.assign(S, { groups:[], not:[], unk:[], file:'', savedId:null, filter:'', q:'' }); ['sname', 'sproj', 'sref'].forEach(i => $(i).value = ''); $('res').classList.add('hide'); $('revCard').classList.add('hide'); $('fileInfo').classList.add('hide'); window.scrollTo({ top:0, behavior:'smooth' }); };
+
+loadMaster().catch(e => toast(e.message));
+window.__enqHandle = handle;   // used by the preview
+})();
+</script>
+</body></html>

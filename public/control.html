@@ -213,7 +213,7 @@ $('seg2').addEventListener('click', e => { const b = e.target.closest('button');
 
 // ── Portal users (Google sign-in) ──
 const TAB_NAMES = {leads:'📊 Leads', potentials:'📈 Potentials', cpanalytics:'🤝 CP Analytics', pmtracking:'🎯 PM Cumulative Tracking', products:'📦 Products', oemtracking:'🏭 OEM Tracking',
-  salestracking:'💹 Sales Tracking', pathtarget:'🏁 Path to Target', regiontrack:'📍 Region Tracking', lvs:'🔌 LVS', createleads:'➕ Create Lead'};
+  salestracking:'💹 Sales Tracking', pathtarget:'🏁 Path to Target', regiontrack:'📍 Region Tracking', lvs:'🔌 LVS', enquiry:'🔎 Enquiry Decoder', createleads:'➕ Create Lead'};
 const DEFAULT_TABS = ['leads', 'potentials'];
 let PU = [], PTABS = Object.keys(TAB_NAMES), REGIONS = null, editing = null;
 const tok = () => { try { return localStorage.getItem('pmSess') || ''; } catch (e) { return ''; } };
