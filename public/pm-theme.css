@@ -13,6 +13,8 @@ html.pmx:not(.app-mode) .pmx-hero h1{color:#fff!important;margin:0 0 3px}
 html.pmx:not(.app-mode) .pmx-hero .sub{color:#dff4ff!important;margin:2px 0 0;font-family:inherit}
 html.pmx:not(.app-mode) .pmx-hero h1+.sub:before,html.pmx:not(.app-mode) .pmx-hero h1~.sub:before{content:'\25CF  ';color:#5ff5dc;animation:pmxPulse 1.6s infinite}
 html.pmx:not(.app-mode) .pmx-hero label,html.pmx:not(.app-mode) .pmx-hero .f>label{color:#dff4ff!important}
+/* pop-up lists inside the hero band stay dark text on white */
+html.pmx:not(.app-mode) .pmx-hero .ms-pop label,html.pmx:not(.app-mode) .pmx-hero .ms-panel label,html.pmx:not(.app-mode) .pmx-hero .ms-pop .ms-list label,html.pmx:not(.app-mode) .pmx-hero .ms-pop *{color:#16264d!important}html.pmx:not(.app-mode) .pmx-hero .ms-pop .ms-acts button.hl,html.pmx:not(.app-mode) .pmx-hero .ms-pop .ms-acts button.on{color:#fff!important}
 html.pmx:not(.app-mode) .pmx-hero .sync,html.pmx:not(.app-mode) .pmx-hero .sync b{color:#dff4ff!important}
 html.pmx:not(.app-mode) .pmx-hero .toggle{background:rgba(255,255,255,.18)!important}
 html.pmx:not(.app-mode) .pmx-hero .toggle button{color:#fff}

@@ -528,7 +528,7 @@ function drawChips(){
       return `<button data-k="${esc(f.name)}" class="${S.view === f.name ? 'on' + fl : ''}" title="${esc(f.name)}${f.pm && f.pm !== '—' ? ' · PM ' + esc(f.pm) : ''} — OB % of FY target"><span class="cn"><span class="ci" style="background:${ic[1]}">${ic[0]}</span>${esc(f.name)}</span>${x}</button>`; }).join('');
 }
 $('chips').onclick = async e => { const b = e.target.closest('button'); if (!b) return; S.view = b.dataset.k;
-  S.reg.open = null; S.reg.series = []; S.ser.rgs = []; S.ser.gm = ''; S.vis.n = 40; drawChips(); render();
+  S.reg.open = null; S.reg.series = []; S.reg.rgs = []; S.ser.rgs = []; S.ser.gm = ''; S.vis.n = 40; drawChips(); render();
   if (famOf(S.view) && (!S.list[S.view])) { await loadPipe(S.view); if (S.view === b.dataset.k) render(); } };
 
 /* ---------------- render ---------------- */
@@ -845,16 +845,15 @@ function seriesCard(fam){
   const K = F.k, list = Object.entries(by).map(([s, o]) => ({ s, ...o, ly:(lyBy[s] || {}).v || 0, lyq:(lyBy[s] || {}).q || 0 })).sort((a, b) => K === 'q' ? b.oq - a.oq || b.iq - a.iq : b.ov - a.ov || b.iv - a.iv);
   const t = list.reduce((a, o) => ({ oq:a.oq + o.oq, ov:a.ov + o.ov, iq:a.iq + o.iq, iv:a.iv + o.iv, ly:a.ly + o.ly, lyq:a.lyq + o.lyq }), { oq:0, ov:0, iq:0, iv:0, ly:0, lyq:0 });
   const regs = regionsOf(fam);
-  MS.serRg = { get:() => S.ser.rgs, set:v => { S.ser.rgs = v; const g = GMS.find(x => x.gm === S.ser.gm); if (g && !(v.length && v.every(r => g.regions.includes(r)))) S.ser.gm = ''; } };
+  MS.serRg = { get:() => S.ser.rgs, set:v => { S.ser.rgs = v; S.ser.gm = ''; } };   // 30-Nov-2026 (user): GM filter removed – plain region multi-select
   MS.serM = { num:true, get:() => S.ser.months, set:v => S.ser.months = v, quick:MONTH_QUICK() };
   const rgLbl = !F.rgs.length ? 'All regions' : F.rgs.length === 1 ? F.rgs[0] : `${F.rgs.length} regions`;
   const Q = K === 'q', lyF = o => Q ? f0(o.lyq) : f2(o.ly), grF = o => Q ? grTxt(o.oq, o.lyq) : grTxt(o.ov, o.ly), shF = o => Q ? fp(pc(o.oq, t.oq)) : fp(pc(o.ov, t.ov));
   const rowsH = list.map(o => `<tr class="ck" data-ser="${esc(o.s)}"><td class="l">${esc(o.s)}</td><td>${f0(o.oq)}</td><td>${f2(o.ov)}</td><td>${f0(o.iq)}</td><td>${f2(o.iv)}</td><td>${lyF(o)}</td><td>${grF(o)}</td><td>${shF(o)}</td></tr>`).join('') +
     `<tr class="tot"><td class="l">Total · ${list.length} series</td><td>${f0(t.oq)}</td><td>${f2(t.ov)}</td><td>${f0(t.iq)}</td><td>${f2(t.iv)}</td><td>${lyF(t)}</td><td>${grF(t)}</td><td>100%</td></tr>`;
-  return `<div class="card" id="serCard"><div class="card-h"><div><h2>Product series — ${esc(fam)}</h2><div class="sub">${esc(F.gm || 'All GMs')} · ${esc(rgLbl)} · ${monthsLabel(F.months)} · ${fyLabel(S.fy)} · click a series for Region › Sales engineer › OA</div></div></div>
+  return `<div class="card" id="serCard"><div class="card-h"><div><h2>Product series — ${esc(fam)}</h2><div class="sub">${esc(rgLbl)} · ${monthsLabel(F.months)} · ${fyLabel(S.fy)} · click a series for Region › Sales engineer › OA</div></div></div>
     <div class="fl">
-      <div class="f"><label>GM</label><select id="serGm"><option value="">All GMs</option>${GMS.map(g => `<option ${F.gm === g.gm ? 'selected' : ''}>${esc(g.gm)}</option>`).join('')}</select></div>
-      ${msHtml('serRg', 'Region', rgLbl, regs.map(r => ({ v:r, t:r })), F.rgs, [['All', () => []], ...GMS.filter(g => g.regions.some(r => regs.includes(r))).map(g => [g.gm, () => g.regions.filter(r => regs.includes(r))])])}
+      ${msHtml('serRg', 'Region', rgLbl, regs.map(r => ({ v:r, t:r })), F.rgs, [['All regions', () => []]])}
       ${msHtml('serM', 'Months', monthsLabel(F.months), MONTH_ITEMS(), F.months, MONTH_QUICK())}
       <div class="f"><label>Show</label><div class="toggle" id="serK"><button data-k="v" class="${K === 'v' ? 'on' : ''}">Value</button><button data-k="q" class="${K === 'q' ? 'on' : ''}">Qty</button></div></div>
     </div>
@@ -872,8 +871,9 @@ function seriesCard(fam){
 
 /* ---------- region-wise (3B stacked by series) ---------- */
 function regionCard(fam){
-  const F = S.reg, ms = new Set(F.months), ss = new Set(F.series), by = {}, serTot = {};
-  S.rows.forEach(x => { if (x.f !== fam || x.y !== 0 || x.d !== F.doc || !ms.has(x.m) || (ss.size && !ss.has(x.s))) return;
+  if (!S.reg.rgs) S.reg.rgs = [];   // 30-Nov-2026 (user): region multi-select on the region-wise card
+  const F = S.reg, ms = new Set(F.months), ss = new Set(F.series), rs = new Set(F.rgs), by = {}, serTot = {};
+  S.rows.forEach(x => { if (x.f !== fam || x.y !== 0 || x.d !== F.doc || !ms.has(x.m) || (ss.size && !ss.has(x.s)) || (rs.size && !rs.has(x.r))) return;
     const o = (by[x.r] = by[x.r] || { q:0, v:0, s:{}, lq:0, lv:0, ls:{} }); o.q += x.q; o.v += x.v; const z = (o.s[x.s] = o.s[x.s] || { q:0, v:0 }); z.q += x.q; z.v += x.v; serTot[x.s] = (serTot[x.s] || 0) + (F.k === 'q' ? x.q : x.v); });
   // 25-Nov-2026: last year, same months (the running month cut at the same day)
   S.rows.forEach(x => { if (x.f !== fam || x.y !== 1 || x.d !== F.doc || !ms.has(x.m) || (ss.size && !ss.has(x.s)) || !by[x.r]) return;
@@ -884,6 +884,7 @@ function regionCard(fam){
   const topS = Object.keys(serTot).sort((a, b) => serTot[b] - serTot[a]).slice(0, 6), colOf = s => { const i = topS.indexOf(s); return i < 0 ? OTH_N : PAL_N[i]; };
   MS.regM = { num:true, get:() => S.reg.months, set:v => S.reg.months = v, quick:MONTH_QUICK() };
   MS.regS = { get:() => S.reg.series, set:v => S.reg.series = v, quick:[['All series', () => []]] };
+  MS.regR = { get:() => S.reg.rgs, set:v => { S.reg.rgs = v; if (S.reg.open && v.length && !v.includes(S.reg.open)) S.reg.open = null; }, quick:[['All regions', () => []]] };
   // stacked bars
   const W = 900, lbl = 130, R = 110, rowH = 26, T = 6, H = T + list.length * rowH + 4, mx = Math.max(1, ...list.map(mv_)), xs = v => (W - lbl - R) * v / mx;
   let svg = `<svg viewBox="0 0 ${W} ${H}">`;
@@ -900,8 +901,10 @@ function regionCard(fam){
     return r; }).join('');
   rows += `<tr class="tot"><td class="l">Total · ${list.length} regions</td><td></td><td>${f0(totQ)}</td><td>${f2(totV)}</td><td>100%</td><td>${f0(totLQ)}</td><td>${f2(totLV)}</td><td>${grTxt(totQ, totLQ)}</td><td>${grTxt(totV, totLV)}</td></tr>`;
   const sers = seriesOf(fam), sLbl = !F.series.length ? 'All series' : F.series.length === 1 ? F.series[0] : `${F.series.length} series`;
+  const rLbl = !F.rgs.length ? 'All regions' : F.rgs.length === 1 ? F.rgs[0] : `${F.rgs.length} regions`;
   return `<div class="card" id="regCard"><div class="card-h"><div><h2>Region-wise ${F.doc === 'OB' ? 'booking' : 'billing'} — ${esc(fam)} · ${monthsLabel(F.months)}</h2><div class="sub">Bar = region total split by its top series · click a region for its series</div></div>
     <div class="fl" style="margin:0"><div class="toggle" id="regK"><button data-k="v" class="${K === 'v' ? 'on' : ''}">Value</button><button data-k="q" class="${K === 'q' ? 'on' : ''}">Qty</button></div><div class="toggle" id="regDoc"><button data-d="OB" class="${F.doc === 'OB' ? 'on' : ''}">OB</button><button data-d="INV" class="${F.doc === 'INV' ? 'on' : ''}">Invoicing</button></div>
+      ${msHtml('regR', 'Region', rLbl, regionsOf(fam).map(r => ({ v:r, t:r })), F.rgs, MS.regR.quick)}
       ${msHtml('regS', 'Product series', sLbl, sers.map(s => ({ v:s, t:s })), F.series, MS.regS.quick)}
       ${msHtml('regM', 'Months', monthsLabel(F.months), MONTH_ITEMS(), F.months, MONTH_QUICK())}</div></div>
     <div class="nchart"><div class="legend" style="margin:0 0 8px">${topS.map(s => `<span><i class="sw" style="background:${colOf(s)}"></i>${esc(s)}</span>`).join('')}${Object.keys(serTot).length > topS.length ? `<span><i class="sw" style="background:${OTH_N}"></i>Others</span>` : ''}</div>
@@ -1567,8 +1570,7 @@ function bindFam(fam){
   $('view').querySelectorAll('[data-dd]').forEach(el => el.onclick = e => { e.preventDefault();
     openPm(fam, el.dataset.dd, el.dataset.m === 'ytd' ? pastMonths() : [+el.dataset.m]); });
   [['obTC', 'OB'], ['invTC', 'INV']].forEach(([id, d]) => { const c = $(id); if (c) c.onclick = e => { const r = e.target.closest('[data-m]'); if (r) openPm(fam, d, [+r.dataset.m]); }; });
-  on('serGm', 'onchange', e => { S.ser.gm = e.target.value; const g = GMS.find(x => x.gm === S.ser.gm), regs = regionsOf(fam);
-    S.ser.rgs = g ? g.regions.filter(r => regs.includes(r)) : []; rer(); });
+  // 30-Nov-2026: GM drop-down removed from the series card
   on('serTable', 'onclick', e => { const tr = e.target.closest('tr[data-ser]'); if (tr) openSe(fam, tr.dataset.ser, 'OB'); });
   on('serChart', 'onclick', e => { const g = e.target.closest('[data-ser]'); if (g) openSe(fam, g.dataset.ser, 'OB'); });
   on('regDoc', 'onclick', e => { const b = e.target.closest('button'); if (b) { S.reg.doc = b.dataset.d; rer(); } });
