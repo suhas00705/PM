@@ -21,7 +21,7 @@ const extraEmails = () => [...EXTRA_EMAILS, ...String(process.env.EXTRA_ALLOWED_
   .map(x => x.trim().toLowerCase()).filter(Boolean);
 const okDomain    = e => (DOMAINS.some(d => String(e || '').endsWith(d)) && /^[^\s@]+@elmeasure\.(com|in)$/.test(String(e || '')))
                          || extraEmails().includes(String(e || '').trim().toLowerCase());
-const TABS        = ['leads','potentials','cpanalytics','pmtracking','products','oemtracking','salestracking','pathtarget','regiontrack','lvs','createleads'];
+const TABS        = ['leads','potentials','cpanalytics','pmtracking','products','oemtracking','salestracking','pathtarget','regiontrack','asmreview','mockup','lvs','createleads'];   // 30-Nov-2026: + ASM Review, Mock up
 const ADMIN_TABS  = [...TABS.filter(t => t !== 'createleads'), 'control', 'createleads'];   // 17-Nov-2026: + products
 const enc = encodeURIComponent;
 
