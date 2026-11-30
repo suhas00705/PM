@@ -1,0 +1,142 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Mock-ups</title><style>*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Calibri,Carlito,'Segoe UI',sans-serif;background:#eef2f8;color:#1c2b45;font-size:14px}
+.top{display:flex;align-items:center;gap:18px;padding:12px 22px;background:#fff;border-bottom:1px solid #cfd6e3}
+.brand{font-weight:700;font-size:17px;color:#005fa8}.brand small{color:#5b6f93;font-weight:400;font-size:12px;margin-left:6px}
+.ask{flex:1;max-width:520px;display:flex;align-items:center;gap:10px;border:1px solid #cfd6e3;border-radius:22px;padding:8px 14px;color:#7a8fb8;background:#f6f8fc}
+.ask .mic{margin-left:auto;width:26px;height:26px;border-radius:50%;background:linear-gradient(135deg,#00a3a3,#2ee6c9);box-shadow:0 0 0 5px rgba(46,230,201,.18)}
+.tabs{display:flex;gap:6px;margin-left:auto}.tabs span{padding:7px 13px;border-radius:9px;color:#3b5384;font-weight:600;font-size:13px}
+.tabs span.on{background:linear-gradient(110deg,#005fa8,#0089b8 55%,#00a3a3);color:#fff;box-shadow:0 6px 16px rgba(0,95,168,.3)}
+.wrap{padding:18px 22px}
+.hero{display:grid;grid-template-columns:repeat(6,1fr);background:linear-gradient(110deg,#005fa8,#0089b8 55%,#00a3a3);border-radius:14px;color:#fff;overflow:hidden;box-shadow:0 10px 26px rgba(0,95,168,.25)}
+.hero div{padding:14px 16px;border-right:1px solid rgba(255,255,255,.18)}.hero div:last-child{border:0}
+.hero .l{font-size:11px;letter-spacing:.06em;text-transform:uppercase;opacity:.85}.hero .v{font-size:26px;font-weight:700;margin-top:4px}.hero .s{font-size:12px;opacity:.9}
+.chips{display:flex;gap:10px;margin:16px 0}
+.chip{width:112px;height:58px;border-radius:12px;background:#fff;border:1px solid #cfd6e3;padding:9px 11px;position:relative;font-size:12px;color:#3b5384;font-weight:600}
+.chip .b{position:absolute;left:11px;right:11px;bottom:9px;height:6px;border-radius:4px;background:#e3e9f3;overflow:hidden}.chip .b i{display:block;height:100%;background:linear-gradient(90deg,#00a3a3,#2ee6c9)}
+.chip.on{background:linear-gradient(135deg,#0b2942 0%,#005fa8 55%,#00a3a3 100%);color:#fff;border:0;box-shadow:0 8px 22px rgba(0,95,168,.35)}
+.chip.on:after{content:'';position:absolute;right:10px;top:10px;width:9px;height:9px;border-radius:50%;background:#5ff5dc;box-shadow:0 0 12px 4px rgba(95,245,220,.7)}
+.grid{display:grid;gap:16px}
+.card{background:#fff;border:1px solid #d6e3f5;border-radius:14px;overflow:hidden;box-shadow:0 2px 8px rgba(11,41,66,.05)}
+.card-h{padding:10px 16px;background:linear-gradient(110deg,#005fa8,#0089b8 55%,#00a3a3);color:#fff;font-weight:700;display:flex;justify-content:space-between;align-items:center;font-size:14px}
+.card-h span{font-weight:400;font-size:12px;opacity:.9}
+.deep{background:linear-gradient(150deg,#06416e,#0a6a8f);color:#e6f6ff;border-radius:12px;padding:12px 14px}
+.deep .l{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:#9fd8ff}.deep .v{font-size:24px;font-weight:700;color:#fff}.deep .s{font-size:12px;color:#bfe3ff}
+.bar{height:7px;border-radius:4px;background:rgba(255,255,255,.15);margin-top:8px;overflow:hidden}.bar i{display:block;height:100%;background:linear-gradient(90deg,#00a3a3,#2ee6c9)}
+table{width:100%;border-collapse:collapse;font-size:13px}
+thead{background:linear-gradient(110deg,#005fa8,#0089b8 55%,#00a3a3)}th{color:#fff;text-align:left;padding:8px 10px;font-weight:600}
+td{padding:9px 10px;border-bottom:1px solid #eef1f6}
+.pill{display:inline-block;padding:2px 9px;border-radius:10px;font-size:12px;font-weight:700}
+.g{background:#dff7f2;color:#0a7d72}.a{background:#fff1d9;color:#a8650a}.r{background:#ffe3e6;color:#b42323}.bl{background:#dff4ff;color:#005fa8}
+.btn{display:inline-block;padding:7px 14px;border-radius:9px;background:linear-gradient(135deg,#00a3a3,#2ee6c9);color:#06303a;font-weight:700;font-size:13px}
+.btn.o{background:#fff;border:1px solid #9fb3d1;color:#005fa8}
+.q{color:#5b6f93;font-size:12px}
+.tag{font-size:11px;color:#7a8fb8}
+
+
+.seg{display:inline-flex;background:#fff;border:1px solid #cfd6e3;border-radius:11px;padding:3px;gap:3px}
+.seg span{padding:6px 13px;border-radius:8px;font-weight:700;color:#3b5384;font-size:13px}
+.seg span.on{background:linear-gradient(110deg,#005fa8,#0089b8 55%,#00a3a3);color:#fff}
+.fl{display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:#fff;border:1px solid #d6e3f5;border-radius:14px;padding:10px 14px;margin-bottom:14px}
+.fl .lb{font-size:11px;color:#5b6f93;font-weight:700;letter-spacing:.06em;margin-right:-4px}
+.hero2{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-bottom:14px}
+.hero2 .deep .v{font-size:26px}.hero2 .deep .s b{color:#5ff5dc}
+.mini{font-size:12px;color:#bfe3ff;margin-top:2px}
+.nch{background:linear-gradient(150deg,#06416e,#0a6a8f);border-radius:12px;margin:14px;padding:14px 16px 10px;height:250px;display:flex;align-items:flex-end;gap:14px;position:relative}
+.mc{flex:1;display:flex;flex-direction:column;align-items:center;color:#bfe3ff;font-size:11px;gap:4px;position:relative}
+.mc .b{width:60%;border-radius:5px 5px 0 0}.mc .t{position:absolute;left:8%;right:8%;border-top:2px dashed #ffb37a}
+.mc .val{color:#fff;font-size:11px;font-weight:700}
+.gb{background:linear-gradient(#2ee6c9,#00a3a3)}.ab{background:linear-gradient(#ffd27a,#f5a623)}.rb{background:#ff8a8a}.up{background:rgba(255,255,255,.12)}
+.bk{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;padding:14px}
+.bkc{border:1px solid #d6e3f5;border-radius:12px;padding:10px 12px}
+.bkc .n{font-size:12px;font-weight:700;color:#3b5384}.bkc .v{font-size:20px;font-weight:700}
+.pb{height:7px;border-radius:4px;background:#e3e9f3;margin-top:6px;overflow:hidden}.pb i{display:block;height:100%}
+.sec{font-size:12px;color:#5b6f93;padding:0 16px 12px}
+.bar2{display:flex;height:16px;border-radius:5px;overflow:hidden;width:180px}
+.bar2 i{display:block;height:100%}
+.vis{display:flex;gap:6px;align-items:flex-end;height:170px;padding:18px 16px 8px}
+.vis div{flex:1;display:flex;flex-direction:column;align-items:center;font-size:10.5px;color:#5b6f93}
+.vis i{width:70%;border-radius:4px 4px 0 0;background:linear-gradient(#2ee6c9,#00a3a3)}
+.rc{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;padding:14px}
+.commit{display:flex;gap:10px;align-items:center;padding:12px 16px;flex-wrap:wrap}
+.inp{border:1px solid #9fb3d1;border-radius:8px;padding:6px 10px;width:90px;color:#7a8fb8;font-size:13px}
+
+.mkbar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;background:linear-gradient(120deg,#0b2942,#0073c8);color:#fff;border-radius:14px;padding:12px 16px;margin-bottom:14px}
+.mkbar b{font-size:17px;margin-right:10px}.mkbar span{font-size:12.5px;opacity:.9}
+.mkbar .seg{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.25)}.mkbar .seg span{color:#fff;opacity:1}
+@media(max-width:900px){.hero2{grid-template-columns:repeat(2,1fr)}.grid{grid-template-columns:1fr!important}.bk{grid-template-columns:repeat(2,1fr)}table{display:block;overflow-x:auto}}
+</style></head><body>
+<div class="wrap"><div class="mkbar"><div><b>Mock-ups</b><span>Design previews · sample layout with real Nov figures copied from Vantage · not live data</span></div><div class="seg"><span class="on">ASM Review · Nitin</span></div></div>
+<div class="fl"><span class="lb">VIEW</span><div class="seg"><span class="on">OB</span><span>Invoice</span><span>Lead</span></div>
+<span class="lb">COMPANY</span><div class="seg"><span class="on">All</span><span>ELM</span><span>AHD</span><span>ADG</span><span>CBE</span></div>
+<span class="lb">PERIOD</span><div class="seg"><span>Q1</span><span>Q2</span><span class="on">Q3</span><span>Q4</span></div><div class="seg"><span>Oct</span><span class="on">Nov</span><span>Dec</span></div>
+<span class="lb">REGION</span><div class="seg"><span class="on">All 3</span><span>Hyderabad</span><span>Vijayawada</span><span>East India</span></div>
+<span class="q" style="margin-left:auto">Mockup · Nitin's real Nov figures</span></div>
+<div class="hero2">
+<div class="deep"><div class="l">OB achieved / FY target</div><div class="v">₹6,262.9 L</div><div class="s"><b>67.0%</b> of ₹9,350 L</div><div class="bar"><i style="width:67%"></i></div></div>
+<div class="deep"><div class="l">Nov · target / pending</div><div class="v">₹694.4 L</div><div class="s"><b>89.1%</b> of ₹779.2 L · pending ₹84.8 L</div><div class="bar"><i style="width:89%;background:linear-gradient(90deg,#f5a623,#ffd27a)"></i></div></div>
+<div class="deep"><div class="l">Cumulative → Nov (with carry)</div><div class="v">₹694.4 L</div><div class="s"><b>64.1%</b> of ₹1,082.6 L · pending ₹388.3 L</div><div class="bar"><i style="width:64%;background:linear-gradient(90deg,#f5a623,#ffd27a)"></i></div></div>
+<div class="deep"><div class="l">YTD invoiced / target</div><div class="v">₹6,200 L</div><div class="s"><b>107.5%</b> of ₹5,765.8 L</div><div class="bar"><i style="width:100%"></i></div></div>
+<div class="deep"><div class="l">Closed won · Nov</div><div class="v">₹699 L</div><div class="s">potentials won this month</div><div class="bar"><i style="width:90%"></i></div></div></div>
+<div class="grid" style="grid-template-columns:1.25fr 1fr">
+<div class="card"><div class="card-h">Order booking — month wise · Nitin<span>₹ L · dashed = target</span></div>
+<div class="nch">
+<div class="mc"><span class="val">423.5</span><div class="b ab" style="height:85px"></div><div class="t" style="bottom:143px"></div>Apr</div>
+<div class="mc"><span class="val">646.5</span><div class="b gb" style="height:129px"></div><div class="t" style="bottom:143px"></div>May</div>
+<div class="mc"><span class="val">652.8</span><div class="b gb" style="height:131px"></div><div class="t" style="bottom:143px"></div>Jun</div>
+<div class="mc"><span class="val">858.2</span><div class="b gb" style="height:172px"></div><div class="t" style="bottom:174px"></div>Jul</div>
+<div class="mc"><span class="val">1,401.9</span><div class="b gb" style="height:200px"></div><div class="t" style="bottom:174px"></div>Aug</div>
+<div class="mc"><span class="val">787</span><div class="b gb" style="height:157px"></div><div class="t" style="bottom:174px"></div>Sep</div>
+<div class="mc"><span class="val">798.6</span><div class="b gb" style="height:160px"></div><div class="t" style="bottom:174px"></div>Oct</div>
+<div class="mc"><span class="val">694.4</span><div class="b ab" style="height:139px"></div><div class="t" style="bottom:174px"></div>Nov</div>
+<div class="mc"><span class="val">—</span><div class="b up" style="height:156px"></div>Dec</div>
+<div class="mc"><span class="val">—</span><div class="b up" style="height:187px"></div>Jan</div>
+<div class="mc"><span class="val">—</span><div class="b up" style="height:187px"></div>Feb</div>
+<div class="mc"><span class="val">—</span><div class="b up" style="height:187px"></div>Mar</div></div>
+<table><thead><tr><th>Month</th><th>Target</th><th>Achieved</th><th>% Ach</th><th>Pending</th></tr></thead><tbody>
+<tr><td>Aug</td><td>779.2</td><td>1,401.9</td><td><span class="pill g">179.9%</span></td><td>+622.8 over</td></tr>
+<tr><td>Sep</td><td>779.2</td><td>787.0</td><td><span class="pill g">101.0%</span></td><td>+7.8 over</td></tr>
+<tr><td>Oct</td><td>779.2</td><td>798.6</td><td><span class="pill g">102.5%</span></td><td>+19.5 over</td></tr>
+<tr><td><b>Nov</b></td><td>779.2</td><td><b>694.4</b></td><td><span class="pill a">89.1%</span></td><td>84.8</td></tr>
+<tr><td><b>FY</b></td><td>9,350</td><td><b>6,262.9</b></td><td><span class="pill a">67.0%</span></td><td>3,087.1</td></tr></tbody></table></div>
+<div style="display:grid;gap:16px;align-content:start">
+<div class="card"><div class="card-h">Product baskets · Nov<span>achieved / target</span></div>
+<div class="bk">
+<div class="bkc"><div class="n">Prepaid/Smart</div><div class="v">240.9</div><div class="q">/ 323.3 · 75%</div><div class="pb"><i style="width:75%;background:linear-gradient(90deg,#f5a623,#ffd27a)"></i></div></div>
+<div class="bkc"><div class="n">Switchgear</div><div class="v">220.6</div><div class="q">/ 161.7 · 136%</div><div class="pb"><i style="width:100%;background:linear-gradient(90deg,#00a3a3,#2ee6c9)"></i></div></div>
+<div class="bkc"><div class="n">Transfer Switch</div><div class="v">76.6</div><div class="q">/ 116.7 · 66%</div><div class="pb"><i style="width:66%;background:linear-gradient(90deg,#f5a623,#ffd27a)"></i></div></div>
+<div class="bkc"><div class="n">Panel Meters</div><div class="v">71.5</div><div class="q">/ 131.7 · 54%</div><div class="pb"><i style="width:54%;background:#d1495b"></i></div></div>
+<div class="bkc"><div class="n">ACCL</div><div class="v">12.4</div><div class="q">/ 45.8 · 27%</div><div class="pb"><i style="width:27%;background:#d1495b"></i></div></div>
+<div class="bkc"><div class="n">FDP</div><div class="v">40.7</div><div class="q">no target</div></div>
+<div class="bkc"><div class="n">Software</div><div class="v">19.7</div><div class="q">no target</div></div>
+<div class="bkc"><div class="n">Others</div><div class="v">12.0</div><div class="q">MFM, MCS, misc.</div></div></div>
+<div class="sec">Prepaid/Smart adds "Prepaid & Smart Meters" 234.9 + "Prepaid and Smart Meters" 6.0, using the 26-Nov spelling rule.</div></div>
+<div class="card"><div class="card-h">Weekly OB commit<span>entered by ASM · Tue→Mon</span></div>
+<div class="commit"><span><b>Tue 1 Dec – Mon 7 Dec</b></span><span class="q">Hyderabad</span><span class="inp">₹ L</span><span class="q">Vijayawada</span><span class="inp">₹ L</span><span class="q">East India</span><span class="inp">₹ L</span><span class="btn">Save commit</span></div>
+<div class="sec">Last week (24–30 Nov): no commit entered · booked so far ₹158.8 L</div></div>
+</div></div>
+<div class="card" style="margin-top:16px"><div class="card-h">Sales engineer achievement · Nov<span>targets from Vantage SE sheet · ₹ L</span></div>
+<table><thead><tr><th>Sales engineer</th><th>Region</th><th>Target</th><th>OB</th><th>Billed</th><th>Ach %</th><th>Open potentials</th><th>Open leads</th><th>Visits</th><th>Quotes</th></tr></thead><tbody>
+<tr><td><b>Kappara Nagaraj</b></td><td>Hyderabad</td><td>150</td><td>239.9</td><td>191.5</td><td><span class="pill g">160%</span></td><td>365.6</td><td>374.5</td><td>73</td><td>36</td></tr>
+<tr><td><b>Ramana Reddy Kunnam</b></td><td>Hyderabad</td><td>70.8</td><td>93.9</td><td>111.2</td><td><span class="pill g">133%</span></td><td>14.5</td><td>500.1</td><td>—</td><td>—</td></tr>
+<tr><td><b>Sagar Kumar Bolli</b></td><td>Hyderabad</td><td>91.7</td><td>87.4</td><td>86.6</td><td><span class="pill g">95%</span></td><td>169.0</td><td>197.9</td><td>50</td><td>3</td></tr>
+<tr><td><b>Muppidi Ratna Kumar</b></td><td>Hyderabad</td><td>129.2</td><td>75.8</td><td>89.0</td><td><span class="pill a">59%</span></td><td>33.8</td><td>121.7</td><td>45</td><td>0</td></tr>
+<tr><td><b>Gadde Venkateswara Rao</b></td><td>Vijayawada</td><td>91.7</td><td>60.1</td><td>123.6</td><td><span class="pill a">66%</span></td><td>303.7</td><td>352.0</td><td>45</td><td>7</td></tr>
+<tr><td><b>Vidhyasagar Ippili</b></td><td>Vijayawada</td><td>41.7</td><td>40.3</td><td>51.1</td><td><span class="pill g">97%</span></td><td>28.4</td><td>141.3</td><td>55</td><td>0</td></tr>
+<tr><td><b>Gautam Chattopadhyay</b></td><td>East India</td><td>33.3</td><td>17.1</td><td>25.9</td><td><span class="pill a">51%</span></td><td>168.7</td><td>97.2</td><td>10</td><td>1</td></tr>
+<tr><td><b>Nagulapalli Naga Raj</b></td><td>Hyderabad</td><td>66.7</td><td>0</td><td>0</td><td><span class="pill r">0%</span></td><td>0</td><td>0</td><td>0</td><td>0</td></tr>
+<tr style="background:#f6f8fc"><td><b>Total (21 incl. vacant)</b></td><td></td><td><b>779.2</b></td><td><b>694.4</b></td><td><b>790.2</b></td><td><span class="pill a">89%</span></td><td><b>1,174.1</b></td><td><b>1,987.3</b></td><td><b>397</b></td><td><b>57</b></td></tr></tbody></table>
+<div class="sec" style="padding-top:8px">Showing 9 of 21 · click a row for that engineer's OAs, potentials, leads and visits.</div></div>
+<div class="grid" style="grid-template-columns:1fr 1fr;margin-top:16px">
+<div class="card"><div class="card-h">Visits per week · team<span>Zoho Meetings · Fri→Thu</span></div>
+<div class="vis"><div><i style="height:96px"></i>08 Oct<br>128</div><div><i style="height:93px"></i>15 Oct<br>124</div><div><i style="height:47px"></i>22 Oct<br>63</div><div><i style="height:88px"></i>29 Oct<br>117</div><div><i style="height:104px"></i>05 Nov<br>138</div><div><i style="height:60px"></i>12 Nov<br>80</div><div><i style="height:76px"></i>19 Nov<br>101</div><div><i style="height:74px"></i>26 Nov<br>99</div></div>
+<div class="sec">Avg visits 2.2 per SE per day in Nov · lowest: Nagulapalli Naga Raj 0.33/day, Gautam Chattopadhyay 0.50/day</div></div>
+<div class="card"><div class="card-h">Lead proactiveness · Apr→Nov<span>how early orders entered Zoho</span></div>
+<table><thead><tr><th>Region</th><th>Split by value</th><th>OAs</th><th>Proactive (31+ days)</th></tr></thead><tbody>
+<tr><td>Hyderabad</td><td><div class="bar2"><i style="width:18%;background:#cfd6e3"></i><i style="width:33%;background:#ffb37a"></i><i style="width:18%;background:#9fd8ff"></i><i style="width:31%;background:#00a3a3"></i></div></td><td>600</td><td><span class="pill g">30%</span></td></tr>
+<tr><td>Vijayawada</td><td><div class="bar2"><i style="width:14%;background:#cfd6e3"></i><i style="width:40%;background:#ffb37a"></i><i style="width:21%;background:#9fd8ff"></i><i style="width:25%;background:#00a3a3"></i></div></td><td>324</td><td><span class="pill a">25%</span></td></tr>
+<tr><td>East India</td><td><div class="bar2"><i style="width:17%;background:#cfd6e3"></i><i style="width:59%;background:#ffb37a"></i><i style="width:6%;background:#9fd8ff"></i><i style="width:18%;background:#00a3a3"></i></div></td><td>206</td><td><span class="pill r">19%</span></td></tr></tbody></table>
+<div class="sec" style="padding-top:8px">grey = no deal · orange = same day to 7 days · blue = 8–30 days · teal = 31+ days</div></div></div>
+<div class="card" style="margin-top:16px"><div class="card-h">Region snapshot<span>click a region to filter the whole tab</span></div>
+<div class="rc"><div class="deep"><div class="l">Hyderabad</div><div class="v">103.8%</div><div class="s">YTD ach · Nov OB ₹553.8 L</div></div><div class="deep"><div class="l">Vijayawada</div><div class="v">140.6%</div><div class="s">YTD ach · Nov OB ₹100.4 L</div></div><div class="deep"><div class="l">East India</div><div class="v">87.0%</div><div class="s">YTD ach · Nov OB ₹40.2 L</div></div></div>
+<div class="sec">Collections and overdue (SAP AR) will be added later.</div></div>
+</div></body></html>
