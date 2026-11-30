@@ -216,8 +216,8 @@ function ensureFrameLoaded(key){
   // 30-Nov-2026: "Aurora Glass" look (Products-style modules/tables + light animation) – only for the tabs listed here
   if (PM_THEMED.has(key) && !document.documentElement.classList.contains('pm-app')) iframe.addEventListener('load', () => { try {
     const d = iframe.contentDocument; if (!d || d.getElementById('pm-theme-css')) return;
-    const l = d.createElement('link'); l.id = 'pm-theme-css'; l.rel = 'stylesheet'; l.href = '/pm-theme.css?v=2'; (d.head || d.documentElement).appendChild(l);
-    const s = d.createElement('script'); s.src = '/pm-theme.js?v=2'; (d.body || d.head).appendChild(s);
+    const l = d.createElement('link'); l.id = 'pm-theme-css'; l.rel = 'stylesheet'; l.href = '/pm-theme.css?v=3'; (d.head || d.documentElement).appendChild(l);
+    const s = d.createElement('script'); s.src = '/pm-theme.js?v=3'; (d.body || d.head).appendChild(s);
   } catch (e) { /* leave the tab as it is */ } });
   if (PAYLOADS[key]) iframe.srcdoc = b64ToUtf8(PAYLOADS[key]);
   else if (iframe.dataset.src) iframe.src = iframe.dataset.src;

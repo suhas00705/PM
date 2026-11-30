@@ -51,26 +51,33 @@
   function rgb(c) {
     if (!c || c === 'none' || c.indexOf('url(') === 0) return null;
     var m = c.match(/rgba?\(([\d.]+),\s*([\d.]+),\s*([\d.]+)(?:,\s*([\d.]+))?\)/);
-    if (!m) return null; if (m[4] !== undefined && +m[4] < 0.05) return null;
-    return [+m[1], +m[2], +m[3]];
+    if (!m) return null; var a = m[4] === undefined ? 1 : +m[4]; if (a < 0.05) return null;
+    return [+m[1], +m[2], +m[3], a];
   }
   function lum(c) { return (0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]) / 255; }
   function isBlue(c) { return c[2] > c[0] + 40 && c[2] >= c[1] && c[0] < 90; }
   function isGreen(c) { return c[1] > c[0] + 30 && c[1] > c[2] - 10; }
   function isRed(c) { return c[0] > c[1] + 50 && c[0] > c[2] + 30; }
+  // each chart gets its own gradient id: a shared id breaks when the first chart holding it is hidden (bars vanish)
+  var mintN = 0;
   function mint(svg) {
-    if (svg.querySelector('#pmxMint')) return;
+    if (svg.__pmxMint && svg.querySelector('#' + svg.__pmxMint)) return svg.__pmxMint;
     var NS = 'http://www.w3.org/2000/svg', defs = D.createElementNS(NS, 'defs'), g = D.createElementNS(NS, 'linearGradient');
-    g.id = 'pmxMint'; g.setAttribute('x1', '0'); g.setAttribute('y1', '0'); g.setAttribute('x2', '0'); g.setAttribute('y2', '1');
+    svg.__pmxMint = g.id = 'pmxMint' + (++mintN); g.setAttribute('x1', '0'); g.setAttribute('y1', '0'); g.setAttribute('x2', '0'); g.setAttribute('y2', '1');
     [['0', '#5ff5dc'], ['1', '#00a3a3']].forEach(function (s) { var st = D.createElementNS(NS, 'stop'); st.setAttribute('offset', s[0]); st.setAttribute('stop-color', s[1]); g.appendChild(st); });
     defs.appendChild(g); svg.insertBefore(defs, svg.firstChild);
+    return svg.__pmxMint;
   }
   function tint(svg) {
-    mint(svg);
+    var gid = mint(svg);
     each('text, tspan', function (t) {
       if (t.__pmx) return; t.__pmx = true;
-      var c = rgb(getComputedStyle(t).fill); if (!c || lum(c) > 0.7) return;      // already light
-      t.style.fill = isGreen(c) ? '#5ff5dc' : isRed(c) ? '#ff9aa8' : '#d7ecf8';
+      var ts = getComputedStyle(t), k = rgb(ts.stroke);
+      if (k && lum(k) > 0.8) { t.style.stroke = 'rgba(6,65,110,.9)'; t.style.strokeWidth = '2.5px'; }   // white halo -> dark halo (white halo blurs light text)
+      var c = rgb(ts.fill); if (!c || lum(c) > 0.7) return;                       // already light
+      t.style.fill = isGreen(c) ? '#5ff5dc' : isRed(c) ? '#ff9aa8' : '#e6f6ff';
+      if (!ts.fontWeight || +ts.fontWeight < 600) t.style.fontWeight = '600';
+      var fs = parseFloat(ts.fontSize); if (fs && fs < 10.5) t.style.fontSize = '10.5px';   // tiny labels are hard to read on dark
     }, svg);
     each('rect, path, circle, polygon, polyline, line, ellipse', function (e) {
       if (e.__pmx || e.closest('defs')) return; e.__pmx = true;
@@ -78,13 +85,13 @@
       if (f) {
         var L = lum(f);
         if (L > 0.9) e.style.fill = 'rgba(255,255,255,.06)';                       // white / very light backgrounds and tracks
-        else if (isBlue(f) && L < 0.55) e.style.fill = tag === 'rect' ? 'url(#pmxMint)' : '#2ee6c9';   // brand-blue series -> mint
+        else if (isBlue(f) && L < 0.55) e.style.fill = f[3] < 0.6 ? 'rgba(46,230,201,' + f[3] + ')' : tag === 'rect' ? 'url(#' + gid + ')' : '#2ee6c9';   // brand-blue series -> mint (see-through hover bands stay see-through)
         else if (L < 0.18) e.style.fill = '#e6f6ff';                               // navy markers
       }
       if (k) {
         var LK = lum(k);
         if (LK > 0.8) e.style.stroke = 'rgba(255,255,255,.14)';                    // grid lines
-        else if (isBlue(k) && LK < 0.55) e.style.stroke = '#2ee6c9';
+        else if (isBlue(k) && LK < 0.55) e.style.stroke = k[3] < 0.6 ? 'rgba(46,230,201,' + k[3] + ')' : '#2ee6c9';
         else if (LK < 0.18) e.style.stroke = '#e6f6ff';
       }
       if (tag === 'rect' && !reduce) {                                             // bar grow-in
@@ -99,7 +106,18 @@
   function lighten(root, swatchOnly) {
     each('*', function (el) {
       if (el.__pmxT || el.closest('svg, table, .ms-pop, .tip, select, input, button, .toggle')) return; el.__pmxT = true;
-      var st = getComputedStyle(el), c = rgb(st.color);
+      var st = getComputedStyle(el), c = rgb(st.color), bg0 = rgb(st.backgroundColor);
+      if (!swatchOnly && bg0 && bg0[3] > 0.5 && lum(bg0) > 0.75 && /\S/.test(el.textContent)) {          // light pill (growth %, badges) -> glass pill
+        var rr = el.getBoundingClientRect();
+        if (rr.width <= 200 && rr.height <= 40) {
+          var tc = c && isGreen(c) ? 'g' : c && isRed(c) ? 'r' : bg0 && isGreen(bg0) ? 'g' : bg0 && isRed(bg0) ? 'r' : bg0 && bg0[0] > 220 && bg0[2] < 200 ? 'a' : 'n';
+          el.style.setProperty('background', { g: 'rgba(95,245,220,.18)', r: 'rgba(255,154,168,.18)', a: 'rgba(255,210,122,.18)', n: 'rgba(255,255,255,.14)' }[tc], 'important');
+          el.style.setProperty('color', { g: '#8ff7e6', r: '#ffb3bf', a: '#ffd98f', n: '#e6f6ff' }[tc], 'important');
+          el.style.setProperty('border-color', 'transparent', 'important');
+          each('*', function (x) { x.__pmxT = true; x.style.setProperty('color', 'inherit', 'important'); }, el);
+          return;
+        }
+      }
       if (!swatchOnly && c && lum(c) < 0.5 && el.childNodes.length && /\S/.test(el.textContent)) el.style.setProperty('color', isGreen(c) ? '#5ff5dc' : isRed(c) ? '#ff9aa8' : isBlue(c) ? '#9fe8ff' : '#e6f6ff', 'important');
       var b = rgb(st.backgroundColor), r = el.getBoundingClientRect();
       if (b && r.width <= 40 && r.height <= 40 && isBlue(b) && lum(b) < 0.55) el.style.setProperty('background-color', '#2ee6c9', 'important');
@@ -121,7 +139,8 @@
       if (host.classList.contains('chart') && p && !p.classList.contains('card') && Array.prototype.every.call(p.children, function (x) {
         return x === host || /^H[2-5]$/.test(x.tagName) || /(^| )(legend|glegend|sub|hint)( |$)/.test(x.className); })) host = p;   // chart box = title + legend + chart
       host.classList.add('pmx-dark'); s.__pmxDark = true; tint(s);
-      for (var q = host.previousElementSibling; q && /(^| )(legend|glegend)( |$)/.test(q.className); q = q.previousElementSibling) lighten(q, true);   // legend above a chart: swatches -> mint
+      var box = host.closest('.card') || host.parentElement;                      // legends of this chart outside the dark panel: swatches -> mint
+      if (box) each('.legend, .glegend', function (q) { if (!host.contains(q)) lighten(q, true); }, box);
     });
     each('.chart-row', function (r) {                         // Cumulative tabs: HTML bar charts -> dark panel
       var c = r.parentElement; if (c && c.classList.contains('card')) c = null;
@@ -152,6 +171,18 @@
     requestAnimationFrame(step);
   }
 
+  // 5. hover tooltips: series colours in the details follow the new chart colours (runs straight away, no flicker)
+  function tips() {
+    each('.tip, #tip, .geo-tooltip', function (t) {
+      each('*', function (el) {
+        if (el.__pmxT) return; el.__pmxT = true;
+        var st = getComputedStyle(el), b = rgb(st.backgroundColor), c = rgb(st.color), bt = rgb(st.borderTopColor);
+        if (b && isBlue(b) && lum(b) < 0.55) el.style.setProperty('background-color', '#2ee6c9', 'important');
+        if (c && isBlue(c) && lum(c) < 0.55) el.style.setProperty('color', '#5ff5dc', 'important');
+        if (bt && isBlue(bt) && lum(bt) < 0.55 && parseFloat(st.borderTopWidth) > 0) el.style.setProperty('border-top-color', '#2ee6c9', 'important');
+      }, t);
+    });
+  }
   function run() {
     if (isApp()) return;
     try { hero(); } catch (e) {}
@@ -160,7 +191,7 @@
     try { each('.kpi .v, .kpi .val, .tile .val', countUp); } catch (e) {}
   }
   var timer = null;
-  function later() { clearTimeout(timer); timer = setTimeout(run, 80); }
+  function later() { if (!isApp()) { try { tips(); } catch (e) {} } clearTimeout(timer); timer = setTimeout(run, 80); }
   if (D.readyState === 'loading') D.addEventListener('DOMContentLoaded', run); else run();
   new MutationObserver(later).observe(D.body || H, { childList: true, subtree: true });
 })();
