@@ -200,7 +200,8 @@ const PAYLOADS = {
 }
 // Each dashboard is loaded only when its tab is first opened (saves Supabase egress: before 14-Oct-2026 every
 // dashboard read its full data on every portal open, even tabs nobody looked at).
-const PM_THEMED = new Set(['leads','potentials','pmtracking','salestracking']);   // 30-Nov-2026 new look
+// 30-Nov-2026 new look (pm-theme.css/js) – every tab except Products (it already has this look); the phone app keeps its own look
+const PM_THEMED = new Set(['leads','potentials','cumulative','cumulativepotentials','geoleads','geopotentials','cpanalytics','pmtracking','oemtracking','salestracking','pathtarget','regiontrack','lvs','control']);
 const __loadedFrames = new Set();
 function ensureFrameLoaded(key){
   if (!key || __loadedFrames.has(key)) return;
@@ -213,10 +214,10 @@ function ensureFrameLoaded(key){
     const s = d.createElement('script'); s.id = 'tbl-scroll-js'; s.src = '/table-scroll.js?v=1'; (d.body || d.head).appendChild(s);
   } catch (e) { /* not same-site: leave it */ } });
   // 30-Nov-2026: "Aurora Glass" look (Products-style modules/tables + light animation) – only for the tabs listed here
-  if (PM_THEMED.has(key)) iframe.addEventListener('load', () => { try {
+  if (PM_THEMED.has(key) && !document.documentElement.classList.contains('pm-app')) iframe.addEventListener('load', () => { try {
     const d = iframe.contentDocument; if (!d || d.getElementById('pm-theme-css')) return;
-    const l = d.createElement('link'); l.id = 'pm-theme-css'; l.rel = 'stylesheet'; l.href = '/pm-theme.css?v=1'; (d.head || d.documentElement).appendChild(l);
-    const s = d.createElement('script'); s.src = '/pm-theme.js?v=1'; (d.body || d.head).appendChild(s);
+    const l = d.createElement('link'); l.id = 'pm-theme-css'; l.rel = 'stylesheet'; l.href = '/pm-theme.css?v=2'; (d.head || d.documentElement).appendChild(l);
+    const s = d.createElement('script'); s.src = '/pm-theme.js?v=2'; (d.body || d.head).appendChild(s);
   } catch (e) { /* leave the tab as it is */ } });
   if (PAYLOADS[key]) iframe.srcdoc = b64ToUtf8(PAYLOADS[key]);
   else if (iframe.dataset.src) iframe.src = iframe.dataset.src;
