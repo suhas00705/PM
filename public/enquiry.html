@@ -321,6 +321,15 @@ tfoot td{position:sticky;bottom:0;background:#0b2942;color:#fff;font-weight:800;
     P.byCode = new Map(all.map(o => [norm(o.catcode), o]));
     return P;
   }
+  // items listed on elmeasure.com but not in the price book: found by cat code / model / words only, never by the rating rules
+  function addWeb(P, web) {
+    (web && web.products || []).forEach(pr => (pr.x || []).forEach(v => {
+      const k = norm(v[0]); if (!k || P.byCode.has(k)) return;
+      const o = { catcode:v[0], model:v[1], basket:pr.n, series:v[1], desc:v[2], mrp:0, web:true };
+      P.all.push(o); P.byCode.set(k, o);
+    }));
+    P.fz = null; return P;
+  }
   function poleOf(s) {
     s = String(s || '').toUpperCase().replace(/\s+/g, '');
     if (/TP\+N|TPN|TP&N|FP|4P|4POLE|FOURPOLE|TPNL|TP\+NL/.test(s)) return 4;
@@ -342,7 +351,7 @@ tfoot td{position:sticky;bottom:0;background:#0b2942;color:#fff;font-weight:800;
     for (let i = 0; i < Math.min(rows.length, 40) && hdr < 0; i++) {
       const r = rows[i].map(c => clean(c).toLowerCase());
       const d = r.findIndex(c => /^(item\s*)?desc|description|particular|specification|item\s*name|material|^item$|product|^reference$|^ref\.?$|^component/.test(c));
-      const q = r.findIndex(c => /^(qty|quantity|qnty|nos\.?|quan)/.test(c) || /\bqty\b|quantity/.test(c));
+      const q = r.findIndex(c => /^(qty|quantity|qnty|qtn|qnt|nos\.?|quan|no\.? of (units|nos|pcs))/.test(c) || /\bqty\b|quantity|\bqtn\b/.test(c));
       if (d >= 0 && q >= 0) { hdr = i; cDesc = d; cQty = q; cUnit = r.findIndex(c => /^(unit|uom|units)\b/.test(c)); cSno = r.findIndex(c => /^(s\.?\s*no|sl\.?\s*no|sr\.?\s*no|item\s*no|no\.?)\.?$/.test(c));
         cAdd = r.map((c, j) => j !== d && j !== q && /spec|rating|^make|brand|cat[ae]?log|cat\.?\s*no|^model|part\s*no|^type|^size/.test(c) ? j : -1).filter(j => j >= 0); }
     }
@@ -528,7 +537,7 @@ tfoot td{position:sticky;bottom:0;background:#0b2942;color:#fff;font-weight:800;
     else if (has(/capaci\w*\s*duty/i) || (has(/contactor/i) && has(/kvar/i))) { const kv = (t.match(/(\d+(?:\.\d+)?)\s*kvar/i) || [])[1]; out.push({ dev:'CAPC', kvar:kv ? +kv : null, label:`Capacitor duty contactor ${kv ? kv + ' kVAr' : ''}`.trim(), q }); }
     else if (has(/aux\w*\.?\s*contactor/i)) { const c = t.match(/(\d)\s*NO\s*\+?\s*(\d)\s*NC/i); out.push({ dev:'AUXC', no:c ? +c[1] : 2, nc:c ? +c[2] : 2, label:`Auxiliary contactor ${c ? c[1] + 'NO+' + c[2] + 'NC' : ''}`.trim(), q }); }
     else if (has(/contactor/i) || has(/\b(?:MNX|MO|LC1\s*-?\s*D|E3MX)\s*-?\s*\d{1,3}\b/i)) { const mm = t.match(/\b(?:MNX|MX|MO|LC1D|LC1F|3TF|3RT|CN|AF|E3MX)\s*-?\s*(\d{1,3})\b/i); out.push(devOf('CONTACTOR', a || (mm ? +mm[1] : null), p || 3, null, false, q)); }
-    else if (has(/\bATS\b|\bATeS\b|automatic\s*transfer|auto\s*change\s*over|changeover\s*switch/i)) out.push(devOf('ATS', a, 4, null, false, q));
+    else if (!has(/manual\s*-?\s*(change\s*-?\s*over|transfer)|\bMCS\b/i) && has(/\bATS\b|\bATeS\b|automatic\s*transfer|auto\s*change\s*over|changeover\s*switch/i)) out.push(devOf('ATS', a, 4, null, false, q));
     else if (has(/\bEVSE\b|EV\s*charg|electric vehicle|charging\s*(station|point|socket)/i)) {
       const kw = (t.match(/(\d+(?:\.\d+)?)\s*kW/i) || [])[1];
       out.push({ dev:'EV', kw:kw ? +kw : null, dc:/\bDC\b/i.test(t), three:/three\s*phase|3\s*ph|3-ph/i.test(t), bike:/bike|2\s*wheeler|two\s*wheeler/i.test(t), label:`EV charger ${kw ? kw + ' kW ' : ''}${/\bDC\b/i.test(t) ? 'DC' : 'AC'}`, q });
@@ -570,6 +579,7 @@ tfoot td{position:sticky;bottom:0;background:#0b2942;color:#fff;font-weight:800;
   }
   const kw = (P, re, pref) => { const c = P.all.filter(o => re.test(o.desc) && (!pref || pref(o))).sort((a, b) => sfx(a) - sfx(b) || (a.mrp || 9e9) - (b.mrp || 9e9)); return c.length ? { best:c[0], alts:c.slice(0, 8), conf:'Suggested' } : null; };
   function match(d, P, parent) {
+    if (d.dev === 'FZ') return d.fz;
     const r = match0(d, P, parent);
     if (d.dev === 'ACC' && /Trip Alarm/.test(d.kind) && (!r || r.conf !== 'High')) { const r2 = match0({ ...d, kind:'^Auxiliary Contact,' }, P, parent); if (r2 && r2.conf === 'High') { r2.conf = 'Medium'; return r2; } }
     return r;
@@ -638,7 +648,33 @@ tfoot td{position:sticky;bottom:0;background:#0b2942;color:#fff;font-weight:800;
   // key for remembering a pick: the enquiry line in plain lower-case words + what we read from it
   const learnKey = c => (String(c.raw || '').toLowerCase().replace(/[^a-z0-9.]+/g, ' ').trim().slice(0, 300) + '#' + c.label).toLowerCase();
 
+  /* ---------------- free match against the whole product list ----------------
+     Used when the rules find no device in a line (software, gateways, prepaid meters, any model written in the line). */
+  const FZ_STOP = new Set('the and for with without of to in on at by from per as or a an nos no qty unit set sets pcs supply installation testing commissioning providing item items make type rating complete including incl suitable required etc'.split(' '));
+  const FZ_SYN = { license:'licence', licenses:'licence', licences:'licence', commissioning:'installation', install:'installation', s:'' , rs:'rs', mqtt:'mqtt', hosting:'cloud', postpaid:'post' };
+  const fzWords = t => String(t || '').toLowerCase().replace(/rs\s*-?\s*485/g, 'rs485').replace(/(\d)\s+(a|amp|amps)\b/g, '$1a').split(/[^a-z0-9.]+/)
+    .map(w => FZ_SYN[w] != null ? FZ_SYN[w] : w).filter(w => w.length >= 2 && !FZ_STOP.has(w));
+  function fuzzyFind(t, P) {
+    if (!P.fz) { P.fz = P.all.map(o => ({ o, w:new Set(fzWords(o.model + ' ' + o.series + ' ' + o.desc + ' ' + o.basket)), m:norm(o.model), c:norm(o.catcode) }));
+      P.fzModels = new Map(); P.fz.forEach(x => { if (x.m.length >= 4 && /\d/.test(x.m)) (P.fzModels.get(x.m) || P.fzModels.set(x.m, []).get(x.m)).push(x); }); }
+    const toks = String(t).split(/[\s,;:()]+/).filter(Boolean), Q = fzWords(t); if (!Q.length) return null;
+    // a model written in the line (1-3 words joined: "PE 5120", "GW3000M", "LG 6435S")
+    const mh = new Set();
+    for (let n = 3; n >= 1; n--) for (let i = 0; i + n <= toks.length; i++) { const k = norm(toks.slice(i, i + n).join('')); if (k.length >= 4 && /\d/.test(k) && !/^(RS485|RS232|RS422|MODBUS\w*|\d+(DI|DO|AI|AO)|\d+A|\d+MA|\d+KA|\d+V|\d+KV|\d+KW|\d+KVA|IP\d+)$/.test(k) && P.fzModels.has(k)) P.fzModels.get(k).forEach(x => mh.add(x)); }
+    // only rows without a cat code for that exact model ("LG 6435+")? also look at its variants ("LG 6435S", "LG 6435L")
+    if (mh.size && ![...mh].some(x => x.o.catcode)) { const ks = new Set([...mh].map(x => x.m)); P.fzModels.forEach((L, m) => { if ([...ks].some(k => m !== k && m.startsWith(k.replace(/[^A-Z0-9]+$/, '')) && m.length <= k.length + 2)) L.forEach(x => mh.add(x)); }); }
+    let pool = mh.size ? [...mh] : P.fz;
+    if (mh.size && pool.some(x => x.o.catcode)) pool = pool.filter(x => x.o.catcode);   // price-book rows without a cat code cannot be quoted
+    const pre = /pre\s*-?\s*paid/i.test(t), post = /post\s*-?\s*paid/i.test(t);
+    const sc = pool.map(x => { let s = 0, hit = 0; Q.forEach(w => { if (x.w.has(w)) { hit++; s += /\d/.test(w) ? 2 : 1; } }); const pp = /post\s*-?\s*paid/i.test(x.o.desc); if ((pre && !post && pp) || (post && !pre && !pp && /pre\s*-?\s*paid/i.test(x.o.desc))) s -= 3; return { x, s, hit }; })
+      .filter(r => mh.size ? true : (r.hit >= 2 && r.hit >= Math.ceil(Q.length * 0.5)))
+      .sort((a, b) => b.s - a.s || (!!a.x.o.web - !!b.x.o.web) || (!!b.x.o.catcode - !!a.x.o.catcode) || (/-\d$/.test(a.x.o.catcode) - /-\d$/.test(b.x.o.catcode)) || a.x.o.mrp - b.x.o.mrp);
+    if (!sc.length) return null;
+    return { best:sc[0].x.o, alts:sc.slice(0, 8).map(r => r.x.o), conf:mh.size && sc[0].hit >= 1 ? 'Medium' : 'Suggested', how:mh.size ? 'model' : 'words' };
+  }
+
   /* ---------------- walk the BOQ ---------------- */
+  const NOT_OURS_RE = /\b(cable|cables|wire|wiring|busbar|bus bar|tray|trays|strip|earth\s*pit|earthing|conduit|gland|lug|lugs|panel board|enclosure|civil|painting|labour|transport|freight|gst|tax|total|lamp|lamps|push button|indicator)\b/i;
   const isMajor = s => /^(\d+)(\.0+)?$|^[IVX]+$/i.test(s);
   function analyse(R, P) {
     const rows = R.rows, out = [], not = [], unk = []; let parent = null;
@@ -669,12 +705,15 @@ tfoot td{position:sticky;bottom:0;background:#0b2942;color:#fff;font-weight:800;
         return;
       }
       const segs = String(r.text || '').split(/\n+/).map(clean).filter(Boolean);
-      const comps = [].concat(...segs.map(s => extract(s, P).map(c => (c.raw = s, c))));
+      let comps = [].concat(...segs.map(s => extract(s, P).map(c => (c.raw = s, c))));
+      // a meter line that names one of our models ("EN 8400 MFM with WiFi") goes by that model, not by the generic meter rule
+      if (comps.length === 1 && /^(MFM|VM|AM|VAF|PREPAID|SMART|LM)$/.test(comps[0].dev)) { const fz = fuzzyFind(t, P); if (fz && fz.how === 'model') comps = [{ dev:'FZ', fz, label:t.slice(0, 70), q:comps[0].q, raw:t }]; }
       if (r.para && !r.hasQty && !comps.some(c => c.dev !== 'not')) return;   // a sentence of the mail with no product in it
       if (r.sno && isMajor(r.sno) && q == null) { section = t.split(/[\n.:,]|\s(?=supply\b)/i)[0].slice(0, 60); const dev = comps.filter(c => c.dev !== 'not'); heading = dev.length ? r : null; hComps = dev.length ? comps : []; pending = []; return; }
       if (q != null) {
         if (q <= 0) return;
         const src = where();
+        if (!comps.length && !NOT_OURS_RE.test(t)) { const fz = fuzzyFind(t, P); if (fz) comps.push({ dev:'FZ', fz, label:t.slice(0, 70), q:1, raw:t }); }
         if (comps.length) emit(comps, q, r.unit, [src, r.sno ? '' : ''].filter(Boolean).join(''));
         else if (/^[A-Z0-9][A-Z0-9\-\/.]{3,24}$/i.test(t) && /\d/.test(t) && /[A-Z]/i.test(t)) unk.push({ label:t, qty:q, unit:r.unit || 'Nos', from:src, ri:r.ri });   // looks like a model code we don't know
         else not.push({ label:t.slice(0, 90) || '(no text)', qty:q, unit:r.unit, from:src, ri:r.ri });
@@ -702,7 +741,7 @@ tfoot td{position:sticky;bottom:0;background:#0b2942;color:#fff;font-weight:800;
     return { groups, not:[...nb.values()], unk:A.unk || [] };
   }
 
-  G.ENQ = { learnKey, rowsFromParagraph, indexItems, rowsFromSheet, rowsFromLines, linesFromWords, gridFromLines, extract, match, analyse, consolidate, clean };
+  G.ENQ = { addWeb, fuzzyFind, learnKey, rowsFromParagraph, indexItems, rowsFromSheet, rowsFromLines, linesFromWords, gridFromLines, extract, match, analyse, consolidate, clean };
 })(typeof window !== 'undefined' ? window : globalThis);
 
 </script>
@@ -719,7 +758,7 @@ const lakh = n => (n / 1e5).toLocaleString('en-IN', { minimumFractionDigits:2, m
 const toast = m => { const t = $('toast'); t.textContent = m; t.classList.add('on'); clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove('on'), 2600); };
 const me = () => { try { const p = parent && parent.__userPerms; return p ? (p.name || p.email || '') : ''; } catch (e) { return ''; } };
 
-let P = null, MASTER = null, BYCODE = new Map();
+let P = null, MASTER = null, BYCODE = new Map(), GUIDES = [], WEB = { products:[] }, DOCS = null;
 const S = { type:'Panel builder', file:'', groups:[], not:[], unk:[], lines:0, filter:'', q:'', savedId:null, src:null, parts:[] };
 
 /* ---------- product master ---------- */
@@ -731,8 +770,12 @@ async function loadMaster() {
     const [a, b] = await Promise.all([fetch('/enquiry-items.json', { cache:'no-cache' }), fetch('/enquiry-comp.json', { cache:'no-cache' })]);
     if (!a.ok) throw new Error('Product list could not be loaded'); items = await a.json(); comp = b.ok ? await b.json() : { rows:[] };
   }
-  P = ENQ.indexItems(items, comp); MASTER = P.all; MASTER.forEach(o => BYCODE.set(o.catcode, o));
+  P = ENQ.indexItems(items, comp);
+  // elmeasure.com products: specs, catalogues, manuals, Modbus maps, and cat codes not in the price book
+  try { const w = await fetch('/enquiry-web.json', { cache:'no-cache' }); if (w.ok) { WEB = await w.json(); ENQ.addWeb(P, WEB); } } catch (e) {}
+  MASTER = P.all; MASTER.forEach(o => BYCODE.set(o.catcode, o));
   // picks sales confirmed on earlier enquiries (Supabase); the tab still works if this table is not there yet
+  try { const g = await fetch('/enquiry-guides.json', { cache:'no-cache' }); if (g.ok) GUIDES = (await g.json()).guides || []; } catch (e) {}
   try { const L = await rpc('enquiry_learn_get', {}); P.learn = new Map((L || []).map(r => [r.k, r.c])); } catch (e) { P.learn = new Map(); }
   $('dlItems').innerHTML = MASTER.map(o => `<option value="${esc(o.catcode)} · ${esc(o.model)} · ${esc(o.desc)}">`).join('');
   return P;
@@ -920,7 +963,7 @@ function table() {
                       : `<input class="find" list="dlItems" data-i="${i}" placeholder="Type model / cat code to pick">`;
       const from = (g.from || []).map(f => `<div>${esc((f.w || '—').length > 90 ? f.w.slice(0, 88) + '…' : f.w || '—')} <b>× ${f.q}</b></div>`).join('');
       html += `<tr class="it"><td>${n}</td><td>${model}</td><td class="code">${o ? esc(o.catcode) : '—'}</td><td class="desc">${o ? esc(o.desc) : '<b style="color:#d64545">No match in our range</b>'}<span class="need">asked: ${esc(g.need)}</span></td>
-        <td class="num"><input class="qin" type="number" min="0" step="1" data-i="${i}" value="${g.qty}"></td><td>${esc(g.unit)}</td><td class="num">${o ? inr(o.mrp) : '—'}</td><td class="num"><b>${o ? inr(amt(g)) : '—'}</b></td>
+        <td class="num"><input class="qin" type="number" min="0" step="1" data-i="${i}" value="${g.qty}"></td><td>${esc(g.unit)}</td><td class="num">${o ? (o.web && !o.mrp ? '<span title="Listed on elmeasure.com, not in the price book" style="color:#ffd27a">On request</span>' : inr(o.mrp)) : '—'}</td><td class="num"><b>${o ? inr(amt(g)) : '—'}</b></td>
         <td><span class="badge b-${g.conf}">${g.conf === 'Not' ? 'Not found' : g.conf === 'Manual' ? 'Picked' : g.conf}</span></td>
         <td><span class="src">${(g.from || []).length} place${(g.from || []).length === 1 ? '' : 's'}<span class="pop">${from}</span></span></td>
         <td><button class="x" data-del="${i}" title="Remove from the quote">&#10005;</button></td></tr>`;
@@ -999,8 +1042,8 @@ const ADD_COLS = ['Elmeasure Cat code', 'Elmeasure Model', 'Elmeasure Descriptio
 function addCells(e) {
   if (!e) return null;
   const one = e.picks.length === 1, j = (f) => e.picks.map(f).join('\n');
-  return [j(p => p.o.catcode), j(p => mlabel(p.o)), j(p => p.o.desc), one ? e.picks[0].o.mrp : j(p => inr(p.o.mrp)), one ? e.picks[0].q : j(p => p.q),
-          e.picks.reduce((a, p) => a + (p.o.mrp || 0) * p.q, 0) || '', e.picks.map(p => p.conf).concat(e.notes).join('\n')];
+  return [j(p => p.o.catcode), j(p => mlabel(p.o)), j(p => p.o.desc), one ? (e.picks[0].o.web && !e.picks[0].o.mrp ? 'On request' : e.picks[0].o.mrp) : j(p => p.o.web && !p.o.mrp ? 'On request' : inr(p.o.mrp)), one ? e.picks[0].q : j(p => p.q),
+          e.picks.reduce((a, p) => a + (p.o.mrp || 0) * p.q, 0) || '', e.picks.map(p => p.conf + (p.o.web ? ' · website item, price on request' : '')).concat(e.notes).join('\n')];
 }
 
 // file 1: the customer's file exactly as sent (sheet 1 untouched) + a copy of each sheet with our columns beside every line
@@ -1145,13 +1188,16 @@ $('bNew').onclick = resetAll; $('bNext').onclick = resetAll;
 const nrm = x => String(x || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
 const STOP = new Set('what which is the a an of for to in me give tell price mrp rate cost cat code catcode model number no details detail please pls kindly our your elmeasure equivalent replacement replace alternate alternative instead vs and or with do we have available any about'.split(' '));
 function findItems(q) {
+  // how many of the question's own words (60A, RS485, 0.5S, WiFi …) a row's description carries
+  const qw = q.toLowerCase().replace(/rs\s*-?\s*485/g, 'rs485').split(/[^a-z0-9.]+/).filter(w => w.length >= 2 && !/^(price|mrp|rate|cost|of|for|the|and|with|what|is)$/.test(w));
+  const qHit = o => { const d = ' ' + String(o.desc).toLowerCase().replace(/rs\s*-?\s*485/g, 'rs485').replace(/[^a-z0-9.]+/g, ' ') + ' '; const md = ' ' + String(o.model).toLowerCase().replace(/[^a-z0-9.]+/g, ' ') + ' '; return qw.filter(w => !/^[a-z]{1,3}$|^\d{3,5}$/.test(w) && !md.includes(' ' + w + ' ') && d.includes(' ' + w + ' ')).length - (/pre\s*-?\s*paid/i.test(q) && /post\s*-?\s*paid/i.test(o.desc) ? 3 : 0); };
   const out = [], seen = new Set(), add = (o, why, conf) => { if (o && !seen.has(o.catcode)) { seen.add(o.catcode); out.push({ o, why, conf }); } };
   const toks = q.split(/[\s,;:/]+/).filter(Boolean);
   // 1. a cat code or model written in the question (1 to 3 words joined, e.g. "LG 6435S")
   for (let n = 3; n >= 1; n--) for (let i = 0; i + n <= toks.length; i++) {
-    const k = nrm(toks.slice(i, i + n).join('')); if (k.length < 4) continue;
+    const k = nrm(toks.slice(i, i + n).join('')); if (k.length < 4 || /^(RS485|RS232|MODBUS|2DO|4DI|2DI|4DO|60A|100A|5A)$/.test(k)) continue;
     if (P.byCode.has(k)) add(P.byCode.get(k), 'cat code', 'High');
-    MASTER.filter(o => nrm(o.model) === k).sort((a, b) => (/-\d$/.test(a.catcode) - /-\d$/.test(b.catcode)) || a.mrp - b.mrp).slice(0, 4).forEach(o => add(o, 'model', 'High'));
+    MASTER.filter(o => nrm(o.model) === k || (!o.web && /\d$/.test(k) && nrm(o.model).startsWith(k) && nrm(o.model).length <= k.length + 2)).sort((a, b) => (!!a.web - !!b.web) || (!a.catcode - !b.catcode) || (qHit(b) - qHit(a)) || (/-\d$/.test(a.catcode) - /-\d$/.test(b.catcode)) || a.mrp - b.mrp).slice(0, 4).forEach(o => add(o, 'model', 'High'));
   }
   // 2. read it like an enquiry line (rating, poles, kA, competitor models ...)
   ENQ.extract(q, P).filter(c => c.dev !== 'not').forEach(c => { const m = ENQ.match(c, P, null); if (m && m.best) { add(m.best, c.label, m.conf); (m.alts || []).slice(0, 4).forEach(a => add(a, 'also fits', 'Alt')); } });
@@ -1159,23 +1205,123 @@ function findItems(q) {
   if (!out.length) {
     const w = q.toLowerCase().split(/[^a-z0-9.]+/).filter(x => x.length >= 2 && !STOP.has(x)), W = w.map(x => new RegExp('(^|[^a-z0-9])' + x.replace('.', '\\.') + '(a|kw|ka|v)?($|[^a-z0-9])'));
     if (w.length) MASTER.map(o => { const h = (o.model + ' ' + o.series + ' ' + o.desc + ' ' + o.basket + ' ' + o.catcode).toLowerCase(); return { o, s:W.reduce((a, re, i) => a + (re.test(h) ? (/\d/.test(w[i]) ? 2 : 1) : 0), 0) }; })
-      .filter(x => x.s >= Math.max(1, Math.ceil(w.length * .6))).sort((a, b) => b.s - a.s || (/-\d$/.test(a.o.catcode) - /-\d$/.test(b.o.catcode)) || a.o.mrp - b.o.mrp).slice(0, 6).forEach(x => add(x.o, 'words', 'Suggested'));
+      .filter(x => x.s >= Math.max(1, Math.ceil(w.length * .6))).sort((a, b) => b.s - a.s || (!!a.o.web - !!b.o.web) || (/-\d$/.test(a.o.catcode) - /-\d$/.test(b.o.catcode)) || a.o.mrp - b.o.mrp).slice(0, 6).forEach(x => add(x.o, 'words', 'Suggested'));
   }
   return out;
+}
+const prc = o => o.web && !o.mrp ? 'On request' : '₹ ' + inr(o.mrp);
+/* ---------- elmeasure.com knowledge: product pages, specs, catalogues, manuals, Modbus register maps ---------- */
+const S3 = 'https://elmeasure-website.s3.ap-south-1.amazonaws.com/', SITE = 'https://www.elmeasure.com';
+const DOC_Q = /modbus|register|\bmap\b|manual|catalog|catalogue|brochure|data\s*sheet|datasheet|programming|guide|software|config|document|pdf|wiring|connection|dimension|cut\s*out|spec|specification|technical|address/i;
+const docKind = d => { const t = (d[0] + ' ' + d[1] + ' ' + d[2]).toLowerCase();
+  return /register|modbus/.test(t) ? 'Register map' : /catalog|brochure|^ds_|datasheet/.test(t) ? 'Catalogue' : /programming|pg_/.test(t) ? 'Prog. guide' : /manual/.test(t) ? 'Manual' : /\.rar|\.zip|\.exe|software|app/.test(t) ? 'Software' : /spec/.test(t) ? 'Tech spec' : 'Document'; };
+const famKey = m => nrm(m).replace(/^(LG|EN|PN|PQ|ED|EDC|ET|BM|MG|UG)?(\d{3,4}).*$/, (x, a, b) => (a || '') + b);
+function webFind(q, R) {
+  const P = WEB.products || []; if (!P.length) return [];
+  const toks = q.split(/[\s,;:/|()]+/).filter(Boolean), keys = new Set();
+  for (let n = 3; n >= 1; n--) for (let i = 0; i + n <= toks.length; i++) { const k = nrm(toks.slice(i, i + n).join('')); if (k.length >= 4 && /\d/.test(k) && /[A-Z]/.test(k)) keys.add(k); }
+  if (R && R[0]) { keys.add(nrm(R[0].o.model)); keys.add(nrm(R[0].o.catcode)); }
+  const fk = new Set(); [...keys].map(famKey).filter(k => k.length >= 4).forEach(k => { fk.add(k); if (/\d{4}$/.test(k)) { fk.add(k.slice(0, -2) + 'XX'); fk.add(k.slice(0, -1) + 'X'); } });
+  const qw = q.toLowerCase().split(/[^a-z0-9]+/).filter(w => w.length >= 3 && !/^(the|and|for|all|any|price|need|with|what|which|meter|meters|from|this|that|have|modbus|register|manual|catalog|catalogue|guide|programming|document|address|spec|specs|details)$/.test(w));
+  return P.map(p => {
+    let s = 0, why = '';
+    const ms = p.m.map(nrm), xs = (p.x || []).map(v => nrm(v[0]));
+    keys.forEach(k => { if (ms.includes(k) || xs.includes(k)) { s += 10; why = 'model'; } });
+    fk.forEach(k => { if (ms.some(m => famKey(m) === k)) { s += 6; why = why || 'family'; } if (p.d.some(d => nrm(d[0]).includes(k))) { s += 4; why = why || 'document'; } });
+    const nm = p.n.toLowerCase(), ns = p.s.toLowerCase(); qw.forEach(w => { const b = w.replace(/s$/, ''); if (nm.includes(b)) s += 3; else if (ns.includes(b)) s += 1; });
+    if (R && R[0] && R[0].o.web && R[0].o.basket === p.n) s += 10;
+    return { p, s, why, fk };
+  }).filter(r => r.s >= 2).sort((a, b) => b.s - a.s).filter((r, i, A) => i === 0 || r.s >= A[0].s * 0.6).slice(0, 2);
+}
+function webBlock(q, R) {
+  let W = webFind(q, R); if (!W.length) return '';
+  if (W[0].fk.size) W = W.slice(0, 1);   // a model was named: its own page only
+  const wantDoc = DOC_Q.test(q), wantReg = /modbus|register|\bmap\b|address/i.test(q), wantCat = /catalog|brochure|data\s*sheet|datasheet/i.test(q), wantMan = /manual|programming|guide|wiring|connection/i.test(q);
+  return W.map(({ p, fk }) => {
+    const docs = p.d.map(d => { const k = docKind(d), t = nrm(d[0]); let r = 0, fam = false;
+      fk.forEach(f => { if (t.includes(f)) { r += 5; fam = true; } });
+      if (wantReg && k === 'Register map') r += 4; if (wantCat && k === 'Catalogue') r += 4; if (wantMan && /guide|Manual/.test(k)) r += 4;
+      if (!wantDoc && k === 'Catalogue') r += 2; return { d, k, r, fam }; }).sort((a, b) => b.r - a.r);
+    const show = docs.slice(0, wantDoc ? 6 : 3);
+    const spec = wantDoc && !/spec|technical/i.test(q) ? [] : (p.sp || []).filter(x => /:/.test(x)).slice(0, /spec|technical/i.test(q) ? 14 : 4);
+    // documents of other website pages written for the same model family (e.g. the PN 8700 register map sits on another page)
+    const more = []; if (fk.size) (WEB.products || []).forEach(o => { if (o !== p) o.d.forEach(d => { const t = nrm(d[0]); if ([...fk].some(f => t.includes(f)) && !docs.some(x => x.d[2] === d[2])) more.push({ d, k:docKind(d), fam:true, r:5 + (wantReg && docKind(d) === 'Register map' ? 4 : 0) }); }); });
+    const ans = DOCS ? docAnswer(q, p, docs.concat(more).sort((a, b) => b.r - a.r)) : '';
+    return `<div class="q" style="margin-top:10px">From elmeasure.com · <a href="${SITE + esc(p.p)}" target="_blank" rel="noopener" style="color:#9fd0ff">${esc(p.n)}</a>${p.s ? ' — ' + esc(p.s) : ''}</div>` + ans +
+      (spec.length ? `<div class="m" style="margin:4px 0 6px">${spec.map(esc).join(' · ')}</div>` : '') +
+      show.map(x => `<div class="it"><span class="c">${esc(x.k)}</span><span><a href="${S3 + encodeURI(x.d[2])}" target="_blank" rel="noopener" style="color:#e8f1ff">${esc(x.d[0] || x.d[2])}</a></span><span class="p">${/\.pdf$/i.test(x.d[2]) ? 'PDF' : 'File'}</span></div>`).join('') +
+      (docs.length > show.length ? `<div class="m">${docs.length - show.length} more documents on the product page.</div>` : '');
+  }).join('');
+}
+// answers from the documents themselves (text read from every catalogue, manual and register map PDF on the website)
+const DOC_STOP = new Set('modbus register registers map address addresses of for the what is which in on and with from to give me tell show need catalogue catalog manual guide programming datasheet data sheet pdf document documents doc spec specs specification details detail please model meter meters series value values where find'.split(' '));
+function docAnswer(q, p, docs) {
+  const mods = new Set(); q.split(/[\s,;:/|()]+/).forEach(t => { if (/\d/.test(t) && /[a-z]/i.test(t) && !/^\d{1,2}(st|nd|rd|th)$/i.test(t)) mods.add(t.toLowerCase()); });
+  const W = q.toLowerCase().replace(/[^a-z0-9.\s]/g, ' ').split(/\s+/).filter(w => w && !DOC_STOP.has(w) && !mods.has(w) && !/^(lg|en|pn|pq|edc|et|bm)$/.test(w) && !/^\d{3,}[a-z]*$/.test(w));
+  const pn = (p.n + ' ' + p.m.join(' ')).toLowerCase(); if (!W.length || W.every(w => pn.includes(w.replace(/s$/, '')))) return '';
+  const rank = new Map(docs.map((x, i) => [x.d[2], { i, x }]));
+  const wantReg = /modbus|register|\bmap\b|address/i.test(q);
+  const hit = (txt) => { const t = ' ' + txt.toLowerCase().replace(/[^a-z0-9.]+/g, ' ') + ' '; let n = 0; W.forEach(w => { if (t.includes(' ' + w + ' ') || (w.length >= 4 && t.includes(w))) n++; }); return n; };
+  if (wantReg && DOCS.reg) {
+    const famOnly = docs.some(x => x.fam);   // a model was asked: only read register maps written for that model family
+    const rows = DOCS.reg.filter(r => rank.has(r[0]) && (!famOnly || rank.get(r[0]).x.fam)).map(r => ({ r, n:hit(r[2]), d:rank.get(r[0]) })).filter(x => x.n >= Math.max(1, Math.ceil(W.length * 0.6)))
+      .sort((a, b) => b.n - a.n || b.d.x.r - a.d.x.r || a.d.i - b.d.i || a.r[2].length - b.r[2].length);
+    if (rows.length) { const top = rows[0].d.x, best = rows.filter(x => x.d.x === top && x.n === rows[0].n).slice(0, 5);
+      return `<div class="a" style="margin-top:6px">Register address from <b>${esc(top.d[0])}</b> — please confirm in the PDF:</div>` +
+        best.map(x => `<div class="it"><span class="c">${esc(x.r[3])}</span><span>${esc(x.r[2])}<div class="m">page ${x.r[1]}</div></span><span class="p"><a href="${S3 + encodeURI(x.r[0])}#page=${x.r[1]}" target="_blank" rel="noopener" style="color:#9fd0ff">open</a></span></div>`).join(''); }
+  }
+  if (!DOCS.txt) return '';
+  const L = [];
+  const famDocs = docs.some(x => x.fam);
+  docs.forEach((x, i) => (famDocs && !x.fam ? [] : DOCS.txt[x.d[2]] || []).forEach((pg, pi) => { const A = pg.split('\n'); A.forEach((ln, j) => { if (ln.length < 6 || ln.length > 220) return; const n = hit(ln); if (n) L.push({ ln, n, i, x, pg:pi + 1, ctx:[A[j - 1] || '', A[j + 1] || ''].map(c => c.replace(/[✓✔ü]\s*/g, '').slice(0, 90)).filter(Boolean).join(' / ') }); }); }));
+  L.sort((a, b) => b.n - a.n || b.x.r - a.x.r || a.i - b.i);
+  const need = Math.max(1, Math.ceil(W.length * 0.6)), seen = new Set(), top = L.filter(y => y.n >= need && !seen.has(y.ln) && seen.add(y.ln)).slice(0, 4);
+  if (!top.length) return '';
+  return `<div class="a" style="margin-top:6px">From the documents:</div>` + top.map(y => `<div class="it"><span class="c">p.${y.pg}</span><span>${esc(y.ln.replace(/([✓✔ü]\s*)+/g, '✓ '))}<div class="m">${y.ctx ? 'next to: ' + esc(y.ctx) + ' · ' : ''}${esc(y.x.d[0])}</div></span><span class="p"><a href="${S3 + encodeURI(y.x.d[2])}#page=${y.pg}" target="_blank" rel="noopener" style="color:#9fd0ff">open</a></span></div>`).join('');
+}
+// Model adviser (Panel Meters selection guides from the Product Finder): which model family has the parameters asked for
+const ADV_GEN = new Set('meter meters mfm energy class with and the for which model need want best suggest series panel three single phase total avg'.split(' '));
+function adviser(q) {
+  if (!GUIDES.length) return null;
+  const qw = q.toLowerCase().replace(/rs\s*-?\s*485/g, 'rs485').split(/[^a-z0-9]+/).filter(w => w.length >= 2 && !ADV_GEN.has(w));
+  if (!qw.length) return null;
+  const res = [];
+  const wantDc = /\bdc\b/i.test(q), wantSl = /amm?eter|volt\s*meter|voltmeter|\bvaf\b|frequency|\bhz\b/i.test(q);
+  GUIDES.forEach(g => {
+    if (/EDC/.test(g.f) && !wantDc) return; if (/^SL /.test(g.f) && !wantSl) return;
+    const rows = g.rows.filter(r => { const lw = r[0].toLowerCase().replace(/rs\s*-?\s*485/g, 'rs485').split(/[^a-z0-9]+/); return qw.some(w => lw.includes(w)); });
+    if (!rows.length) return;
+    g.cols.forEach((c, ci) => { const n = rows.filter(r => r[ci + 1]).length; if (n) res.push({ fam:g.f, col:c, n, of:rows.length, rows:rows.map(r => r[0].replace(/^.*? · /, '')), mem:g.mem[ci] || [] }); });
+  });
+  if (!res.length) return null;
+  res.sort((a, b) => (b.n / b.of) - (a.n / a.of) || b.n - a.n);
+  return res.slice(0, 4);
 }
 $('askForm').onsubmit = async e => {
   e.preventDefault(); const q = $('askQ').value.trim(); if (!q) return;
   try { await loadMaster(); } catch (err) { toast(err.message); return; }
   const R = findItems(q), price = /price|mrp|rate|cost|₹|rs\.?\b/i.test(q), comp = /equivalent|replace|instead|alternate|alternative|\bvs\b|l&k|lk\b|schneider|siemens|abb|hager|legrand|havells|c&s|secure|multispan|lauritz/i.test(q);
   let a;
-  if (!R.length) a = `I couldn't find this in our product list. Try a rating (“63A 4P MCCB 25kA”), a model (“LG 6435S”), a cat code, or a competitor model.`;
+  const wbHas = !R.length && webFind(q, R).length;
+  if (wbHas) a = `Not in the price book — here is what elmeasure.com lists for this:`;
+  else if (!R.length) a = `I couldn't find this in our product list. Try a rating (“63A 4P MCCB 25kA”), a model (“LG 6435S”), a cat code, or a competitor model.`;
   else { const b = R[0].o;
     a = (comp ? `Our nearest match is <b>${esc(mlabel(b))}</b> (${esc(b.catcode)})` : `<b>${esc(mlabel(b))}</b> · cat code <b>${esc(b.catcode)}</b>`) + ` · ${esc(b.desc)}` +
-        (b.mrp ? ` · MRP <b>₹ ${inr(b.mrp)}</b>` : '') + ` <span style="color:#9fd0ff">(${esc(b.basket)} › ${esc(b.series)})</span>.` +
+        (b.mrp ? ` · MRP <b>₹ ${inr(b.mrp)}</b>` : b.web ? ' · <b style="color:#ffd27a">listed on elmeasure.com, not in the price book — price on request</b>' : '') + ` <span style="color:#9fd0ff">(${esc(b.basket)} › ${esc(b.series)})</span>.` +
         (R[0].conf !== 'High' && R[0].conf !== 'Learned' ? ' <span style="color:#ffd27a">Please confirm the rating before quoting.</span>' : '') +
         (R.length > 1 ? `<div class="q" style="margin-top:8px">Other options</div>` : ''); }
-  $('askOut').innerHTML = `<div class="ans"><div class="q">You asked: ${esc(q)}</div><div class="a">${a}</div>` +
-    R.slice(1, 6).map(x => `<div class="it"><span class="c">${esc(x.o.catcode)}</span><span>${esc(mlabel(x.o))} · ${esc(x.o.desc)}<div class="m">${esc(x.o.basket)} › ${esc(x.o.series)}</div></span><span class="p">₹ ${inr(x.o.mrp)}</span></div>`).join('') + `</div>`;
+  const modelHit = R.length && (R[0].why === 'cat code' || R[0].why === 'model');
+  const AD = !modelHit && /\b(mfm|meters?|multi\s*-?\s*function|energy|power|amm?eter|voltmeter|dc|thd|harmonic|kvarh|demand)\b/i.test(q) ? adviser(q) : null;
+  const adv = AD ? `<div class="q" style="margin-top:10px">Model adviser (Panel Meters selection guide) · parameters: ${esc([...new Set(AD.flatMap(x => x.rows))].slice(0, 6).join(', '))}</div>` +
+    AD.map(x => { const its = x.mem.map(c => BYCODE.get(c)).filter(Boolean).sort((p, r) => p.mrp - r.mrp);
+      return `<div class="it"><span class="c">${esc(x.col)}</span><span>${x.n} of ${x.of} parameters${x.n === x.of ? ' · <b style="color:#8ff0b2">full match</b>' : ''}<div class="m">${esc(x.fam)}${its[0] ? ' · e.g. ' + esc(its[0].catcode) + ' ' + esc(its[0].desc) : ''}</div></span><span class="p">${its[0] ? '₹ ' + inr(its[0].mrp) : ''}</span></div>`; }).join('') : '';
+  $('askOut').innerHTML = AD ? `<div class="ans"><div class="q">You asked: ${esc(q)}</div>${adv}<div class="q" style="margin-top:10px">Closest items by description</div><div class="a">${a}</div>` +
+    R.slice(1, 4).map(x => `<div class="it"><span class="c">${esc(x.o.catcode)}</span><span>${esc(mlabel(x.o))} · ${esc(x.o.desc)}<div class="m">${esc(x.o.basket)} › ${esc(x.o.series)}</div></span><span class="p">${prc(x.o)}</span></div>`).join('') + `</div>` :
+    `<div class="ans"><div class="q">You asked: ${esc(q)}</div><div class="a">${a}</div>` +
+    R.slice(1, 6).map(x => `<div class="it"><span class="c">${esc(x.o.catcode)}</span><span>${esc(mlabel(x.o))} · ${esc(x.o.desc)}<div class="m">${esc(x.o.basket)} › ${esc(x.o.series)}</div></span><span class="p">${prc(x.o)}</span></div>`).join('') + `</div>`;
+  if (!DOCS && DOC_Q.test(q)) { try { const r = await fetch('/enquiry-docs.json', { cache:'no-cache' }); if (r.ok) DOCS = await r.json(); } catch (e) {} }
+  const wb = webBlock(q, R); if (wb) $('askOut').firstElementChild.insertAdjacentHTML('beforeend', wb);
+  else if (!R.length && !AD) $('askOut').firstElementChild.insertAdjacentHTML('beforeend', '');
   void price;
 };
 
