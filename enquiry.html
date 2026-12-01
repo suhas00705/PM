@@ -162,6 +162,17 @@ tfoot td{position:sticky;bottom:0;background:#0b2942;color:#fff;font-weight:800;
 .tag{display:inline-block;background:#e3f2fb;color:var(--ocean);border-radius:6px;padding:1px 7px;font-size:11.5px;font-weight:800}
 /* review (scanned PDF) */
 .review textarea{width:100%;min-height:260px;border:1px solid var(--line);border-radius:12px;padding:10px;font-family:Consolas,'Courier New',monospace;font-size:12.5px}
+.paste{margin-top:10px}.paste summary{cursor:pointer;font-weight:700;color:var(--ocean);font-size:13px}.paste textarea{width:100%;min-height:120px;margin:8px 0;border:1px solid var(--line);border-radius:12px;padding:10px;font-size:13.5px}
+.askrow{display:flex;gap:8px}.askrow .inp{flex:1}
+#askOut:empty{display:none}#askOut{margin-top:12px}
+.ans{background:linear-gradient(160deg,#0b2942,#0b3d66);color:#dff4ff;border-radius:14px;padding:12px 14px;animation:rise .4s both}
+.ans .q{color:#9fd0ff;font-size:12.5px;margin-bottom:6px}.ans .a{font-size:14px;line-height:1.5}
+.ans .it{display:grid;grid-template-columns:150px 1fr 110px;gap:10px;align-items:center;padding:7px 8px;border-radius:9px;margin-top:6px;background:rgba(255,255,255,.05)}
+.ans .it:first-of-type{background:rgba(46,230,201,.14);box-shadow:inset 0 0 0 1px rgba(46,230,201,.45)}
+.ans .it .c{font-family:Consolas,'Courier New',monospace;font-weight:800;color:#fff}.ans .it .m{font-size:12px;color:#9fd0ff}
+.ans .it .p{text-align:right;font-weight:800;color:#8ff0b2}
+.sv .acts{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}.sv .acts .btn{padding:5px 10px;font-size:12px}
+@media(max-width:640px){.ans .it{grid-template-columns:1fr}.ans .it .p{text-align:left}}
 .toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(30px);opacity:0;background:#0b2942;color:#fff;padding:10px 16px;border-radius:12px;font-weight:700;box-shadow:0 10px 30px rgba(0,0,0,.3);transition:.3s;z-index:60}
 .toast.on{opacity:1;transform:translateX(-50%)}
 .hide{display:none!important}
@@ -174,8 +185,16 @@ tfoot td{position:sticky;bottom:0;background:#0b2942;color:#fff;font-weight:800;
     <div class="logo"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#5ff5dc" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h10l6 6v10H4z"/><path d="M14 4v6h6"/><circle cx="10.5" cy="14.5" r="2.6"/><path d="M12.4 16.4 15 19"/></svg></div>
     <div><h1>Enquiry Decoder</h1><p class="sub">Drop any enquiry or BOQ: it's split by our basket, matched to our cat codes and made quote-ready</p></div>
     <div class="sp"></div>
-    <button class="hbtn" id="bNew" title="Start a new enquiry">&#8635; New</button>
+    <button class="hbtn" id="bNew" title="Clear everything and check the next enquiry">&#8635; Reset · next enquiry</button>
     <button class="hbtn" id="bSaved"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg> Saved enquiries</button>
+  </div>
+
+  <div class="card ask" id="askCard">
+    <div class="hd"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#5ff5dc" stroke-width="2" stroke-linecap="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg><h2>Quick product question</h2><span class="note">One line, e.g. “250A 4P 36kA MCCB price”, “L&amp;K MO 32 equivalent”, “LG 6435S cat code”</span></div>
+    <div class="bd">
+      <form id="askForm" class="askrow"><input class="inp" id="askQ" placeholder="Ask about any of our products: rating, model, cat code, MRP or a competitor model" autocomplete="off"><button class="btn pri" type="submit">Ask</button></form>
+      <div id="askOut"></div>
+    </div>
   </div>
 
   <div class="card" id="inCard">
@@ -195,9 +214,12 @@ tfoot td{position:sticky;bottom:0;background:#0b2942;color:#fff;font-weight:800;
           <div class="scan"></div>
           <div class="ic"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#5ff5dc" stroke-width="2" stroke-linecap="round"><path d="M12 16V4"/><path d="m6 10 6-6 6 6"/><path d="M4 20h16"/></svg></div>
           <b>Drop the enquiry here</b><span>or click to choose a file</span>
-          <div class="fmt"><span>.xlsx</span><span>.xls</span><span>.csv</span><span>.pdf</span><span>scanned .pdf</span><span>.jpg / .png</span></div>
-          <input type="file" id="file" accept=".xlsx,.xls,.xlsm,.csv,.pdf,.png,.jpg,.jpeg,.webp">
+          <div class="fmt"><span>.xlsx</span><span>.xls</span><span>.csv</span><span>.pdf</span><span>scanned .pdf</span><span>.jpg / .png</span><span>.txt / pasted text</span></div>
+          <input type="file" id="file" accept=".xlsx,.xls,.xlsm,.csv,.pdf,.png,.jpg,.jpeg,.webp,.txt">
         </label>
+        <details class="paste" id="pasteBox"><summary>or paste the enquiry text (mail, WhatsApp, letter)</summary>
+          <textarea id="pasteText" placeholder="e.g. Please quote 10 nos 63A 4P MCCB 25kA, 5 nos MFM with RS485 and 20 nos 32A DP MCB."></textarea>
+          <button class="btn pri" id="bPaste" type="button">Decode text &#8594;</button></details>
         <div class="file hide" id="fileInfo"></div>
         <div class="prog" id="prog"><div class="t"><span class="spin"></span><span id="progT">Reading…</span></div><div class="bar"><i id="progB"></i></div></div>
       </div>
@@ -230,8 +252,9 @@ tfoot td{position:sticky;bottom:0;background:#0b2942;color:#fff;font-weight:800;
       <div class="hd"><span class="step">3</span><h2>Quote-ready list: our items</h2><span class="note" id="qNote"></span><span class="sp"></span>
         <input class="srch" id="q" placeholder="Search model, code, description">
         <button class="btn" id="bCopy" title="Copy the list to paste into a quote or mail">&#10697; Copy</button>
-        <button class="btn" id="bXl">&#8681; Excel</button>
+        <button class="btn" id="bXl" title="Downloads 2 files: the customer's file as sent with an extra sheet copying it + our cat code, model, description and MRP beside each line, and our break-up">&#8681; Excel (2 files)</button>
         <button class="btn pri" id="bSave">&#9729; Save</button>
+        <button class="btn" id="bNext" title="Clear and check the next enquiry">&#8635; Next</button>
       </div>
       <div class="bd"><div class="tw"><table>
         <thead><tr><th>#</th><th>Our model</th><th>Cat code</th><th>Description</th><th class="num">Qty</th><th>Unit</th><th class="num">MRP (₹)</th><th class="num">Amount (₹)</th><th>Match</th><th>From enquiry</th><th></th></tr></thead>
@@ -331,14 +354,14 @@ tfoot td{position:sticky;bottom:0;background:#0b2942;color:#fff;font-weight:800;
       cSno = cDesc > 0 ? 0 : -1;
     }
     const out = [];
-    rows.slice(hdr + 1).forEach(r => {
+    rows.slice(hdr + 1).forEach((r, k) => {
       let text = clean(r[cDesc] || '').length ? String(r[cDesc]) : '';
       const add = cAdd.map(j => clean(r[j])).filter(Boolean).join(' '); if (add && text) text += ' ' + add;
       const sno = cSno >= 0 && cSno !== cDesc ? clean(r[cSno]) : '';
       const qty = cQty >= 0 ? num(r[cQty]) : null, unit = cUnit >= 0 ? clean(r[cUnit]) : '';
       const extra = r.filter((c, j) => j !== cDesc && j !== cQty && j !== cUnit && j !== cSno && clean(c)).map(clean).join(' ');
       if (!clean(text) && qty == null && !sno) return;
-      out.push({ sno, text: clean(text) ? text : extra, unit, qty });
+      out.push({ sno, text: clean(text) ? text : extra, unit, qty, ri: hdr + 1 + k });
     });
     return { rows: out, header: hdr, cols: { desc:cDesc, qty:cQty, unit:cUnit, sno:cSno, add:cAdd }, top: rows.slice(0, Math.max(hdr, 0)).map(r => r.map(clean).filter(Boolean).join(' ')).filter(Boolean) };
   }
@@ -347,7 +370,7 @@ tfoot td{position:sticky;bottom:0;background:#0b2942;color:#fff;font-weight:800;
   function rowsFromLines(lines) {
     const out = [], top = [];
     let started = false;
-    lines.forEach(L => {
+    lines.forEach((L, li) => {
       let t = clean(L); if (!t) return;
       if (!started && /(description|particulars|qty|quantity)/i.test(t)) { started = true; return; }
       if (!started && out.length === 0 && top.length < 6) top.push(t);
@@ -358,7 +381,7 @@ tfoot td{position:sticky;bottom:0;background:#0b2942;color:#fff;font-weight:800;
       if (mq) { unit = mq[1]; qty = num(mq[2]); t = t.slice(0, mq.index); }
       else if ((mq = t.match(new RegExp('\\s([\\d,]+(?:\\.\\d+)?)\\s*' + UNIT + '\\s*$', 'i')))) { qty = num(mq[1]); unit = mq[2]; t = t.slice(0, mq.index); }
       else if (/^(supply|installation)\b/i.test(t) && (mq = t.match(/\s([\d,]+(?:\.\d+)?)\s*$/))) { qty = num(mq[1]); t = t.slice(0, mq.index); }
-      out.push({ sno, text: t.replace(/\s*\|\s*/g, ' ').trim(), unit, qty });
+      out.push({ sno, text: t.replace(/\s*\|\s*/g, ' ').trim(), unit, qty, ri: li });
     });
     return { rows: out, header: -1, top };
   }
@@ -428,6 +451,27 @@ tfoot td{position:sticky;bottom:0;background:#0b2942;color:#fff;font-weight:800;
     return add ? t + ' ' + add.trim() : t;
   }
 
+  /* ---------------- free text (mail / letter / paragraph) -> rows ----------------
+     "Please quote 10 nos 63A 4P MCCB 25kA, 5 nos MFM with RS485 and 20 nos 32A DP MCB." -> 3 rows with their quantities */
+  const QTY_RE = /(?:\bqty\.?\s*[:\-=]?\s*(\d+(?:\.\d+)?))|(?:\b(\d+(?:\.\d+)?)\s*(?:nos?\.?|no'?s|numbers|pcs|pieces|sets?|units?|qty|mtrs?|meters?|metres?)(?![a-z]))|(?:[x×]\s*(\d+)\b)/i;
+  function rowsFromParagraph(text) {
+    const T = String(text || '').replace(/\r/g, '').replace(/[•●▪■◦]/g, '\n').replace(/\t/g, ' ');
+    let parts = T.split(/\n+|;|(?<=[A-Za-z0-9)\]])\.\s+(?=[A-Za-z0-9(])|:\s*(?=\(?\d{1,2}[).]\s)|\s(?=\(?\d{1,2}\)\s)/);
+    const QW = '\\d+(?:\\.\\d+)?\\s*(?:nos?\\.?|no\'?s|numbers|pcs|pieces|sets?|units?)\\b';
+    parts = [].concat(...parts.map(x => x.split(new RegExp(',\\s*(?=(?:and\\s+)?' + QW + ')|\\s+and\\s+(?=' + QW + ')|,\\s*(?=and\\s+)', 'i'))));
+    // "63A MCCB - 10 nos, 40A MCCB - 4 nos": also split after a quantity that ends a clause
+    parts = [].concat(...parts.map(x => x.split(new RegExp('(?<=' + QW + ')\\s*,\\s*', 'i'))));
+    // "400A ACB with shunt release": the accessory becomes its own line (same quantity unless it has one)
+    parts = [].concat(...parts.map(x => { let k = x.split(/\s+(?:with|along\s+with|c\/w|complete\s+with)\s+(?=(?:\d+\s*(?:nos?|pcs)\s+)?(?:shunt|under\s*-?\s*volt|uv\b|uvr|closing|aux|spreader|rotary|extended\s+rotary|motor|selector|add\s*-?\s*on|trip\s*alarm))/i); k = [].concat(...k.map((y, i) => y.split(/\s+(?:and|&|,)\s+(?=(?:shunt|under\s*-?\s*volt|uv\b|uvr|closing|aux|spreader|rotary|extended\s+rotary|motor|add\s*-?\s*on|trip\s*alarm))/i).map((z, j) => (i || j) ? '\u0001' + z : z))); return k; }));
+    const rows = [], aoa = []; let lastQ = 1;
+    parts.map(x => { const inh = x.startsWith('\u0001'); x = clean(x.replace('\u0001', '')).replace(/^(?:also\s+(?:require|need)|we\s+(?:also\s+)?(?:need|require)|and|also|with|plus|require|need)\s+/i, '').replace(/^\(?(?:\d{1,3}|[a-z]|[ivx]{1,4})[).:]\s+/i, ''); return { x, inh }; }).filter(o => o.x.length > 2)
+      .forEach(({ x, inh }) => { const m = x.match(QTY_RE); let qty = null, t = x;
+        if (m) { qty = +(m[1] || m[2] || m[3]); t = clean((x.slice(0, m.index) + ' ' + x.slice(m.index + m[0].length)).replace(/\s*[-–:,]\s*$/, '').replace(/\b(of|qty|quantity)\s*$/i, '')); }
+        if (qty == null && inh) qty = lastQ; else if (qty != null) lastQ = qty;
+        aoa.push([x]); rows.push({ sno:'', text:t, unit:m && /mtr|met/i.test(m[0]) ? 'Mtrs' : 'Nos', qty:qty == null ? 1 : qty, ri:aoa.length - 1, para:true, hasQty:qty != null }); });
+    return { rows, header:-1, cols:{ desc:0, qty:-1 }, top:[], aoa };
+  }
+
   /* ---------------- device extraction ---------------- */
   const amps = t => { const m = t.match(/(?<![\dkKmM./])(\d+(?:\.\d+)?)\s*(?:A|Amps?|Amp)(?![a-z])/i); return m ? +m[1] : null; };
   const kaOf = t => { const m = t.match(/(\d+(?:\.\d+)?)\s*kA/i); return m ? +m[1] : null; };
@@ -483,7 +527,7 @@ tfoot td{position:sticky;bottom:0;background:#0b2942;color:#fff;font-weight:800;
     else if (has(/\bMCB\b|miniature circuit/i)) out.push(devOf('MCB', a, p || 1, null, false, q, null, { curve:(t.match(/\b([BCD])\s*(?:curve|series|type)\b/i) || [])[1] }));
     else if (has(/capaci\w*\s*duty/i) || (has(/contactor/i) && has(/kvar/i))) { const kv = (t.match(/(\d+(?:\.\d+)?)\s*kvar/i) || [])[1]; out.push({ dev:'CAPC', kvar:kv ? +kv : null, label:`Capacitor duty contactor ${kv ? kv + ' kVAr' : ''}`.trim(), q }); }
     else if (has(/aux\w*\.?\s*contactor/i)) { const c = t.match(/(\d)\s*NO\s*\+?\s*(\d)\s*NC/i); out.push({ dev:'AUXC', no:c ? +c[1] : 2, nc:c ? +c[2] : 2, label:`Auxiliary contactor ${c ? c[1] + 'NO+' + c[2] + 'NC' : ''}`.trim(), q }); }
-    else if (has(/contactor/i)) { const mm = t.match(/\b(?:MNX|MX|MO|LC1D|LC1F|3TF|3RT|CN|AF|E3MX)\s*-?\s*(\d{1,3})\b/i); out.push(devOf('CONTACTOR', a || (mm ? +mm[1] : null), p || 3, null, false, q)); }
+    else if (has(/contactor/i) || has(/\b(?:MNX|MO|LC1\s*-?\s*D|E3MX)\s*-?\s*\d{1,3}\b/i)) { const mm = t.match(/\b(?:MNX|MX|MO|LC1D|LC1F|3TF|3RT|CN|AF|E3MX)\s*-?\s*(\d{1,3})\b/i); out.push(devOf('CONTACTOR', a || (mm ? +mm[1] : null), p || 3, null, false, q)); }
     else if (has(/\bATS\b|\bATeS\b|automatic\s*transfer|auto\s*change\s*over|changeover\s*switch/i)) out.push(devOf('ATS', a, 4, null, false, q));
     else if (has(/\bEVSE\b|EV\s*charg|electric vehicle|charging\s*(station|point|socket)/i)) {
       const kw = (t.match(/(\d+(?:\.\d+)?)\s*kW/i) || [])[1];
@@ -538,7 +582,10 @@ tfoot td{position:sticky;bottom:0;background:#0b2942;color:#fff;font-weight:800;
                               x => x.a === d.a && (x.p === d.p || !d.p) && x.ka >= (d.ka || 0) * 0.7 && (!d.mp || x.mp))
                           || (d.mp ? pick(P.mccb.filter(x => x.mp && x.p === d.p && x.a >= d.a && x.ka >= (d.ka || 0)).sort((x, y) => x.a - y.a).filter((x, i, L) => x.a === L[0].a), () => false, () => true) : null)
                           || pick(P.mccb, () => false, x => x.a === d.a && (x.p === d.p || !d.p) && x.ka >= (d.ka || 0) * 0.7);
-      case 'ACB': return pick(P.acb, x => x.a === d.a && x.p === d.p && x.ka >= (d.ka || 0) && (d.draw ? x.draw : !x.draw) && (!d.elec || x.elec), x => x.a === d.a && x.p === d.p && x.ka >= (d.ka || 0) && (!d.elec || x.elec)) || pick(P.acb, () => false, x => x.a === d.a && x.ka >= (d.ka || 0) * 0.8);
+      case 'ACB': { const r = pick(P.acb, x => x.a === d.a && x.p === d.p && x.ka >= (d.ka || 0) && (d.draw ? x.draw : !x.draw) && (!d.elec || x.elec), x => x.a === d.a && x.p === d.p && x.ka >= (d.ka || 0) && (!d.elec || x.elec)) || pick(P.acb, () => false, x => x.a === d.a && x.ka >= (d.ka || 0) * 0.8); if (r) return r;
+        // rating not in our range: next ACB up with the same poles
+        const up = P.acb.filter(x => x.p === d.p && x.a > (d.a || 0) && x.ka >= (d.ka || 0) && (d.draw ? x.draw : true) && (!d.elec || x.elec)).sort((x, y) => x.a - y.a || byPrice(x, y));
+        return up.length ? { best:up[0].o, alts:up.slice(0, 8).map(x => x.o), conf:'Medium' } : null; }
       case 'MCB': return pick(P.mcb, x => x.a === d.a && x.p === d.p && x.curve === (d.curve || 'C').toUpperCase(), x => x.a === d.a && x.p === d.p);
       case 'RCBO': { const r = pick(P.rccb, x => x.a === d.a && x.p === d.p && (!d.ma || x.ma === +d.ma), x => x.a >= (d.a || 0) && x.p === d.p); if (r) r.conf = 'Medium'; return r; }
       case 'RCCB': return pick(P.rccb, x => x.a === d.a && x.p === d.p && (!d.ma || x.ma === +d.ma), x => x.a >= (d.a || 0) && x.p === d.p);
@@ -563,8 +610,8 @@ tfoot td{position:sticky;bottom:0;background:#0b2942;color:#fff;font-weight:800;
       case 'ACCL': return kw(P, d.three ? /Three Phase ACCL/ : /Single Phase ACCL/);
       case 'OLR': return pick(P.olr, x => x.lo === d.lo && x.hi === d.hi, x => d.hi && x.lo <= d.hi && x.hi >= d.lo);
       case 'ADDON': return pick(P.addon, x => (d.side ? !x.top : x.top) && x.no === d.no && x.nc === d.nc && (!parent || !parent.cont || new RegExp('E\\dMX\\s*[^,]*?(\\d+)-(\\d+)').test(x.o.desc)), x => x.no === d.no && x.nc === d.nc);
-      case 'CAPC': return kw(P, /capac\w* duty Contactor, 3 pole/i, o => !d.kvar || new RegExp(',\\s*' + String(d.kvar).replace('.', '\\.') + '\\s*kVAr', 'i').test(o.desc)) || kw(P, /capac\w* duty Contactor, 3 pole/i);
-      case 'AUXC': return kw(P, new RegExp('^Auxiliary Contactor,240VAC with ' + (d.no ? d.no + 'NO' : '') + (d.nc ? d.nc + 'NC' : '')), null) || kw(P, /^Auxiliary Contactor,240VAC/);
+      case 'CAPC': { const ex = d.kvar && kw(P, /capac\w* duty Contactor, 3 pole/i, o => new RegExp(',\\s*' + String(d.kvar).replace('.', '\\.') + '\\s*kVAr', 'i').test(o.desc)); if (ex) { ex.conf = 'High'; return ex; } } return kw(P, /capac\w* duty Contactor, 3 pole/i, o => !d.kvar || new RegExp(',\\s*' + String(d.kvar).replace('.', '\\.') + '\\s*kVAr', 'i').test(o.desc)) || kw(P, /capac\w* duty Contactor, 3 pole/i);
+      case 'AUXC': { const ex = kw(P, new RegExp('^Auxiliary Contactor,240VAC with ' + d.no + 'NO' + d.nc + 'NC')); if (ex) { ex.conf = 'High'; return ex; } } return kw(P, new RegExp('^Auxiliary Contactor,240VAC with ' + (d.no ? d.no + 'NO' : '') + (d.nc ? d.nc + 'NC' : '')), null) || kw(P, /^Auxiliary Contactor,240VAC/);
       case 'ACC': {
         const kind = new RegExp(d.kind.replace(/ /g, '\\s*').replace(/\^Delta|\^/g, m => m), 'i'), kind2 = new RegExp('^(Delta |Sigma )?' + d.kind.replace(/^\^/, '').replace(/ /g, '\\s*'), 'i');
         let L = P.acc.filter(x => kind.test(x.o.desc) || kind2.test(x.o.desc));
@@ -597,17 +644,18 @@ tfoot td{position:sticky;bottom:0;background:#0b2942;color:#fff;font-weight:800;
     const rows = R.rows, out = [], not = [], unk = []; let parent = null;
     let section = '', heading = null, hComps = [], pending = [];
     const where = () => [section, heading && heading.text !== section ? clean(heading.text).slice(0, 70) : ''].filter(Boolean).join(' › ');
+    let RI = null;   // row of the enquiry the quantity came from (for writing our picks back into the customer's file)
     const emit = (comps, mult, unit, src) => comps.forEach(c => {
       const qty = (c.q || 1) * mult; if (!(qty > 0)) return;
-      if (c.dev === 'not') { not.push({ label:c.label, qty, unit:'Nos', from:src }); return; }
+      if (c.dev === 'not') { not.push({ label:c.label, qty, unit:'Nos', from:src, ri:RI }); return; }
       let m = match(c, P, parent);
       const lk = learnKey(c);                                   // a pick sales confirmed earlier wins
       if (P.learn && P.learn.has(lk) && P.byCode.has(norm(P.learn.get(lk)))) { const it = P.byCode.get(norm(P.learn.get(lk))); m = { best:it, alts:[it].concat(m ? m.alts : []), conf:'Learned' }; }
       if (/^(ACB|MCCB|CONTACTOR)$/.test(c.dev)) parent = { dev:c.dev, item:m ? m.best : null, cont:c.dev === 'CONTACTOR' };
-      out.push({ dev:c.dev, need:c.label, key:lk, qty, unit: unit || 'Nos', from:src, item: m ? m.best : null, alts: m ? m.alts : [], conf: m ? m.conf : 'Not found' });
+      out.push({ dev:c.dev, need:c.label, key:lk, ri:RI, qty, unit: unit || 'Nos', from:src, item: m ? m.best : null, alts: m ? m.alts : [], conf: m ? m.conf : 'Not found' });
     });
     rows.forEach(r => {
-      const t = clean(r.text), q = r.qty;
+      const t = clean(r.text), q = r.qty; RI = r.ri;
       const isInst = q != null && /^(installation|install|testing|commissioning|erection|labou?r|fixing)\b/i.test(t) && !/supply/i.test(t);
       if (isInst) return;
       const isSup = q != null && /^(supply|supply\s*(?:&|and)\s*install\w*|s\s*[&+]\s*i|supply,?\s*installation.*)$/i.test(t);
@@ -615,20 +663,21 @@ tfoot td{position:sticky;bottom:0;background:#0b2942;color:#fff;font-weight:800;
         const comps = pending.length ? pending : hComps;
         if (comps.length) {
           emit(comps, q, r.unit, where());
-          if (pending.length && heading && !hComps.length && q > 0) not.push({ label:'Panel / enclosure: ' + clean(heading.text).slice(0, 60), qty:q, unit:r.unit || 'No', from:section });
-        } else if (heading && q > 0) not.push({ label:clean(heading.text).slice(0, 90), qty:q, unit:r.unit, from:section });
+          if (pending.length && heading && !hComps.length && q > 0) not.push({ label:'Panel / enclosure: ' + clean(heading.text).slice(0, 60), qty:q, unit:r.unit || 'No', from:section, ri:r.ri });
+        } else if (heading && q > 0) not.push({ label:clean(heading.text).slice(0, 90), qty:q, unit:r.unit, from:section, ri:r.ri });
         pending = []; hComps = [];
         return;
       }
       const segs = String(r.text || '').split(/\n+/).map(clean).filter(Boolean);
       const comps = [].concat(...segs.map(s => extract(s, P).map(c => (c.raw = s, c))));
+      if (r.para && !r.hasQty && !comps.some(c => c.dev !== 'not')) return;   // a sentence of the mail with no product in it
       if (r.sno && isMajor(r.sno) && q == null) { section = t.split(/[\n.:,]|\s(?=supply\b)/i)[0].slice(0, 60); const dev = comps.filter(c => c.dev !== 'not'); heading = dev.length ? r : null; hComps = dev.length ? comps : []; pending = []; return; }
       if (q != null) {
         if (q <= 0) return;
         const src = where();
         if (comps.length) emit(comps, q, r.unit, [src, r.sno ? '' : ''].filter(Boolean).join(''));
-        else if (/^[A-Z0-9][A-Z0-9\-\/.]{3,24}$/i.test(t) && /\d/.test(t) && /[A-Z]/i.test(t)) unk.push({ label:t, qty:q, unit:r.unit || 'Nos', from:src });   // looks like a model code we don't know
-        else not.push({ label:t.slice(0, 90) || '(no text)', qty:q, unit:r.unit, from:src });
+        else if (/^[A-Z0-9][A-Z0-9\-\/.]{3,24}$/i.test(t) && /\d/.test(t) && /[A-Z]/i.test(t)) unk.push({ label:t, qty:q, unit:r.unit || 'Nos', from:src, ri:r.ri });   // looks like a model code we don't know
+        else not.push({ label:t.slice(0, 90) || '(no text)', qty:q, unit:r.unit, from:src, ri:r.ri });
         return;
       }
       if (r.sno) { heading = r; hComps = comps; pending = []; return; }
@@ -644,16 +693,16 @@ tfoot td{position:sticky;bottom:0;background:#0b2942;color:#fff;font-weight:800;
       const k = l.item ? 'I|' + (l.item.catcode || l.item.model + l.item.desc) : 'N|' + l.need;
       const o = g.get(k) || { item:l.item, need:l.need, dev:l.dev, qty:0, unit:l.unit, conf:l.conf, alts:l.alts, from:new Map(), keys:[] };
       if (l.key && !o.keys.includes(l.key)) o.keys.push(l.key);
-      o.qty += l.qty; o.from.set(l.from || '—', (o.from.get(l.from || '—') || 0) + l.qty);
+      o.qty += l.qty; (o.refs = o.refs || []).push({ sh:l.sh || '', ri:l.ri, q:l.qty }); o.from.set(l.from || '—', (o.from.get(l.from || '—') || 0) + l.qty);
       if (l.conf === 'Medium' || l.conf === 'Suggested') o.conf = o.conf === 'High' ? l.conf : o.conf;
       g.set(k, o);
     });
     const groups = [...g.values()].map(o => ({ ...o, from:[...o.from.entries()].map(([w, q]) => ({ w, q })), basket: o.item ? o.item.basket : 'To check', amt: o.item ? (o.item.mrp || 0) * o.qty : 0 }));
-    const nb = new Map(); A.not.forEach(n => { const k = n.label + '|' + n.unit; const o = nb.get(k) || { ...n, qty:0, from:[] }; o.qty += n.qty; if (n.from && !o.from.includes(n.from)) o.from.push(n.from); nb.set(k, o); });
+    const nb = new Map(); A.not.forEach(n => { const k = n.label + '|' + n.unit; const o = nb.get(k) || { ...n, qty:0, from:[], refs:[] }; o.qty += n.qty; o.refs.push({ sh:n.sh || '', ri:n.ri, q:n.qty }); if (n.from && !o.from.includes(n.from)) o.from.push(n.from); nb.set(k, o); });
     return { groups, not:[...nb.values()], unk:A.unk || [] };
   }
 
-  G.ENQ = { learnKey, indexItems, rowsFromSheet, rowsFromLines, linesFromWords, gridFromLines, extract, match, analyse, consolidate, clean };
+  G.ENQ = { learnKey, rowsFromParagraph, indexItems, rowsFromSheet, rowsFromLines, linesFromWords, gridFromLines, extract, match, analyse, consolidate, clean };
 })(typeof window !== 'undefined' ? window : globalThis);
 
 </script>
@@ -671,7 +720,7 @@ const toast = m => { const t = $('toast'); t.textContent = m; t.classList.add('o
 const me = () => { try { const p = parent && parent.__userPerms; return p ? (p.name || p.email || '') : ''; } catch (e) { return ''; } };
 
 let P = null, MASTER = null, BYCODE = new Map();
-const S = { type:'Panel builder', file:'', groups:[], not:[], unk:[], lines:0, filter:'', q:'', savedId:null };
+const S = { type:'Panel builder', file:'', groups:[], not:[], unk:[], lines:0, filter:'', q:'', savedId:null, src:null, parts:[] };
 
 /* ---------- product master ---------- */
 async function loadMaster() {
@@ -704,15 +753,17 @@ drop.addEventListener('drop', e => { const f = e.dataTransfer.files[0]; if (f) h
 $('file').onchange = e => { const f = e.target.files[0]; if (f) handle(f); e.target.value = ''; };
 
 async function handle(f) {
-  S.file = f.name; S.savedId = null;
+  S.file = f.name; S.savedId = null; S.src = null; S.parts = [];
   $('fileInfo').classList.remove('hide');
   $('fileInfo').innerHTML = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0089b8" stroke-width="2"><path d="M4 4h10l6 6v10H4z"/><path d="M14 4v6h6"/></svg><b>${esc(f.name)}</b> · ${(f.size / 1024).toFixed(0)} KB`;
   $('revCard').classList.add('hide');
   try {
     prog('Loading the product list…', .05); await loadMaster();
     const ext = (f.name.split('.').pop() || '').toLowerCase(), buf = await f.arrayBuffer();
+    S.src = { name:f.name, ext, mime:f.type || '', buf, saved:false };
     if (/^(xlsx|xls|xlsm|csv)$/.test(ext)) { prog('Reading the sheet…', .3); decodeSheets(XLSX.read(buf, { type:'array' })); }
     else if (ext === 'pdf') await readPdf(buf);
+    else if (ext === 'txt') runText(new TextDecoder().decode(buf));
     else if (/^(png|jpe?g|webp)$/.test(ext)) await ocrImages([await blobToCanvas(new Blob([buf]))]);
     else { prog(null); toast('Please drop an Excel, PDF or image file'); }
   } catch (e) { console.error(e); prog(null); toast('Could not read this file: ' + e.message); }
@@ -720,7 +771,9 @@ async function handle(f) {
 
 function decodeSheets(wb) {
   const parts = [];
-  wb.SheetNames.forEach(n => { const aoa = XLSX.utils.sheet_to_json(wb.Sheets[n], { header:1, raw:false, defval:'' }); if (aoa.filter(r => r.join('').trim()).length >= 2) parts.push({ name:n, R:ENQ.rowsFromSheet(aoa) }); });
+  wb.SheetNames.forEach(n => { const ws = wb.Sheets[n]; if (!ws || !ws['!ref']) return;
+    const aoa = XLSX.utils.sheet_to_json(ws, { header:1, raw:false, defval:'', blankrows:true });
+    if (aoa.filter(r => r.join('').trim()).length >= 2) parts.push({ name:n, R:ENQ.rowsFromSheet(aoa), r0:XLSX.utils.decode_range(ws['!ref']).s.r, ncols:Math.max(0, ...aoa.map(r => r.length)) }); });
   run(parts);
 }
 
@@ -747,9 +800,29 @@ async function readPdf(buf) {
 
 function fromLines(lines) {
   const aoa = ENQ.gridFromLines(lines);
-  const R = aoa ? ENQ.rowsFromSheet(aoa) : ENQ.rowsFromLines(lines.map(l => l.map(c => c.s).join(' | ')));
-  run([{ name:'PDF', R }]);
+  if (aoa) { run([{ name:'PDF', R:ENQ.rowsFromSheet(aoa), aoa, r0:0 }]); return; }
+  const txt = lines.map(l => l.map(c => c.s).join(' | '));
+  const R = ENQ.rowsFromLines(txt);
+  // no table in the PDF (a letter or mail): read it as running text
+  if (R.rows.filter(r => r.qty != null).length < 2) {
+    // join lines that were only wrapped by the page width; keep real line breaks (after . : ; or before a bullet / short line)
+    const L = lines.map(l => l.map(c => c.s).join(' ').trim()).filter(Boolean);
+    const text = L.reduce((a, t, i) => { if (!i) return t; const prev = L[i - 1]; const brk = /[.:;]\s*$/.test(prev) || /^([-•*]|\(?\d{1,2}[).]\s|\(?[a-z][).]\s)/i.test(t) || prev.length < 45; return a + (brk ? '\n' : ' ') + t; }, '');
+    runText(text, 'PDF'); return; }
+  run([{ name:'PDF', R, aoa:txt.map(t => [t]), r0:0 }]);
 }
+function runText(text, name) {
+  const R = ENQ.rowsFromParagraph(text);
+  if (!R.rows.length) { prog(null); toast('No text found'); return; }
+  run([{ name:name || 'Text', R, aoa:R.aoa, r0:0 }]);
+}
+$('bPaste').onclick = async () => {
+  const t = $('pasteText').value.trim(); if (!t) { toast('Paste the enquiry text first'); return; }
+  try { await loadMaster(); } catch (e) { toast(e.message); return; }
+  S.file = 'Pasted text'; S.savedId = null; S.src = { name:'Enquiry text.txt', ext:'txt', mime:'text/plain', buf:new TextEncoder().encode(t).buffer, saved:false };
+  $('fileInfo').classList.remove('hide'); $('fileInfo').innerHTML = `<b>Pasted text</b> · ${t.length.toLocaleString('en-IN')} characters`;
+  runText(t);
+};
 
 async function blobToCanvas(blob) { const bm = await createImageBitmap(blob), c = document.createElement('canvas'); c.width = bm.width; c.height = bm.height; c.getContext('2d').drawImage(bm, 0, 0); return c; }
 function loadScript(src) { return new Promise((ok, ko) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = () => ko(new Error('could not load ' + src)); document.head.appendChild(s); }); }
@@ -774,7 +847,7 @@ $('bDecode').onclick = () => {
   // edited text: rebuild cells from the "|" separators the reader put in; keep the word positions when unchanged
   const orig = (S.ocrLines || []).map(l => l.map(c => c.s).join('  |  '));
   const same = orig.length === txt.length && orig.every((t, i) => t === txt[i]);
-  if (same) fromLines(S.ocrLines); else run([{ name:'Scan', R:ENQ.rowsFromLines(txt) }]);
+  if (same) fromLines(S.ocrLines); else run([{ name:'Scan', R:ENQ.rowsFromLines(txt), aoa:txt.map(t => [t]), r0:0 }]);
   $('revCard').classList.add('hide');
 };
 
@@ -783,12 +856,13 @@ function run(parts) {
   prog('Matching against our ' + MASTER.length.toLocaleString('en-IN') + ' items…', .9);
   const lines = [], not = [], unk = []; let top = [], n = 0;
   parts.forEach(p => { const A = ENQ.analyse(p.R, P), tag = parts.length > 1 ? p.name + ' › ' : '';
-    A.lines.forEach(l => { l.from = tag + (l.from || ''); lines.push(l); }); A.not.forEach(x => { x.from = tag + (x.from || ''); not.push(x); }); (A.unk || []).forEach(x => { x.from = tag + (x.from || ''); unk.push(x); });
+    A.lines.forEach(l => { l.sh = p.name; l.from = tag + (l.from || ''); lines.push(l); }); A.not.forEach(x => { x.sh = p.name; x.from = tag + (x.from || ''); not.push(x); }); (A.unk || []).forEach(x => { x.sh = p.name; x.from = tag + (x.from || ''); unk.push(x); });
     n += p.R.rows.length; if (!top.length) top = p.R.top || []; });
   const C = ENQ.consolidate({ lines, not, unk });
   S.lines = n; S.top = top;
-  S.groups = C.groups.map(g => ({ code:g.item ? g.item.catcode : '', keys:g.keys || [], need:g.need, qty:g.qty, unit:g.unit || 'Nos', conf:g.item ? g.conf : 'Not', alts:(g.alts || []).map(a => a.catcode), from:g.from }));
-  S.not = C.not; S.unk = C.unk;
+  S.parts = parts.map(p => ({ name:p.name, hdr:p.R.header, r0:p.r0 || 0, ncols:p.ncols || 0, aoa:p.aoa || null, qcol:p.R.cols ? p.R.cols.qty : -1 }));
+  S.groups = C.groups.map(g => ({ code:g.item ? g.item.catcode : '', keys:g.keys || [], need:g.need, qty:g.qty, unit:g.unit || 'Nos', conf:g.item ? g.conf : 'Not', alts:(g.alts || []).map(a => a.catcode), from:g.from, refs:g.refs || [] }));
+  S.not = C.not; S.unk = C.unk.map(u => ({ ...u, refs:[{ sh:u.sh, ri:u.ri, q:u.qty }] }));
   // project / sender from the title rows
   const t = top.map(x => ENQ.clean(x)).filter(Boolean);
   if (!$('sproj').value) $('sproj').value = (t.find(x => /project|apartment|residen|villa|tower|hospital|mall|plant|factory|school|hotel|office/i.test(x)) || t.find(x => !/^m\/s|^bill of|^boq|^bom/i.test(x)) || '').slice(0, 120);
@@ -874,12 +948,12 @@ document.addEventListener('change', e => {
   if (t.classList.contains('msel')) { const g = S.groups[+t.dataset.i]; if (t.value === '__find') { g.alts = [g.code].concat(g.alts || []); g.code = ''; g.conf = 'Not'; } else { g.code = t.value; g.conf = 'Manual'; } render(); return; }
   if (t.classList.contains('find')) { const c = codeFrom(t.value); if (!c) { toast('Pick an item from the list'); return; }
     if (t.dataset.i != null) { const g = S.groups[+t.dataset.i]; g.code = c; g.conf = 'Manual'; }
-    else { const u = S.unk.splice(+t.dataset.u, 1)[0]; S.groups.push({ code:c, need:u.label, qty:u.qty, unit:u.unit || 'Nos', conf:'Manual', alts:[], from:[{ w:u.from, q:u.qty }] }); }
+    else { const u = S.unk.splice(+t.dataset.u, 1)[0]; S.groups.push({ code:c, need:u.label, qty:u.qty, unit:u.unit || 'Nos', conf:'Manual', alts:[], from:[{ w:u.from, q:u.qty }], refs:u.refs || [] }); }
     render(); }
 });
 document.addEventListener('click', e => {
-  const d = e.target.closest('[data-del]'); if (d) { const g = S.groups.splice(+d.dataset.del, 1)[0]; S.not.push({ label:g.need + ' (removed)', qty:g.qty, unit:g.unit, from:[] }); render(); toast('Removed: moved to Not ours'); return; }
-  const u = e.target.closest('[data-unot]'); if (u) { const x = S.unk.splice(+u.dataset.unot, 1)[0]; S.not.push({ label:x.label, qty:x.qty, unit:x.unit, from:[x.from] }); render(); }
+  const d = e.target.closest('[data-del]'); if (d) { const g = S.groups.splice(+d.dataset.del, 1)[0]; S.not.push({ label:g.need + ' (removed)', qty:g.qty, unit:g.unit, from:[], refs:g.refs || [] }); render(); toast('Removed: moved to Not ours'); return; }
+  const u = e.target.closest('[data-unot]'); if (u) { const x = S.unk.splice(+u.dataset.unot, 1)[0]; S.not.push({ label:x.label, qty:x.qty, unit:x.unit, from:[x.from], refs:x.refs || [] }); render(); }
 });
 $('q').oninput = e => { S.q = e.target.value; table(); };
 
@@ -890,7 +964,12 @@ function quoteRows() {
     .forEach(({ g, o }) => rows.push({ 'S.No':++n, Basket:o.basket, Series:o.series, Model:mlabel(o), 'Cat code':o.catcode, Description:o.desc, Qty:g.qty, Unit:g.unit, 'MRP (Rs)':o.mrp, 'Amount (Rs)':o.mrp * g.qty, Match:g.conf === 'Manual' ? 'Picked' : g.conf, 'Asked in enquiry':g.need }));
   return rows;
 }
-$('bXl').onclick = () => {
+const baseName = () => (($('sname').value || $('sproj').value || S.file.replace(/\.[^.]+$/, '') || 'Enquiry').replace(/[^\w\- ]+/g, '').trim().slice(0, 40) || 'Enquiry');
+const saveBlob = (blob, name) => { const u = URL.createObjectURL(blob), a = document.createElement('a'); a.href = u; a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 4000); };
+const XLMIME = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
+
+// file 2: our break-up (quote list, to check, not ours)
+function breakupBlob() {
   const wb = XLSX.utils.book_new(), R = quoteRows(), tot = R.reduce((a, r) => a + r['Amount (Rs)'], 0);
   const head = [['Elmeasure: enquiry break-up'], ['Sender type', S.type], ['Sender', $('sname').value], ['Project', $('sproj').value], ['Reference', $('sref').value], ['File', S.file], ['Date', new Date().toLocaleDateString('en-IN')], []];
   const ws = XLSX.utils.aoa_to_sheet(head); XLSX.utils.sheet_add_json(ws, R, { origin:-1 }); XLSX.utils.sheet_add_aoa(ws, [['', '', '', '', '', 'Total', R.reduce((a, r) => a + r.Qty, 0), '', '', tot]], { origin:-1 });
@@ -899,8 +978,94 @@ $('bXl').onclick = () => {
   const chk = S.groups.filter(g => !g.code).map(g => ({ 'Asked in enquiry':g.need, Qty:g.qty, Unit:g.unit })).concat(S.unk.map(u => ({ 'Asked in enquiry':u.label, Qty:u.qty, Unit:u.unit })));
   if (chk.length) XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(chk), 'To check');
   XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(S.not.map(x => ({ Item:x.label, Qty:x.qty, Unit:x.unit, Where:[].concat(x.from || []).join(', ') }))), 'Not ours');
-  const nm = ($('sname').value || $('sproj').value || 'Enquiry').replace(/[^\w\- ]+/g, '').trim().slice(0, 40) || 'Enquiry';
-  XLSX.writeFile(wb, `Enquiry break-up - ${nm}.xlsx`);
+  return new Blob([XLSX.write(wb, { bookType:'xlsx', type:'array' })], { type:XLMIME });
+}
+
+// what we suggest for each row of the customer's file: sheet|row -> picks and remarks
+function rowPicks() {
+  const M = new Map(), at = (sh, ri) => { const k = sh + '|' + ri; if (!M.has(k)) M.set(k, { picks:[], notes:[] }); return M.get(k); };
+  S.groups.forEach(g => {
+    const refs = (g.refs || []).filter(r => r.ri != null); if (!refs.length) return;
+    const sum = refs.reduce((a, r) => a + (r.q || 0), 0) || 1, f = g.qty / sum, o = itemOf(g);
+    refs.forEach(r => { const e = at(r.sh, r.ri);
+      if (o) e.picks.push({ o, q:Math.round((r.q || 0) * f * 100) / 100, conf:g.conf === 'Manual' ? 'Picked by sales' : g.conf });
+      else e.notes.push('Not in our range: ' + g.need); });
+  });
+  S.not.forEach(x => (x.refs || []).filter(r => r.ri != null).forEach(r => at(r.sh, r.ri).notes.push('Not Elmeasure scope: ' + x.label)));
+  S.unk.forEach(x => (x.refs || []).filter(r => r.ri != null).forEach(r => at(r.sh, r.ri).notes.push('Check: ' + x.label)));
+  return M;
+}
+const ADD_COLS = ['Elmeasure Cat code', 'Elmeasure Model', 'Elmeasure Description', 'MRP (Rs)', 'Qty (decoded)', 'Amount at MRP (Rs)', 'Match / remark'];
+function addCells(e) {
+  if (!e) return null;
+  const one = e.picks.length === 1, j = (f) => e.picks.map(f).join('\n');
+  return [j(p => p.o.catcode), j(p => mlabel(p.o)), j(p => p.o.desc), one ? e.picks[0].o.mrp : j(p => inr(p.o.mrp)), one ? e.picks[0].q : j(p => p.q),
+          e.picks.reduce((a, p) => a + (p.o.mrp || 0) * p.q, 0) || '', e.picks.map(p => p.conf).concat(e.notes).join('\n')];
+}
+
+// file 1: the customer's file exactly as sent (sheet 1 untouched) + a copy of each sheet with our columns beside every line
+const copyName = (wbNames, n) => { let base = (String(n).slice(0, 20) + ' + Elmeasure').slice(0, 31), k = base, i = 2; while (wbNames.includes(k)) k = (base.slice(0, 28) + ' ' + i++); return k; };
+function styleHead(c) { c.font = { bold:true, color:{ argb:'FFFFFFFF' } }; c.fill = { type:'pattern', pattern:'solid', fgColor:{ argb:'FF005FA8' } };
+  c.alignment = { vertical:'middle', horizontal:'center', wrapText:true }; c.border = { top:{ style:'thin' }, bottom:{ style:'thin' }, left:{ style:'thin' }, right:{ style:'thin' } }; }
+async function annotatedBlob() {
+  const M = rowPicks(), src = S.src;
+  const byRow = name => { const R = new Map(); M.forEach((e, k) => { const i = k.lastIndexOf('|'); if (k.slice(0, i) === name) R.set(+k.slice(i + 1), e); }); return R; };
+  if (src && src.buf && /^(xlsx|xlsm)$/.test(src.ext)) {
+    try {
+      if (!window.ExcelJS) await loadScript('https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js');
+      const wb = new ExcelJS.Workbook(); await wb.xlsx.load(src.buf.slice(0));
+      S.parts.forEach(pt => {
+        const ws = wb.getWorksheet(pt.name); if (!ws) return;
+        const ws2 = wb.addWorksheet(copyName(wb.worksheets.map(w => w.name), pt.name), { properties:{ tabColor:{ argb:'FF2EE6C9' } } });
+        // copy sheet 1 as it is: values (formulas kept), styles, widths, heights, merged cells
+        (ws.columns || []).forEach((col, i) => { if (col && col.width) ws2.getColumn(i + 1).width = col.width; });
+        ws.eachRow({ includeEmpty:true }, (row, rn) => { const r2 = ws2.getRow(rn); if (row.height) r2.height = row.height;
+          row.eachCell({ includeEmpty:true }, (cell, cn) => { const c2 = r2.getCell(cn);
+            const v = cell.value; c2.value = v && typeof v === 'object' && (v.formula || v.sharedFormula) ? { formula:cell.formula, result:cell.result } : v;
+            c2.style = JSON.parse(JSON.stringify(cell.style || {})); }); });
+        ((ws.model && ws.model.merges) || []).forEach(m => { try { ws2.mergeCells(m); } catch (e) {} });
+        // our columns
+        const c0 = Math.max(ws.columnCount, pt.ncols) + 1, hr = pt.r0 + Math.max(pt.hdr, 0) + 1;
+        ADD_COLS.forEach((h, i) => styleHead(Object.assign(ws2.getCell(hr, c0 + i), { value:h })));
+        [14, 16, 44, 11, 10, 14, 26].forEach((w, i) => { ws2.getColumn(c0 + i).width = w; });
+        byRow(pt.name).forEach((e, ri) => { const v = addCells(e), rn = pt.r0 + ri + 1;
+          v.forEach((x, i) => { const c = ws2.getCell(rn, c0 + i); c.value = x === '' ? null : x;
+            c.alignment = { vertical:'top', wrapText:true }; c.fill = { type:'pattern', pattern:'solid', fgColor:{ argb:e.picks.length ? 'FFEAF7F2' : 'FFFDEDED' } };
+            if (i === 3 || i === 5) c.numFmt = '#,##0'; }); });
+        ws2.views = ws.views ? JSON.parse(JSON.stringify(ws.views)) : [];
+      });
+      return new Blob([await wb.xlsx.writeBuffer()], { type:XLMIME });
+    } catch (err) { console.warn('ExcelJS could not copy the formatting, writing a plain copy', err); }
+  }
+  // .xls / .csv / PDF / scan (or formatting could not be kept): original sheets as they are + a plain copy with our columns
+  let out = XLSX.utils.book_new();
+  if (src && src.buf && /^(xlsx|xlsm|xls|csv)$/.test(src.ext)) out = XLSX.read(src.buf, { type:'array' });
+  S.parts.forEach(pt => {
+    let aoa = pt.aoa; const orig = out.Sheets[pt.name];
+    if (!aoa && orig) aoa = XLSX.utils.sheet_to_json(orig, { header:1, raw:true, defval:'', blankrows:true });
+    if (!aoa) return; aoa = aoa.map(r => r.slice());
+    if (!orig) XLSX.utils.book_append_sheet(out, XLSX.utils.aoa_to_sheet(aoa), String(/^(PDF|Scan|Text)$/.test(pt.name) ? 'Enquiry as read' : pt.name).slice(0, 31));
+    const w = Math.max(pt.ncols, ...aoa.map(r => r.length)), hi = Math.max(pt.hdr, 0);
+    aoa.forEach(r => { while (r.length < w) r.push(''); });
+    if (aoa[hi]) aoa[hi].push(...ADD_COLS);
+    byRow(pt.name).forEach((e, ri) => { if (aoa[ri]) aoa[ri].push(...addCells(e)); });
+    const ws = XLSX.utils.aoa_to_sheet(aoa); ws['!cols'] = Array.from({ length:w }, (_, i) => ({ wch:Math.min(60, Math.max(6, ...aoa.slice(0, 200).map(r => String(r[i] == null ? '' : r[i]).split('\n')[0].length + 1))) })).concat([14, 16, 44, 11, 10, 14, 26].map(x => ({ wch:x })));
+    XLSX.utils.book_append_sheet(out, ws, copyName(out.SheetNames, /^(PDF|Scan|Text)$/.test(pt.name) ? 'Enquiry' : pt.name));
+  });
+  if (!out.SheetNames.length) return null;
+  return new Blob([XLSX.write(out, { bookType:'xlsx', type:'array' })], { type:XLMIME });
+}
+
+$('bXl').onclick = async () => {
+  const btn = $('bXl'); btn.disabled = true;
+  try {
+    const nm = baseName(), a = await annotatedBlob();
+    if (a) saveBlob(a, `${nm} - with Elmeasure picks.xlsx`); else toast('The original file is not available: only the break-up is downloaded');
+    await new Promise(r => setTimeout(r, 700));
+    saveBlob(breakupBlob(), `${nm} - Elmeasure break-up.xlsx`);
+    toast(a ? '2 files downloaded: your file with our picks, and the break-up' : 'Break-up downloaded');
+  } catch (e) { console.error(e); toast('Download failed: ' + e.message); }
+  btn.disabled = false;
 };
 $('bCopy').onclick = async () => {
   const R = quoteRows(), txt = ['S.No\tModel\tCat code\tDescription\tQty\tUnit\tMRP\tAmount'].concat(R.map(r => [r['S.No'], r.Model, r['Cat code'], r.Description, r.Qty, r.Unit, r['MRP (Rs)'], r['Amount (Rs)']].join('\t'))).join('\n');
@@ -909,6 +1074,9 @@ $('bCopy').onclick = async () => {
 
 /* ---------- Supabase ---------- */
 const H = () => ({ apikey:KEY, Authorization:'Bearer ' + KEY, 'Content-Type':'application/json' });
+const b64of = buf => { const u = new Uint8Array(buf); let s = ''; for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000)); return btoa(s); };
+const bufOf = b64 => { const s = atob(b64), u = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); return u.buffer; };
+async function savedFile(id) { const f = await rpc('enquiry_file_get', { p_id:id }); return f && f.b64 ? { name:f.name, mime:f.mime || '', buf:bufOf(f.b64) } : null; }
 const rpc = async (fn, body) => { const r = await fetch(SUPA + '/rpc/' + fn, { method:'POST', headers:H(), body:JSON.stringify(body || {}) }); if (!r.ok) throw new Error((await r.text()).slice(0, 160)); return r.json(); };
 $('bSave').onclick = async () => {
   if (!S.groups.length && !S.not.length) { toast('Nothing to save yet'); return; }
@@ -916,12 +1084,19 @@ $('bSave').onclick = async () => {
   const val = S.groups.reduce((a, g) => a + amt(g), 0);
   const p = { id:S.savedId, sender_type:S.type, sender_name:$('sname').value.trim(), project:$('sproj').value.trim(), reference:$('sref').value.trim(), file_name:S.file,
     items:S.groups.filter(g => g.code).length, value:Math.round(val), created_by:me(), codes:S.groups.filter(g => g.code).map(g => g.code).join(' '),
-    data:{ v:1, lines:S.lines, top:S.top, groups:S.groups, not:S.not, unk:S.unk } };
+    data:{ v:2, lines:S.lines, top:S.top, groups:S.groups, not:S.not, unk:S.unk, parts:S.parts, src:S.src ? { name:S.src.name, ext:S.src.ext } : null } };
   // remember every pick sales changed, so the same wording is matched the same way next time
   const teach = []; S.groups.forEach(g => { if (g.conf === 'Manual' && g.code) (g.keys || []).forEach(k => teach.push({ k, c:g.code })); });
   try { const id = await rpc('enquiry_save', { p }); S.savedId = id;
+    // keep the customer's file with the enquiry (once), so it can be downloaded again later
+    let fileNote = '';
+    if (S.src && S.src.buf && !S.src.saved) {
+      if (S.src.buf.byteLength > 8 * 1024 * 1024) fileNote = ' · file too big to keep (over 8 MB)';
+      else { try { await rpc('enquiry_file_put', { p_id:id, p_name:S.src.name, p_mime:S.src.mime || '', p_b64:b64of(S.src.buf) }); S.src.saved = true; fileNote = ' · file kept'; }
+             catch (e) { console.warn(e); fileNote = ' · file not kept (' + e.message.slice(0, 60) + ')'; } }
+    }
     if (teach.length) { try { await rpc('enquiry_learn_put', { p:teach, p_by:me() }); teach.forEach(t => P.learn.set(t.k, t.c)); } catch (e) { console.warn(e); } }
-    toast('Saved · ' + (p.sender_name || p.project || p.file_name) + (teach.length ? ` · learnt ${teach.length} pick${teach.length > 1 ? 's' : ''}` : '')); }
+    toast('Saved · ' + (p.sender_name || p.project || p.file_name) + fileNote + (teach.length ? ` · learnt ${teach.length} pick${teach.length > 1 ? 's' : ''}` : '')); }
   catch (e) { console.error(e); toast('Save failed: ' + e.message); }
   btn.disabled = false;
 };
@@ -930,25 +1105,79 @@ async function listSaved() {
   try { const rows = await rpc('enquiry_list', { q:$('sq').value.trim() });
     L.innerHTML = rows.length ? rows.map(r => `<div class="sv" data-id="${r.id}"><div class="t">${esc(r.sender_name || r.project || r.file_name || 'Enquiry')}</div>
       <div class="m"><span class="tag">${esc(r.sender_type || '')}</span><span>${esc(r.project || '')}</span></div>
-      <div class="m"><span>${new Date(r.created_at).toLocaleString('en-IN', { dateStyle:'medium', timeStyle:'short' })}</span><span>${r.items} items</span><span>₹ ${lakh(+r.value || 0)} L</span>${r.reference ? `<span>Ref ${esc(r.reference)}</span>` : ''}${r.created_by ? `<span>by ${esc(r.created_by)}</span>` : ''}</div></div>`).join('')
+      <div class="m"><span>${new Date(r.created_at).toLocaleString('en-IN', { dateStyle:'medium', timeStyle:'short' })}</span><span>${r.items} items</span><span>₹ ${lakh(+r.value || 0)} L</span>${r.reference ? `<span>Ref ${esc(r.reference)}</span>` : ''}${r.created_by ? `<span>by ${esc(r.created_by)}</span>` : ''}</div>
+      <div class="acts"><button class="btn pri" data-open="${r.id}">Open</button><button class="btn" data-orig="${r.id}" title="The file exactly as the customer sent it">&#8681; Original file</button><button class="btn" data-both="${r.id}" title="Your file with our picks + the break-up">&#8681; Excel (2 files)</button></div></div>`).join('')
       : '<p class="empty">No saved enquiries match.</p>';
   } catch (e) { L.innerHTML = `<p class="empty">Could not load the saved list (${esc(e.message)}).</p>`; }
 }
 let sqT; $('sq').oninput = () => { clearTimeout(sqT); sqT = setTimeout(listSaved, 300); };
 const openDrawer = on => { $('drawer').classList.toggle('on', on); $('dim').classList.toggle('on', on); if (on) listSaved(); };
 $('bSaved').onclick = () => openDrawer(true); $('bClose').onclick = $('dim').onclick = () => openDrawer(false);
+async function openSaved(id) {
+  await loadMaster(); const r = await rpc('enquiry_get', { p_id:id }); if (!r) throw new Error('not found');
+  S.savedId = r.id; S.type = r.sender_type || 'Other'; S.file = r.file_name || ''; const d = r.data || {};
+  S.groups = d.groups || []; S.not = d.not || []; S.unk = d.unk || []; S.lines = d.lines || 0; S.top = d.top || []; S.parts = d.parts || [];
+  S.src = null;
+  try { const f = await savedFile(id); if (f) S.src = { name:f.name, ext:(d.src && d.src.ext) || (f.name.split('.').pop() || '').toLowerCase(), mime:f.mime, buf:f.buf, saved:true }; } catch (e) { console.warn(e); }
+  $('sname').value = r.sender_name || ''; $('sproj').value = r.project || ''; $('sref').value = r.reference || '';
+  [...$('stype').children].forEach(b => b.classList.toggle('on', b.dataset.t === S.type));
+  $('fileInfo').classList.remove('hide'); $('fileInfo').innerHTML = `Saved enquiry · <b>${esc(S.file)}</b>${S.src ? '' : ' · original file not kept'}`;
+  S.filter = ''; S.q = ''; $('res').classList.remove('hide'); render();
+}
 $('svList').onclick = async e => {
-  const c = e.target.closest('.sv'); if (!c) return;
-  try { await loadMaster(); const r = await rpc('enquiry_get', { p_id:+c.dataset.id }); if (!r) return;
-    S.savedId = r.id; S.type = r.sender_type || 'Other'; S.file = r.file_name || ''; const d = r.data || {};
-    S.groups = d.groups || []; S.not = d.not || []; S.unk = d.unk || []; S.lines = d.lines || 0; S.top = d.top || [];
-    $('sname').value = r.sender_name || ''; $('sproj').value = r.project || ''; $('sref').value = r.reference || '';
-    [...$('stype').children].forEach(b => b.classList.toggle('on', b.dataset.t === S.type));
-    $('fileInfo').classList.remove('hide'); $('fileInfo').innerHTML = `Saved enquiry · <b>${esc(S.file)}</b>`;
-    S.filter = ''; S.q = ''; openDrawer(false); $('res').classList.remove('hide'); render();
+  const o = e.target.closest('[data-orig]'), b = e.target.closest('[data-both]'), c = e.target.closest('.sv');
+  try {
+    if (o) { const f = await savedFile(+o.dataset.orig); if (!f) { toast('No file was kept with this enquiry'); return; } saveBlob(new Blob([f.buf], { type:f.mime || 'application/octet-stream' }), f.name); return; }
+    if (b) { await openSaved(+b.dataset.both); openDrawer(false); $('bXl').click(); return; }
+    if (c) { await openSaved(+c.dataset.id); openDrawer(false); $('res').scrollIntoView({ behavior:'smooth', block:'start' }); }
   } catch (err) { toast('Could not open: ' + err.message); }
 };
-$('bNew').onclick = () => { Object.assign(S, { groups:[], not:[], unk:[], file:'', savedId:null, filter:'', q:'' }); ['sname', 'sproj', 'sref'].forEach(i => $(i).value = ''); $('res').classList.add('hide'); $('revCard').classList.add('hide'); $('fileInfo').classList.add('hide'); window.scrollTo({ top:0, behavior:'smooth' }); };
+function resetAll() {
+  Object.assign(S, { groups:[], not:[], unk:[], file:'', savedId:null, filter:'', q:'', src:null, parts:[], ocrLines:null, lines:0, top:[] });
+  ['sname', 'sproj', 'sref', 'q', 'revText', 'pasteText'].forEach(i => { if ($(i)) $(i).value = ''; });
+  $('file').value = ''; prog(null);
+  ['res', 'revCard', 'fileInfo'].forEach(i => $(i).classList.add('hide'));
+  window.scrollTo({ top:0, behavior:'smooth' }); toast('Cleared: drop the next enquiry');
+}
+$('bNew').onclick = resetAll; $('bNext').onclick = resetAll;
+
+/* ---------- quick product question (answers from our product list) ---------- */
+const nrm = x => String(x || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+const STOP = new Set('what which is the a an of for to in me give tell price mrp rate cost cat code catcode model number no details detail please pls kindly our your elmeasure equivalent replacement replace alternate alternative instead vs and or with do we have available any about'.split(' '));
+function findItems(q) {
+  const out = [], seen = new Set(), add = (o, why, conf) => { if (o && !seen.has(o.catcode)) { seen.add(o.catcode); out.push({ o, why, conf }); } };
+  const toks = q.split(/[\s,;:/]+/).filter(Boolean);
+  // 1. a cat code or model written in the question (1 to 3 words joined, e.g. "LG 6435S")
+  for (let n = 3; n >= 1; n--) for (let i = 0; i + n <= toks.length; i++) {
+    const k = nrm(toks.slice(i, i + n).join('')); if (k.length < 4) continue;
+    if (P.byCode.has(k)) add(P.byCode.get(k), 'cat code', 'High');
+    MASTER.filter(o => nrm(o.model) === k).sort((a, b) => (/-\d$/.test(a.catcode) - /-\d$/.test(b.catcode)) || a.mrp - b.mrp).slice(0, 4).forEach(o => add(o, 'model', 'High'));
+  }
+  // 2. read it like an enquiry line (rating, poles, kA, competitor models ...)
+  ENQ.extract(q, P).filter(c => c.dev !== 'not').forEach(c => { const m = ENQ.match(c, P, null); if (m && m.best) { add(m.best, c.label, m.conf); (m.alts || []).slice(0, 4).forEach(a => add(a, 'also fits', 'Alt')); } });
+  // 3. plain words against model, series and description
+  if (!out.length) {
+    const w = q.toLowerCase().split(/[^a-z0-9.]+/).filter(x => x.length >= 2 && !STOP.has(x)), W = w.map(x => new RegExp('(^|[^a-z0-9])' + x.replace('.', '\\.') + '(a|kw|ka|v)?($|[^a-z0-9])'));
+    if (w.length) MASTER.map(o => { const h = (o.model + ' ' + o.series + ' ' + o.desc + ' ' + o.basket + ' ' + o.catcode).toLowerCase(); return { o, s:W.reduce((a, re, i) => a + (re.test(h) ? (/\d/.test(w[i]) ? 2 : 1) : 0), 0) }; })
+      .filter(x => x.s >= Math.max(1, Math.ceil(w.length * .6))).sort((a, b) => b.s - a.s || (/-\d$/.test(a.o.catcode) - /-\d$/.test(b.o.catcode)) || a.o.mrp - b.o.mrp).slice(0, 6).forEach(x => add(x.o, 'words', 'Suggested'));
+  }
+  return out;
+}
+$('askForm').onsubmit = async e => {
+  e.preventDefault(); const q = $('askQ').value.trim(); if (!q) return;
+  try { await loadMaster(); } catch (err) { toast(err.message); return; }
+  const R = findItems(q), price = /price|mrp|rate|cost|₹|rs\.?\b/i.test(q), comp = /equivalent|replace|instead|alternate|alternative|\bvs\b|l&k|lk\b|schneider|siemens|abb|hager|legrand|havells|c&s|secure|multispan|lauritz/i.test(q);
+  let a;
+  if (!R.length) a = `I couldn't find this in our product list. Try a rating (“63A 4P MCCB 25kA”), a model (“LG 6435S”), a cat code, or a competitor model.`;
+  else { const b = R[0].o;
+    a = (comp ? `Our nearest match is <b>${esc(mlabel(b))}</b> (${esc(b.catcode)})` : `<b>${esc(mlabel(b))}</b> · cat code <b>${esc(b.catcode)}</b>`) + ` · ${esc(b.desc)}` +
+        (b.mrp ? ` · MRP <b>₹ ${inr(b.mrp)}</b>` : '') + ` <span style="color:#9fd0ff">(${esc(b.basket)} › ${esc(b.series)})</span>.` +
+        (R[0].conf !== 'High' && R[0].conf !== 'Learned' ? ' <span style="color:#ffd27a">Please confirm the rating before quoting.</span>' : '') +
+        (R.length > 1 ? `<div class="q" style="margin-top:8px">Other options</div>` : ''); }
+  $('askOut').innerHTML = `<div class="ans"><div class="q">You asked: ${esc(q)}</div><div class="a">${a}</div>` +
+    R.slice(1, 6).map(x => `<div class="it"><span class="c">${esc(x.o.catcode)}</span><span>${esc(mlabel(x.o))} · ${esc(x.o.desc)}<div class="m">${esc(x.o.basket)} › ${esc(x.o.series)}</div></span><span class="p">₹ ${inr(x.o.mrp)}</span></div>`).join('') + `</div>`;
+  void price;
+};
 
 loadMaster().catch(e => toast(e.message));
 window.__enqHandle = handle;   // used by the preview
