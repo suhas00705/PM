@@ -1,0 +1,286 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Doc Library</title>
+<!-- Doc Library (1-Dec-2026): every catalogue, datasheet, Modbus register map, programming guide, manual and
+     software file listed under Products on elmeasure.com. Search by model, cat code, description or an easy name;
+     view inside the portal, download, copy or WhatsApp the link. Data: /doclib.json, page text: /enquiry-docs.json -->
+<style>
+:root{--ink:#0b2942;--ink2:#3c5a78;--mut:#6f88a3;--ocean:#005fa8;--sea:#0089b8;--mint:#2ee6c9;--line:#dbe7f3;--glass:rgba(255,255,255,.86)}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:'Calibri','Carlito','Segoe UI',sans-serif;color:var(--ink);font-size:14px;min-height:100vh;
+ background:radial-gradient(900px 480px at 0% -10%,rgba(0,137,184,.20),transparent 60%),radial-gradient(800px 460px at 100% 0%,rgba(46,230,201,.18),transparent 55%),#eef5fb}
+.wrap{max-width:1400px;margin:0 auto;padding:16px}
+button{font-family:inherit;cursor:pointer}
+a{color:inherit}
+@keyframes rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@keyframes orb{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(-26px,18px) scale(1.15)}}
+@keyframes pulse{0%,100%{opacity:.5}50%{opacity:1}}
+.hero{position:relative;overflow:hidden;background:linear-gradient(110deg,#005fa8,#0089b8 55%,#00a3a3);border-radius:18px;padding:18px 22px;color:#fff;box-shadow:0 12px 30px rgba(0,95,168,.25)}
+.hero:after{content:'';position:absolute;width:240px;height:240px;right:5%;top:-100px;border-radius:50%;background:radial-gradient(circle,rgba(0,255,220,.45),transparent 70%);animation:orb 7s ease-in-out infinite;pointer-events:none}
+.hero:before{content:'';position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.06) 1px,transparent 1px);background-size:22px 22px;pointer-events:none}
+.hero>*{position:relative;z-index:1}
+.top{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.logo{width:46px;height:46px;border-radius:14px;background:rgba(255,255,255,.16);display:grid;place-items:center;border:1px solid rgba(255,255,255,.35);font-size:24px}
+.hero h1{margin:0;font-size:24px;letter-spacing:.3px}
+.hero .sub{margin:2px 0 0;color:#dff4ff;font-size:13.5px}
+.hero .sub:before{content:'\25CF  ';color:#5ff5dc;animation:pulse 1.6s infinite}
+.stats{margin-left:auto;display:flex;gap:10px;flex-wrap:wrap}
+.stat{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.35);border-radius:12px;padding:6px 12px;text-align:center;min-width:86px}
+.stat b{display:block;font-size:20px}.stat span{font-size:11.5px;color:#dff4ff;text-transform:uppercase;letter-spacing:.5px}
+.sbox{margin-top:14px;display:flex;gap:10px;align-items:center;background:#fff;border-radius:14px;padding:6px 6px 6px 14px;box-shadow:0 8px 24px rgba(0,0,0,.18)}
+.sbox input{flex:1;border:0;outline:0;font-size:16px;font-family:inherit;color:var(--ink);padding:8px 0;min-width:0}
+.sbox .go{background:linear-gradient(110deg,#005fa8,#00a3a3);color:#fff;border:0;border-radius:10px;padding:10px 18px;font-weight:800;font-size:14px}
+.sbox .clr{background:none;border:0;color:var(--mut);font-size:18px;padding:4px 8px}
+.tips{margin-top:10px;display:flex;gap:7px;flex-wrap:wrap;align-items:center;font-size:12.5px;color:#dff4ff}
+.tip{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.45);color:#fff;border-radius:999px;padding:4px 11px;font-size:12.5px;font-weight:700}
+.tip:hover{background:rgba(255,255,255,.28)}
+.card{background:var(--glass);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.9);border-radius:16px;box-shadow:0 8px 24px rgba(11,41,66,.08);margin-top:14px;padding:12px 14px;animation:rise .5s both}
+.lbl{font-size:11.5px;font-weight:800;color:var(--ink2);text-transform:uppercase;letter-spacing:.6px;margin:0 0 7px}
+.chips{display:flex;flex-wrap:wrap;gap:7px}
+.chip{border:1px solid var(--line);background:#fff;color:var(--ink2);border-radius:999px;padding:6px 12px;font-weight:700;font-size:13px;display:inline-flex;gap:6px;align-items:center;transition:.15s}
+.chip i{font-style:normal;background:#eaf3fb;color:var(--ocean);border-radius:999px;padding:0 7px;font-size:11.5px}
+.chip:hover{border-color:var(--sea);color:var(--ocean)}
+.chip.on{background:linear-gradient(110deg,#005fa8,#00a3a3);color:#fff;border-color:transparent;box-shadow:0 0 0 3px rgba(46,230,201,.25)}
+.chip.on i{background:rgba(255,255,255,.25);color:#fff}
+.chip.off{opacity:.45}
+.searching .chip.off{display:none}
+.sbox input::-webkit-calendar-picker-indicator{display:none!important}
+.row2{display:grid;grid-template-columns:1fr;gap:12px}
+.info{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:14px 2px 0;color:var(--ink2);font-size:13px}
+.info b{color:var(--ink)}
+.info .sp{flex:1}
+.grp{margin-top:14px;animation:rise .45s both}
+.grp>h3{margin:0 0 8px;font-size:13px;color:var(--ocean);text-transform:uppercase;letter-spacing:.7px;display:flex;gap:8px;align-items:center}
+.grp>h3:after{content:'';flex:1;height:1px;background:var(--line)}
+.prod{background:var(--glass);border:1px solid rgba(255,255,255,.95);border-radius:14px;box-shadow:0 6px 18px rgba(11,41,66,.07);margin-bottom:10px;overflow:hidden}
+.prod .ph{display:flex;gap:10px;align-items:center;padding:9px 14px;background:linear-gradient(110deg,#0b3d66,#005fa8 60%,#0089b8);color:#fff;flex-wrap:wrap}
+.prod .ph b{font-size:14.5px}.prod .ph .s{color:#cfe9ff;font-size:12.5px}.prod .ph .sp{flex:1}
+.prod .ph a{color:#bff6ec;font-size:12.5px;font-weight:700;text-decoration:none}
+.prod .ms{padding:6px 14px 0;font-size:12px;color:var(--mut)}
+.doc{display:grid;grid-template-columns:150px minmax(0,1fr) auto;gap:12px;align-items:center;padding:8px 14px;border-top:1px solid #eef3f8}
+.doc:first-of-type{border-top:0}
+.doc .nm{font-weight:700;color:var(--ink);overflow-wrap:anywhere}
+.doc .mt{font-size:12px;color:var(--mut);margin-top:1px}
+.doc .hit{font-size:12.5px;color:#4a3aa8;background:#f1edff;border-radius:7px;padding:3px 8px;margin-top:4px;display:inline-block}
+.doc.best{background:linear-gradient(90deg,rgba(46,230,201,.16),transparent 70%)}
+.kd{font-size:11.5px;font-weight:800;border-radius:8px;padding:4px 8px;text-align:center;letter-spacing:.3px}
+.k-Catalogue{background:#e3f1ff;color:#005fa8}.k-Datasheet{background:#e5f8f1;color:#0f7a55}.k-Register{background:#f1edff;color:#5a3fd0}
+.k-Programming{background:#fff3df;color:#a86400}.k-User{background:#ffe9ec;color:#b02a43}.k-Software{background:#eceff3;color:#44566b}
+.acts{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.ab{border:1px solid var(--line);background:#fff;color:var(--ocean);border-radius:9px;padding:6px 10px;font-weight:700;font-size:12.5px;text-decoration:none;display:inline-flex;gap:5px;align-items:center;white-space:nowrap}
+.ab:hover{border-color:var(--sea);box-shadow:0 3px 10px rgba(0,137,184,.15)}
+.ab.pri{background:linear-gradient(110deg,#005fa8,#00a3a3);color:#fff;border-color:transparent}
+.ab.wa{color:#128c4a}
+.empty{text-align:center;color:var(--ink2);padding:40px 10px}
+.more{display:block;margin:10px auto 0;border:1px solid var(--line);background:#fff;color:var(--ocean);border-radius:10px;padding:8px 16px;font-weight:700}
+/* viewer */
+.vw{position:fixed;inset:0;background:rgba(6,22,38,.72);display:none;z-index:50;padding:18px}
+.vw.on{display:flex;flex-direction:column}
+.vw .bar{display:flex;gap:8px;align-items:center;background:#0b2942;color:#fff;border-radius:14px 14px 0 0;padding:9px 12px;flex-wrap:wrap}
+.vw .bar b{font-size:14px}.vw .bar .m{color:#9fd0ff;font-size:12.5px}.vw .bar .sp{flex:1}
+.vw .bar .ab{background:rgba(255,255,255,.12);color:#fff;border-color:rgba(255,255,255,.35)}
+.vw iframe{flex:1;border:0;background:#fff;border-radius:0 0 14px 14px;width:100%}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#0b2942;color:#fff;border-radius:10px;padding:9px 16px;font-weight:700;opacity:0;transition:.3s;pointer-events:none;z-index:60}
+.toast.on{opacity:1}
+@media(max-width:760px){.doc{grid-template-columns:1fr}.acts{justify-content:flex-start}.kd{justify-self:start}.stats{margin-left:0}}
+</style></head>
+<body><div class="wrap">
+<div class="hero">
+  <div class="top">
+    <div class="logo">📚</div>
+    <div><h1>Doc Library</h1><p class="sub">Catalogues, datasheets, Modbus register maps, programming guides, manuals and software from elmeasure.com</p></div>
+    <div class="stats" id="stats"></div>
+  </div>
+  <form class="sbox" id="sform" autocomplete="off">
+    <span style="font-size:18px">🔍</span>
+    <input id="q" list="dl" placeholder="Type a model, cat code, description or easy name — e.g. “LG 6435 manual”, “LG6435L10000”, “prepaid modbus”, “servo catalogue”">
+    <datalist id="dl"></datalist>
+    <button type="button" class="clr" id="clr" title="Clear">✕</button>
+    <button class="go">Search</button>
+  </form>
+  <div class="tips">Try:
+    <button class="tip">LG 6435 manual</button><button class="tip">EN 8400 modbus</button><button class="tip">ATS catalogue</button>
+    <button class="tip">prepaid register map</button><button class="tip">EDC 2150D wiring</button><button class="tip">MCCB datasheet</button><button class="tip">servo stabilizer</button>
+  </div>
+</div>
+<div class="card">
+  <div class="row2">
+    <div><p class="lbl">Product basket</p><div class="chips" id="cb"></div></div>
+    <div><p class="lbl">Document type</p><div class="chips" id="ck"></div></div>
+  </div>
+</div>
+<div class="info" id="info"></div>
+<div id="out"></div>
+</div>
+<div class="vw" id="vw"><div class="bar"><b id="vt"></b><span class="m" id="vm"></span><span class="sp"></span>
+  <a class="ab" id="vo" target="_blank" rel="noopener">↗ New tab</a><a class="ab" id="vd" target="_blank" rel="noopener" download>⬇ Download</a>
+  <button class="ab" id="vc">🔗 Copy link</button><button class="ab" id="vx">✕ Close</button></div><iframe id="vf" title="Document viewer"></iframe></div>
+<div class="toast" id="toast"></div>
+<script>
+(function () {
+'use strict';
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
+const nrm = s => String(s || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+const toast = m => { const t = $('toast'); t.textContent = m; t.classList.add('on'); clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove('on'), 2200); };
+const KICON = { 'Catalogue':'📘', 'Datasheet':'📄', 'Register map':'🧮', 'Programming guide':'⚙️', 'User manual':'📗', 'Software':'💾' };
+const BICON = { 'Panel Meters':'📟', 'Switchgear':'🔌', 'Final Distribution (FDP)':'🏠', 'Transfer Switch':'🔁', 'ACCL':'⚡', 'Prepaid & Smart Meters':'💳', 'EV Charger':'🚗', 'Nano VIP':'🧪', 'Software & Gateways':'🌐', 'Power Conditioning':'🛡️' };
+const kcls = k => 'k-' + k.split(' ')[0];
+let L = null, TXT = null, ITEMS = null; const PRODW = new Set();
+const S = { b:'', k:'', q:'', shown:60 };
+
+// what people type for a document type
+const KWORDS = [
+  [/\b(catalog(ue)?s?|brochures?|leaflets?)\b/i, 'Catalogue'],
+  [/\b(data\s*sheets?|datasheets?|spec(s|ification)?s?|technical)\b/i, 'Datasheet'],
+  [/\b(modbus|registers?|reg\s*map|maps?|address(es)?|communication|comm)\b/i, 'Register map'],
+  [/\b(programming|program|settings?|setup|configuration|parameter(s)?|manuals?|guides?|user|installation|install|instructions?|operating|quick\s*start)\b/i, 'Programming guide'],
+  [/\b(manuals?|guides?|user|installation|install|instructions?|operating|quick\s*start|programming)\b/i, 'User manual'],
+  [/\b(software|app|tool|utility|config\s*app)\b/i, 'Software']
+];
+const SYN = { stabiliser:'stabilizer', stabilisers:'stabilizer', stabilizers:'stabilizer', mfm:'multi functional energy meter', multifunction:'multi functional', ats:'automatic transfer switch', mcs:'manual changeover', sts:'static transfer', ct:'current transformer', cts:'current transformer', pqa:'power quality analyser', pq:'power quality', dc:'dc', ev:'ev charging', evse:'ev charging', charger:'charging', gateway:'gateways', iot:'iot', db:'distribution boards', dbs:'distribution boards', elr:'earth leakage', efr:'earth fault', apfc:'demand controller', dmc:'demand controller', md:'demand', busbar:'busbar temperature', lvs:'smart lvs', postpaid:'prepaid postpaid', prepaid:'prepaid postpaid', smart:'smart meters', transducer:'transducers', isolator:'isolator', spd:'surge protection' };
+const STOP = new Set('the a an of for and or in on to me give need want send please pdf pdfs file files doc docs document documents download view show latest new old elmeasure from with series model models range type'.split(' '));
+const famKeys = k => { const out = new Set([k]); const m = k.match(/^([A-Z]{1,4})(\d{3,4})/); if (m) { const b = m[1] + m[2]; out.add(b); if (m[2].length === 4) { out.add(m[1] + m[2].slice(0, 2) + 'XX'); out.add(m[1] + m[2].slice(0, 3) + 'X'); } } return out; };
+
+function prep() {
+  L.products.forEach(p => { p.mk = new Set(); p.m.forEach(m => famKeys(nrm(m)).forEach(k => p.mk.add(k))); p.ck = new Set(p.c); });
+  L.docs.forEach((d, i) => {
+    d.i = i; d.P = d.pr.map(j => L.products[j]);
+    d.nk = new Set(); (d.n.match(/[A-Za-zµ]{1,5}\s*-?\s*\d{2,4}[A-Za-z]{0,3}|\b[A-Z]{2,4}\d{2}XX\b/g) || []).forEach(t => famKeys(nrm(t)).forEach(k => d.nk.add(k)));
+    nrm(d.n).match(/[A-Z]{1,4}\d{2,4}X{0,2}/g)?.forEach(t => famKeys(t).forEach(k => d.nk.add(k)));
+    const lw = x => ' ' + String(x).toLowerCase().replace(/[^a-z0-9µ]+/g, ' ') + ' ';
+    d.pw = lw(d.P.map(p => p.n + ' ' + p.m.join(' ')).join(' ')); d.dw = lw(d.n); d.pw.split(' ').forEach(w => w.length >= 3 && PRODW.add(w));
+    d.hay = (' ' + [d.n, d.k, d.b, d.f.replace(/_[0-9a-f]{10}\.\w+$/, '').replace(/_/g, ' '), ...d.P.map(p => p.n + ' ' + p.s + ' ' + p.m.join(' '))].join(' ').toLowerCase().replace(/[^a-z0-9µ]+/g, ' ') + ' ');
+  });
+}
+async function load() {
+  const r = await fetch('/doclib.json', { cache:'no-cache' }); if (!r.ok) throw new Error('Document list could not be loaded');
+  L = await r.json(); prep();
+  $('stats').innerHTML = [[L.docs.length, 'documents'], [L.products.length, 'product pages'], [L.docs.reduce((a, d) => a + (d.np || 0), 0).toLocaleString('en-IN'), 'pages read']].map(x => `<div class="stat"><b>${x[0]}</b><span>${x[1]}</span></div>`).join('');
+  const opts = new Set(); L.products.forEach(p => { opts.add(p.n); p.m.forEach(m => opts.add(m)); });
+  $('dl').innerHTML = [...opts].map(o => `<option value="${esc(o)}">`).join('');
+  const q = new URLSearchParams(location.search).get('q'); if (q) { $('q').value = q; S.q = q; }
+  render();
+  // text of every PDF (for "words inside the document"), loaded quietly after the list is on screen
+  setTimeout(() => fetch('/enquiry-docs.json').then(r => r.ok ? r.json() : null).then(j => { if (j) { TXT = j.txt; if (S.q) render(); } }).catch(() => {}), 400);
+}
+async function codeToModel(k) {
+  if (!ITEMS) { try { const r = await fetch('/enquiry-items.json'); const j = await r.json(); const ci = j.cols.indexOf('catcode'), mi = j.cols.indexOf('model'); ITEMS = new Map(j.items.map(x => [nrm(x[ci]), x[mi]])); } catch (e) { ITEMS = new Map(); } }
+  return ITEMS.get(k) || null;
+}
+
+/* ---------- search ---------- */
+async function search(q) {
+  let t = ' ' + q.toLowerCase() + ' ';
+  const kinds = new Set(); KWORDS.forEach(([re, k]) => { if (re.test(t)) kinds.add(k); }); KWORDS.forEach(([re]) => { t = t.replace(new RegExp(re.source, 'gi'), ' '); });
+  if (/wiring|connection|dimension|cut\s*out|terminal/i.test(q)) kinds.add('User manual');
+  const toks = q.split(/[\s,;:/|()+]+/).filter(Boolean), keys = new Set(), codes = new Set();
+  for (let n = 3; n >= 1; n--) for (let i = 0; i + n <= toks.length; i++) { const k = nrm(toks.slice(i, i + n).join('')); if (k.length >= 4 && /\d/.test(k) && /[A-Z]/.test(k) && !/^(RS485|\d+(A|KA|KVA|KW|V|MA))$/.test(k)) keys.add(k); }
+  // a cat code: the product page that lists it, or the model the price book gives it
+  for (const k of [...keys]) { if (L.products.some(p => p.ck.has(k))) codes.add(k); else if (k.length >= 8) { const m = await codeToModel(k); if (m) keys.add(nrm(m)); } }
+  const fk = new Set(); keys.forEach(k => famKeys(k).forEach(x => fk.add(x)));
+  const words = t.replace(/[^a-z0-9µ.]+/g, ' ').split(' ').filter(w => w.length >= 2 && !STOP.has(w) && !/\d/.test(w))
+    .flatMap(w => (SYN[w] || w).split(' ')).filter(Boolean);
+  const textWords = q.toLowerCase().replace(/[^a-z0-9.]+/g, ' ').split(' ').filter(w => w.length >= 3 && !STOP.has(w) && !PRODW.has(w) && !SYN[w] && !/^\d+$/.test(w) && ![...keys].some(k => nrm(w) === k) && !KWORDS.some(([re]) => re.test(' ' + w + ' ')));
+  let res = L.docs.map(d => {
+    let s = 0, why = [];
+    if (d.P.some(p => [...codes].some(c => p.ck.has(c)))) { s += 20; why.push('cat code'); }
+    let mm = 0; fk.forEach(k => { if (d.nk.has(k)) mm = Math.max(mm, keys.has(k) ? 16 : 12); else if (d.P.some(p => p.mk.has(k))) mm = Math.max(mm, keys.has(k) ? 8 : 6); }); if (mm) { s += mm; why.push('model'); }
+    let wn = 0; words.forEach(w => { const sc = d.pw.includes(' ' + w + ' ') ? 5 : d.dw.includes(' ' + w + ' ') ? 4 : d.hay.includes(' ' + w + ' ') ? 2 : (w.length >= 4 && d.hay.includes(' ' + w)) ? 1 : 0; if (sc) { s += sc; wn++; } });
+    if (keys.size && !mm && !s) return null;
+    const hasOther = keys.size || words.length;
+    if (hasOther && s <= 0) return null;   // the type word alone never brings in another product's file
+    if (kinds.size) { if (kinds.has(d.k)) s += 6; else s -= 2; }
+    return { d, s, wn, mm, why, hit:null };
+  }).filter(Boolean);
+  // a model or cat code was asked: only that model's documents (when there are any)
+  if (keys.size && res.some(r => r.mm >= 12)) res = res.filter(r => r.mm >= 12);   // documents written for that model family
+  else if (keys.size && res.some(r => r.mm || r.why.includes('cat code'))) res = res.filter(r => r.mm || r.why.includes('cat code'));
+  // words inside the PDFs (wiring diagram, THD, balance, trip time …)
+  if (TXT && textWords.length) {
+    const need = Math.max(1, Math.ceil(textWords.length * .6)), pool = keys.size ? res.filter(r => r.s > 0) : res;
+    pool.forEach(r => { const pages = TXT[r.d.f]; if (!pages) return; let best = null;
+      pages.forEach((pg, pi) => pg.split('\n').forEach(ln => { if (ln.length < 5 || ln.length > 200) return; const l = ' ' + ln.toLowerCase().replace(/[^a-z0-9.]+/g, ' ') + ' '; let n = 0; textWords.forEach(w => { if (l.includes(' ' + w + ' ') || (w.length >= 5 && l.includes(w))) n++; }); if (n >= need && (!best || n > best.n)) best = { n, ln, pg:pi + 1 }; }));
+      if (best) { r.s += 2 + best.n * 2; r.hit = best; } });
+  }
+  const minS = keys.size || kinds.size ? 1 : 2.5;
+  const list = res.filter(r => r.s >= minS || (r.hit && r.s > 0)).sort((a, b) => b.s - a.s || a.d.i - b.d.i);
+  const top = list.length ? list[0].s : 0;
+  return { list:list.filter(r => r.s >= top * 0.4), kinds, keys };
+}
+
+/* ---------- render ---------- */
+const S3 = d => (L.s3 + encodeURI(d.f));
+function docRow(d, extra, best) {
+  const url = S3(d), pg = extra && extra.pg ? '#page=' + extra.pg : '';
+  const isPdf = /\.pdf$/i.test(d.f);
+  return `<div class="doc${best ? ' best' : ''}"><span class="kd ${kcls(d.k)}">${KICON[d.k] || ''} ${esc(d.k)}</span>
+    <div><div class="nm">${esc(d.n)}</div><div class="mt">${esc(d.P.map(p => p.n).filter((x, i, a) => a.indexOf(x) === i).join(' · '))}${d.np ? ' · ' + d.np + ' page' + (d.np > 1 ? 's' : '') : ''}${isPdf ? '' : ' · ' + esc(d.f.split('.').pop().toUpperCase()) + ' file'}</div>
+    ${extra ? `<div class="hit">p.${extra.pg} · “${esc(extra.ln.replace(/([✓✔ü]\s*)+/g, '✓ ').slice(0, 140))}”</div>` : ''}</div>
+    <div class="acts">${isPdf ? `<button class="ab pri" data-v="${d.i}" data-pg="${extra ? extra.pg : ''}">👁 View</button>` : ''}
+      <a class="ab" href="${url}" target="_blank" rel="noopener" download title="Opens the file; use Save in the viewer if the browser shows it">⬇ Download</a>
+      <button class="ab" data-c="${d.i}" title="Copy the link to send to a customer">🔗 Link</button>
+      <a class="ab wa" href="https://wa.me/?text=${encodeURIComponent(d.n + ' – Elmeasure ' + d.k + '\n' + url + pg)}" target="_blank" rel="noopener" title="Share on WhatsApp">🟢 WhatsApp</a></div></div>`;
+}
+function chips(pool) {
+  const cb = {}, ck = {}; pool.forEach(d => { if (!S.k || d.k === S.k) cb[d.b] = (cb[d.b] || 0) + 1; if (!S.b || d.b === S.b) ck[d.k] = (ck[d.k] || 0) + 1; });
+  $('cb').innerHTML = `<button class="chip${S.b ? '' : ' on'}" data-b="">All <i>${Object.values(cb).reduce((a, b) => a + b, 0)}</i></button>` +
+    L.baskets.map(b => `<button class="chip${S.b === b ? ' on' : ''}${cb[b] ? '' : ' off'}" data-b="${esc(b)}">${BICON[b] || ''} ${esc(b)} <i>${cb[b] || 0}</i></button>`).join('');
+  $('ck').innerHTML = `<button class="chip${S.k ? '' : ' on'}" data-k="">All <i>${Object.values(ck).reduce((a, b) => a + b, 0)}</i></button>` +
+    L.kinds.map(k => `<button class="chip${S.k === k ? ' on' : ''}${ck[k] ? '' : ' off'}" data-k="${esc(k)}">${KICON[k]} ${esc(k)} <i>${ck[k] || 0}</i></button>`).join('');
+}
+async function render() {
+  if (!L) return;
+  const tag = ++render.n; document.body.classList.toggle('searching', !!S.q.trim());
+  if (S.q.trim()) {
+    const R = await search(S.q.trim()); if (tag !== render.n) return;
+    chips(R.list.map(r => r.d));
+    const list = R.list.filter(r => (!S.b || r.d.b === S.b) && (!S.k || r.d.k === S.k));
+    $('info').innerHTML = list.length ? `<span><b>${list.length}</b> document${list.length > 1 ? 's' : ''} for “${esc(S.q)}”${R.kinds.size ? ' · looking for <b>' + esc([...R.kinds].join(', ')) + '</b>' : ''}${TXT ? '' : ' · reading text inside PDFs…'}</span><span class="sp"></span>` : '';
+    if (!list.length) { $('out').innerHTML = `<div class="empty">Nothing found for “${esc(S.q)}”. Try the model only (“LG 6435”), the product (“ATS”), or clear the basket/type filters.</div>`; return; }
+    const top = list.slice(0, S.shown);
+    $('out').innerHTML = `<div class="prod">` + top.map((r, i) => docRow(r.d, r.hit, i === 0 && r.s >= 10)).join('') + `</div>` +
+      (list.length > top.length ? `<button class="more" id="more">Show ${Math.min(60, list.length - top.length)} more</button>` : '');
+    return;
+  }
+  chips(L.docs);
+  const docs = L.docs.filter(d => (!S.b || d.b === S.b) && (!S.k || d.k === S.k));
+  $('info').innerHTML = `<span><b>${docs.length}</b> documents${S.b ? ' in <b>' + esc(S.b) + '</b>' : ''}${S.k ? ' · <b>' + esc(S.k) + '</b>' : ''} · grouped by product page</span>`;
+  let html = '', curB = '';
+  const byP = new Map(); docs.forEach(d => { const p = d.P[0]; (byP.get(p) || byP.set(p, []).get(p)).push(d); });
+  byP.forEach((ds, p) => {
+    if (p.b !== curB) { if (curB) html += '</div>'; curB = p.b; html += `<div class="grp"><h3>${BICON[p.b] || ''} ${esc(p.b)}</h3>`; }
+    html += `<div class="prod"><div class="ph"><b>${esc(p.n)}</b><span class="s">${esc(p.s)}</span><span class="sp"></span><a href="https://www.elmeasure.com${esc(p.p)}" target="_blank" rel="noopener">elmeasure.com ↗</a></div>` +
+      (p.m.length ? `<div class="ms">Models: ${esc(p.m.slice(0, 14).join(', '))}${p.m.length > 14 ? ' …' : ''}</div>` : '') + ds.map(d => docRow(d)).join('') + `</div>`;
+  });
+  $('out').innerHTML = (html ? html + '</div>' : '') || `<div class="empty">No documents for this filter.</div>`;
+}
+render.n = 0;
+
+/* ---------- viewer ---------- */
+function view(i, pg) {
+  const d = L.docs[i], url = S3(d) + (pg ? '#page=' + pg : '');
+  $('vt').textContent = d.n; $('vm').textContent = d.k + ' · ' + d.P[0].n + (pg ? ' · page ' + pg : '');
+  $('vf').src = url; $('vo').href = url; $('vd').href = S3(d); $('vc').dataset.c = i; $('vw').classList.add('on');
+}
+const copy = i => { const u = S3(L.docs[i]); (navigator.clipboard ? navigator.clipboard.writeText(u) : Promise.reject()).then(() => toast('Link copied'), () => { prompt('Copy this link', u); }); };
+document.addEventListener('click', e => {
+  const v = e.target.closest('[data-v]'); if (v) { view(+v.dataset.v, v.dataset.pg); return; }
+  const c = e.target.closest('[data-c]'); if (c) { copy(+c.dataset.c); return; }
+  const b = e.target.closest('[data-b]'); if (b) { S.b = b.dataset.b; S.shown = 60; render(); return; }
+  const k = e.target.closest('[data-k]'); if (k) { S.k = k.dataset.k; S.shown = 60; render(); return; }
+  const t = e.target.closest('.tip'); if (t) { $('q').value = t.textContent; S.q = t.textContent; S.b = S.k = ''; S.shown = 60; render(); return; }
+  if (e.target.id === 'more') { S.shown += 60; render(); }
+});
+$('vx').onclick = () => { $('vw').classList.remove('on'); $('vf').src = 'about:blank'; };
+$('vw').onclick = e => { if (e.target.id === 'vw') $('vx').onclick(); };
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('vw').classList.contains('on')) $('vx').onclick(); });
+$('sform').onsubmit = e => { e.preventDefault(); S.q = $('q').value; S.shown = 60; render(); };
+let deb; $('q').oninput = () => { clearTimeout(deb); deb = setTimeout(() => { S.q = $('q').value; S.shown = 60; render(); }, 280); };
+$('clr').onclick = () => { $('q').value = ''; S.q = ''; S.b = S.k = ''; render(); $('q').focus(); };
+load().catch(e => { $('out').innerHTML = `<div class="empty">${esc(e.message)}</div>`; });
+})();
+</script>
+</body></html>
