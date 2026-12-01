@@ -818,7 +818,7 @@ async function basketBlock(card, regionArr){
   return `<div class="grid g2" style="margin-bottom:12px">
       <div class="card tile"><div class="lbl">${fyLabel(cy)}</div><div class="val">${money(tc)}</div><div class="row">${gChip(tc, tb)} vs ${money(tb)}</div></div>
       <div class="card tile"><div class="lbl">Baskets bought</div><div class="val">${list.filter(r => n(r.c) > 0).length}</div><div class="row">was ${list.filter(r => n(r.b) > 0).length} in ${fyLabel(base)}</div></div></div>
-    <div class="legend"><span><span class="swatch" style="background:var(--focus)"></span>${fyLabel(cy)}</span><span><span class="swatch" style="background:var(--base)"></span>${fyLabel(base)}</span></div>
+    <div class="legend"><span><span class="swatch" style="background:var(--base)"></span>${fyLabel(base)}</span><span><span class="swatch" style="background:var(--focus)"></span>${fyLabel(cy)}</span></div>
     <table class="btable"><thead><tr><th style="text-align:left">Basket</th><th>Value</th><th>Mix</th><th>Avg disc</th></tr></thead><tbody>${list.map(r => `
       <tr ${S.basket.includes(r.basket) ? 'class="hl"' : ''}><td style="text-align:left">${esc(r.basket)}<div style="margin-top:4px"><span class="bar" style="width:${Math.round(150*n(r.c)/max)}px"></span><br><span class="bar b" style="width:${Math.round(150*n(r.b)/max)}px"></span></div></td>
       <td>${money(r.c)}<br><span class="muted">${money(r.b)}</span></td>
@@ -886,7 +886,7 @@ function regionBasketBlock(region){
   const tc = list.reduce((a,r) => a + r.c, 0), tb = list.reduce((a,r) => a + r.b, 0);
   const max = Math.max(1, ...list.map(r => Math.max(r.c, r.b)));
   return `<div class="ptitle">${esc(region)} — product basket breakdown (all channel partners)</div>
-    <div class="legend"><span><span class="swatch" style="background:var(--focus)"></span>${fyLabel(cy)}</span><span><span class="swatch" style="background:var(--base)"></span>${fyLabel(base)}</span></div>
+    <div class="legend"><span><span class="swatch" style="background:var(--base)"></span>${fyLabel(base)}</span><span><span class="swatch" style="background:var(--focus)"></span>${fyLabel(cy)}</span></div>
     <table class="btable"><thead><tr><th style="text-align:left">Basket</th><th>Value</th><th>Growth</th><th>Mix</th><th>Avg disc</th></tr></thead><tbody>${list.map(r => `
       <tr ${S.basket.includes(r.basket) ? 'class="hl"' : ''}><td style="text-align:left">${esc(r.basket)}<div style="margin-top:4px"><span class="bar" style="width:${Math.round(150*r.c/max)}px"></span><br><span class="bar b" style="width:${Math.round(150*r.b/max)}px"></span></div></td>
       <td>${money(r.c)}<br><span class="muted">${money(r.b)}</span></td>
@@ -1250,8 +1250,8 @@ function renderPerfCharts(D, cy, base){
   shownMs.forEach((m, i) => {
     const x0 = L + i * bw, w = Math.min(22, bw * 0.36);
     const vb = val(base, m), vc = val(cy, m);
-    // 30-Nov-2026 (user): this year's bar first, last year's second; value on both bars
-    const xc0 = x0 + bw/2 - w - 1, xl0 = x0 + bw/2 + 1;
+    // 01-Dec-2026 (user): last year's bar first, this year's second; value on both bars
+    const xl0 = x0 + bw/2 - w - 1, xc0 = x0 + bw/2 + 1;
     svg += `<rect x="${xl0}" y="${y(vb)}" width="${w}" height="${Math.max(0, H - Bm - y(vb))}" fill="var(--base)" rx="2"/>`;
     const full = fullOf(m); if (full) { const lx = xl0, yy = y(vb), yf = y(full); svg += `<rect x="${lx + 0.75}" y="${yf}" width="${w - 1.5}" height="${Math.max(0, yy - yf)}" rx="3" fill="#b9c7dc" fill-opacity=".18" stroke="#7f93b5" stroke-width="1.5" stroke-dasharray="4 3"/><line x1="${lx - 4}" x2="${lx + w + 4}" y1="${yf}" y2="${yf}" stroke="#5b6f93" stroke-width="2"/><text x="${lx + w/2}" y="${yf - 18}" text-anchor="middle" font-size="9.5" font-weight="700" fill="#5b6f93">${fmt(full)}</text><text x="${lx + w/2}" y="${yf - 7}" text-anchor="middle" font-size="8.5" fill="#5b6f93">full ${MNAME[m]} LY</text>`; }
     svg += `<rect x="${xc0}" y="${y(vc)}" width="${w}" height="${Math.max(0, H - Bm - y(vc))}" fill="var(--focus)" rx="2"/>`;

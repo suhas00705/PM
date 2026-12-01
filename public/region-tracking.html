@@ -753,7 +753,7 @@ function monthChart(r){
     const x = pl + i * cw, bw = cw * .32, on = sel.has(m), fut = i > li;
     if (on) s += `<rect x="${x + 2}" y="${pt - 6}" width="${cw - 4}" height="${H - pt - pb + 8}" rx="6" fill="#eaf3fd"/>`;
     // 20-Nov-2026 (user): running month – bar = last year up to the same day, dashed outline up to the full month
-    const cut = i === li && lyF[m] > lyS[m] + 0.005, lyb = cut ? lyS[m] : lyF[m], lx = x + cw * .5, cxb = x + cw * .16;   // 30-Nov-2026 (user): this year first, last year second
+    const cut = i === li && lyF[m] > lyS[m] + 0.005, lyb = cut ? lyS[m] : lyF[m], lx = x + cw * .16, cxb = x + cw * .5;   // 01-Dec-2026 (user): last year first, this year second
     s += `<rect x="${lx}" y="${y(lyb)}" width="${bw}" height="${Math.max(0, H - pb - y(lyb))}" rx="3" fill="#cdd7e6"><title>${MN[m]} last year${cut ? ' (same days)' : ''}: ${fL(lyb)} L${cut ? ' · full month ' + fL(lyF[m]) + ' L' : ''}</title></rect>`;
     if (cut) { const yy = y(lyb), yf = y(lyF[m]); s += `<rect x="${lx + 0.75}" y="${yf}" width="${bw - 1.5}" height="${Math.max(0, yy - yf)}" rx="3" fill="#b9c7dc" fill-opacity=".18" stroke="#7f93b5" stroke-width="1.5" stroke-dasharray="4 3"/><line x1="${lx - 4}" x2="${lx + bw + 4}" y1="${yf}" y2="${yf}" stroke="#5b6f93" stroke-width="2"/><text x="${lx + bw/2}" y="${yf - 18}" text-anchor="middle" font-size="9.5" font-weight="700" fill="#5b6f93">${fL(lyF[m])}</text><text x="${lx + bw/2}" y="${yf - 7}" text-anchor="middle" font-size="8.5" fill="#5b6f93">full ${MN[m]} LY</text>`; }
     if (!fut) s += `<rect x="${cxb}" y="${y(act[m])}" width="${bw}" height="${Math.max(0, H - pb - y(act[m]))}" rx="3" fill="${plans[i] ? colOf(act[m] / plans[i] * 100) : '#0073c8'}"><title>${MN[m]} this year: ${fL(act[m])} L${plans[i] ? ' · plan ' + fL(plans[i]) + ' L (' + (act[m] / plans[i] * 100).toFixed(0) + '%)' : ''}</title></rect>`;
@@ -765,7 +765,7 @@ function monthChart(r){
     s += `<text x="${x + cw / 2}" y="${H - pb + 16}" font-size="11.5" text-anchor="middle" fill="${on ? '#0073c8' : '#7a8fb8'}" font-weight="${on ? 700 : 400}">${MN[m]}</text>`;
   });
   s += '</svg>';
-  return `<div style="overflow-x:auto">${s}</div><div class="legend"><span><i style="background:var(--g1)"></i>this year (colour = % of plan)</span><span><i style="background:#cdd7e6"></i>last year</span><span><i style="background:#16264d;height:2px"></i>monthly plan (before carry)</span><span><i style="background:#eaf3fd;border:1px solid #cfe2f6"></i>selected months</span></div>`;
+  return `<div style="overflow-x:auto">${s}</div><div class="legend"><span><i style="background:#cdd7e6"></i>last year</span><span><i style="background:var(--g1)"></i>this year (colour = % of plan)</span><span><i style="background:#16264d;height:2px"></i>monthly plan (before carry)</span><span><i style="background:#eaf3fd;border:1px solid #cfe2f6"></i>selected months</span></div>`;
 }
 function renderMonths(){ $('mmSub').textContent = `${S.doc === 'OB' ? 'Order booking' : 'Invoicing'} · all regions · ₹ lakhs`; $('mmChart').innerHTML = monthChart(null); }
 

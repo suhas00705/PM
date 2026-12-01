@@ -168,7 +168,7 @@
       <button class="btn ghost" id="dlMonth">Download CSV</button></div>
     <div class="cgrid">
       <div class="cbox"><h3>Each month</h3>
-        <div class="legend"><span><i class="sw" style="background:var(--act)"></i>Actual</span><span><i class="sw" style="background:var(--plan)"></i>Plan</span><span><i class="sw ln" style="background:var(--ly)"></i>Last year</span></div>
+        <div class="legend"><span><i class="sw" style="background:var(--plan)"></i>Plan</span><span><i class="sw" style="background:var(--act)"></i>Actual</span><span><i class="sw ln" style="background:var(--ly)"></i>Last year</span></div>
         <div class="chart" id="chMonth"></div></div>
       <div class="cbox"><h3>Cumulative — the path to the FY target</h3>
         <div class="legend"><span><i class="sw ln" style="background:var(--act)"></i>Actual</span><span><i class="sw dash" style="border-color:var(--plan)"></i>Plan path</span><span><i class="sw dash" style="border-color:var(--fc)"></i>Forecast</span><span><i class="sw ln" style="background:var(--ly)"></i>Last year</span></div>
@@ -636,8 +636,8 @@ function drawMonth(el, s, plan, C){
   let g = axisY(F, max, v => fL(v));
   for (let i = 0; i < 12; i++) {
     const x = F.l + i * bw, w = Math.max(4, bw / 2 - 5);
-    // 30-Nov-2026 (user): actual first, plan second, with the value on each bar
-    const xa = x + bw / 2 - w - 1, xp = x + bw / 2 + 1;
+    // 01-Dec-2026 (user): plan first, actual second, with the value on each bar
+    const xp = x + bw / 2 - w - 1, xa = x + bw / 2 + 1;
     if (plan[i] != null) g += `<rect x="${xp}" y="${Y(plan[i])}" width="${w}" height="${Math.max(0, F.H - F.b - Y(plan[i]))}" rx="3" fill="var(--plan)"/>`;
     if (i <= C.K) g += `<rect x="${xa}" y="${Y(s.a[i])}" width="${w}" height="${Math.max(0, F.H - F.b - Y(s.a[i]))}" rx="3" fill="var(--act)" ${i === C.K && C.frac < 1 ? 'opacity=".55"' : ''}/>`;
     { let ya = Y(s.a[i]) - 4, yp = plan[i] != null ? Y(plan[i]) - 4 : null;

@@ -265,7 +265,7 @@ function vbar(host, cats, labelOf, vals, k){
   let svg = `<svg viewBox="0 0 ${W} ${H}" role="img">`;
   for (let v = 0; v <= max + 1e-9; v += step) svg += `<line x1="${Lm}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="#eceff4"/><text x="${Lm-6}" y="${y(v)+4}" text-anchor="end" font-size="11" fill="#7a8fb8">${axisFmt(v, k)}</text>`;
   cats.forEach((c, i) => { const cx = Lm + band * i + band / 2, d = vals[c];
-    [[d[cyk], C_CY, cx - 1 - bw], [d[ly], C_LY, cx + 1]].forEach(([v, col, x0]) => { const yy = y(v), h = H - B - yy;
+    [[d[ly], C_LY, cx - 1 - bw], [d[cyk], C_CY, cx + 1]].forEach(([v, col, x0]) => { const yy = y(v), h = H - B - yy;
       if (v && band > 24) svg += `<text x="${x0 + bw/2}" y="${yy - 5}" text-anchor="middle" font-size="${band > 52 ? 9.5 : 8}" fill="#3b5384">${axisFmt(v, k)}</text>`;   // 30-Nov-2026: value on every bar
       if (h > 0.5) svg += `<path d="M${x0},${H-B} V${yy + Math.min(4, h)} Q${x0},${yy} ${x0 + 4},${yy} H${x0 + bw - 4} Q${x0 + bw},${yy} ${x0 + bw},${yy + Math.min(4, h)} V${H-B} Z" fill="${col}"/>`;
       const full = d[ly + 'Full']; if (col === C_LY && full) { const yf = y(full); svg += `<rect x="${x0 + 0.75}" y="${yf}" width="${bw - 1.5}" height="${Math.max(0, yy - yf)}" rx="3" fill="#b9c7dc" fill-opacity=".18" stroke="#7f93b5" stroke-width="1.5" stroke-dasharray="4 3"/><line x1="${x0 - 4}" x2="${x0 + bw + 4}" y1="${yf}" y2="${yf}" stroke="#5b6f93" stroke-width="2"/><text x="${x0 + bw/2}" y="${yf - 18}" text-anchor="middle" font-size="9.5" font-weight="700" fill="#5b6f93">${axisFmt(full, k)}</text><text x="${x0 + bw/2}" y="${yf - 7}" text-anchor="middle" font-size="8.5" fill="#5b6f93">full ${esc(labelOf(c))} LY</text>`; } });
@@ -283,7 +283,7 @@ function hbar(host, list, k){
   for (let v = 0; v <= max + 1e-9; v += step) svg += `<line x1="${x(v)}" x2="${x(v)}" y1="${T - 4}" y2="${H - 6}" stroke="#eceff4"/><text x="${x(v)}" y="${T - 8}" text-anchor="middle" font-size="10" fill="#7a8fb8">${axisFmt(v, k)}</text>`;
   list.forEach((d, i) => { const y0 = T + i * rowH, bh = 11, name = d.s.length > 22 ? d.s.slice(0, 21) + '…' : d.s;
     svg += `<text x="${LBL - 8}" y="${y0 + 20}" text-anchor="end" font-size="11" fill="#16264d">${esc(name)}</text>`;
-    [[d[cyk], C_CY, y0 + 4], [d[ly], C_LY, y0 + 4 + bh + 2]].forEach(([v, col, yy]) => { const w = Math.max(0, x(v) - LBL);
+    [[d[ly], C_LY, y0 + 4], [d[cyk], C_CY, y0 + 4 + bh + 2]].forEach(([v, col, yy]) => { const w = Math.max(0, x(v) - LBL);
       svg += `<text x="${LBL + w + 5}" y="${yy + 9.5}" font-size="10" fill="#3b5384">${k === 'v' ? f2(v) : fq(v)}</text>`;   // 30-Nov-2026: value on every bar
       if (w > 0.5) svg += `<path d="M${LBL},${yy} H${LBL + w - Math.min(4, w)} Q${LBL + w},${yy} ${LBL + w},${yy + 4} V${yy + bh - 4} Q${LBL + w},${yy + bh} ${LBL + w - Math.min(4, w)},${yy + bh} H${LBL} Z" fill="${col}"/>`; });
     const g = d[ly] ? (d[cyk] - d[ly]) / d[ly] * 100 : null;
@@ -319,7 +319,7 @@ function renderGrowth(){
   const tile = (lbl, a, b, fmt, unit) => `<div class="tile"><div class="lbl">${lbl}</div><div class="val">${fmt(a)}${unit}</div><div class="row">${grTxt(a, b)} <span>vs ${fmt(b)}${unit} in ${fyLabel(base)}</span></div></div>`;
   $('gTiles').innerHTML = tile(`Value — ${fyLabel(cy)}`, T.vcy, T.vly, f2, ' L') + tile(`Qty — ${fyLabel(cy)}`, T.qcy, T.qly, fq, ' pcs') +
     `<div class="tile"><div class="lbl">Avg value per pc</div><div class="val">₹${T.qcy ? fq(T.vcy * 1e5 / T.qcy) : '—'}</div><div class="row">${grTxt(T.qcy ? T.vcy / T.qcy : 0, T.qly ? T.vly / T.qly : 0)} <span>vs ₹${T.qly ? fq(T.vly * 1e5 / T.qly) : '—'}</span></div></div>`;
-  const leg = `<span><span class="sw" style="background:${C_CY}"></span>${fyLabel(cy)}</span><span><span class="sw" style="background:${C_LY}"></span>${fyLabel(base)}</span>`;
+  const leg = `<span><span class="sw" style="background:${C_LY}"></span>${fyLabel(base)}</span><span><span class="sw" style="background:${C_CY}"></span>${fyLabel(cy)}</span>`;
   $('gLeg1').innerHTML = leg; $('gLeg2').innerHTML = leg;
   const unit = k === 'v' ? 'value (Rs L)' : 'qty (pcs)';
   $('gC1t').textContent = `By product series — ${unit}`; $('gC2t').textContent = `By month — ${unit}`;
@@ -366,9 +366,9 @@ function renderCustomers(){
     const sk = d => o.c + '|' + d.s;
     const sr = (d, cls) => `<tr${cls ? ` class="${cls}"` : ` class="srow" data-k="${esc(sk(d))}"`}><td>${cls ? '' : `<span class="caret">${C.openS.has(sk(d)) ? '▾' : '▸'}</span>`}${esc(d.s)}</td><td>${f2(d.vly)}</td><td>${f2(d.vcy)}</td><td>${grTxt(d.vcy, d.vly)}</td><td>${(d.vcy - d.vly >= 0 ? '+' : '−') + f2(Math.abs(d.vcy - d.vly))}</td><td>${fq(d.qly)}</td><td>${fq(d.qcy)}</td><td>${grTxt(d.qcy, d.qly)}</td></tr>`;
     const mx = Math.max(1e-9, ...ser.flatMap(d => [d.vly, d.vcy]));
-    const bars = ser.map(d => `<div class="sbar"><div class="sname" title="${esc(d.s)}">${esc(d.s)}</div><div class="strk"><span style="width:${(d.vcy / mx * 100).toFixed(1)}%;background:${C_CY}"></span><span style="width:${(d.vly / mx * 100).toFixed(1)}%;background:${C_LY}"></span></div><div class="sg">${f2(d.vcy)} <span style="opacity:.65">/ ${f2(d.vly)}</span> · ${grTxt(d.vcy, d.vly)}</div></div>`).join('');
+    const bars = ser.map(d => `<div class="sbar"><div class="sname" title="${esc(d.s)}">${esc(d.s)}</div><div class="strk"><span style="width:${(d.vly / mx * 100).toFixed(1)}%;background:${C_LY}"></span><span style="width:${(d.vcy / mx * 100).toFixed(1)}%;background:${C_CY}"></span></div><div class="sg">${f2(d.vcy)} <span style="opacity:.65">/ ${f2(d.vly)}</span> · ${grTxt(d.vcy, d.vly)}</div></div>`).join('');
     return `<tr class="det"><td colspan="${cols.length}"><div class="dett"><b>${esc(o.c)}</b> — product series, ${fyLabel(base)} vs ${fyLabel(cy)} (${per}, ${docName})</div>
-      <div class="detgrid"><div><div class="glegend"><span><span class="sw" style="background:${C_CY}"></span>${fyLabel(cy)}</span><span><span class="sw" style="background:${C_LY}"></span>${fyLabel(base)}</span><span>value (Rs L)</span></div>${bars}</div>
+      <div class="detgrid"><div><div class="glegend"><span><span class="sw" style="background:${C_LY}"></span>${fyLabel(base)}</span><span><span class="sw" style="background:${C_CY}"></span>${fyLabel(cy)}</span><span>value (Rs L)</span></div>${bars}</div>
       <table class="mini"><thead><tr><th>Product series</th><th>Value ${fyLabel(base)}</th><th>Value ${fyLabel(cy)}</th><th>Value growth</th><th>Change (L)</th><th>Qty ${fyLabel(base)}</th><th>Qty ${fyLabel(cy)}</th><th>Qty growth</th></tr></thead>
       <tbody>${ser.map(d => sr(d) + (C.openS.has(sk(d)) ? modelRows(d.mod, 8, false) : '')).join('')}${sr({s:'TOTAL', vly:o.vly, vcy:o.vcy, qly:o.qly, qcy:o.qcy}, 'tot')}</tbody></table></div></td></tr>`; };
   $('cTable').innerHTML = `<table><thead><tr>${cols.map(([key, h]) => `<th data-k="${key}" style="cursor:pointer">${h}${key === k ? (C.sortDir > 0 ? ' ▲' : ' ▼') : ''}</th>`).join('')}</tr></thead><tbody>
