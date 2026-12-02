@@ -2,121 +2,266 @@
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Doc Library</title>
-<!-- Doc Library (1-Dec-2026): every catalogue, datasheet, Modbus register map, programming guide, manual and
-     software file listed under Products on elmeasure.com. Search by model, cat code, description or an easy name;
-     view inside the portal, download, copy or WhatsApp the link. Data: /doclib.json, page text: /enquiry-docs.json -->
+<!-- Doc Library (animated edition, 2-Dec-2026): same data + search as before (/doclib.json, /enquiry-docs.json);
+     four live view styles (Glass cards · Bookshelf · 3D Flow · List), animated hero, expanding document viewer. -->
 <style>
-:root{--ink:#0b2942;--ink2:#3c5a78;--mut:#6f88a3;--ocean:#005fa8;--sea:#0089b8;--mint:#2ee6c9;--line:#dbe7f3;--glass:rgba(255,255,255,.86)}
+:root{--ink:#0b2942;--ink2:#3c5a78;--mut:#6f88a3;--ocean:#005fa8;--sea:#0089b8;--mint:#2ee6c9;--line:#dbe7f3;--glass:rgba(255,255,255,.82);--ease:cubic-bezier(.2,.8,.2,1)}
 *{box-sizing:border-box}
 html,body{margin:0}
-body{font-family:'Calibri','Carlito','Segoe UI',sans-serif;color:var(--ink);font-size:14px;min-height:100vh;
+body{font-family:'Calibri','Carlito','Segoe UI',sans-serif;color:var(--ink);font-size:14px;min-height:100vh;overflow-x:hidden;
  background:radial-gradient(900px 480px at 0% -10%,rgba(0,137,184,.20),transparent 60%),radial-gradient(800px 460px at 100% 0%,rgba(46,230,201,.18),transparent 55%),#eef5fb}
+body:before{content:'';position:fixed;inset:-20%;z-index:-1;pointer-events:none;background:radial-gradient(420px 420px at var(--bx,20%) var(--by,70%),rgba(0,137,184,.10),transparent 70%),radial-gradient(520px 520px at calc(100% - var(--bx,20%)) calc(100% - var(--by,70%)),rgba(46,230,201,.10),transparent 70%);animation:drift 18s ease-in-out infinite alternate}
+@keyframes drift{to{transform:translate(4%,-3%) scale(1.08)}}
 .wrap{max-width:1400px;margin:0 auto;padding:16px}
 button{font-family:inherit;cursor:pointer}
 a{color:inherit}
-@keyframes rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
-@keyframes orb{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(-26px,18px) scale(1.15)}}
-@keyframes pulse{0%,100%{opacity:.5}50%{opacity:1}}
-.hero{position:relative;overflow:hidden;background:linear-gradient(110deg,#005fa8,#0089b8 55%,#00a3a3);border-radius:18px;padding:18px 22px;color:#fff;box-shadow:0 12px 30px rgba(0,95,168,.25)}
-.hero:after{content:'';position:absolute;width:240px;height:240px;right:5%;top:-100px;border-radius:50%;background:radial-gradient(circle,rgba(0,255,220,.45),transparent 70%);animation:orb 7s ease-in-out infinite;pointer-events:none}
-.hero:before{content:'';position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.06) 1px,transparent 1px);background-size:22px 22px;pointer-events:none}
-.hero>*{position:relative;z-index:1}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes orb{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(-30px,20px) scale(1.18)}}
+@keyframes orb2{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(34px,-14px) scale(1.12)}}
+@keyframes pulse{0%,100%{opacity:.45}50%{opacity:1}}
+@keyframes shim{to{background-position:-200% 0}}
+@keyframes pop{0%{transform:scale(.88)}60%{transform:scale(1.06)}100%{transform:none}}
+@keyframes floaty{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes sweep{from{transform:translateX(-120%) skewX(-18deg)}to{transform:translateX(260%) skewX(-18deg)}}
+/* ---------- hero ---------- */
+.hero{position:relative;overflow:hidden;background:linear-gradient(110deg,#00467f,#0089b8 55%,#00a3a3);background-size:160% 100%;border-radius:20px;padding:20px 24px;color:#fff;box-shadow:0 16px 40px rgba(0,95,168,.28);animation:rise .6s var(--ease) both}
+.hero:after{content:'';position:absolute;width:260px;height:260px;right:5%;top:-110px;border-radius:50%;background:radial-gradient(circle,rgba(0,255,220,.5),transparent 70%);animation:orb 7s ease-in-out infinite;pointer-events:none}
+.hero:before{content:'';position:absolute;width:300px;height:300px;left:12%;bottom:-170px;border-radius:50%;background:radial-gradient(circle,rgba(120,190,255,.45),transparent 70%);animation:orb2 9s ease-in-out infinite;pointer-events:none}
+#pc{position:absolute;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+.hero .gridbg{position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.06) 1px,transparent 1px);background-size:22px 22px;pointer-events:none;-webkit-mask-image:radial-gradient(70% 90% at 50% 40%,#000,transparent);mask-image:radial-gradient(70% 90% at 50% 40%,#000,transparent)}
+.hero>.top,.hero>form,.hero>.tips{position:relative;z-index:1}
 .top{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
-.logo{width:46px;height:46px;border-radius:14px;background:rgba(255,255,255,.16);display:grid;place-items:center;border:1px solid rgba(255,255,255,.35);font-size:24px}
-.hero h1{margin:0;font-size:24px;letter-spacing:.3px}
+.logo{width:50px;height:50px;border-radius:15px;background:rgba(255,255,255,.16);display:grid;place-items:center;border:1px solid rgba(255,255,255,.4);font-size:26px;animation:floaty 4s ease-in-out infinite;backdrop-filter:blur(6px)}
+.hero h1{margin:0;font-size:25px;letter-spacing:.3px}
+.hero h1 span{display:inline-block;opacity:0;transform:translateY(14px);animation:rise .55s var(--ease) forwards}
 .hero .sub{margin:2px 0 0;color:#dff4ff;font-size:13.5px}
 .hero .sub:before{content:'\25CF  ';color:#5ff5dc;animation:pulse 1.6s infinite}
 .stats{margin-left:auto;display:flex;gap:10px;flex-wrap:wrap}
-.stat{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.35);border-radius:12px;padding:6px 12px;text-align:center;min-width:86px}
-.stat b{display:block;font-size:20px}.stat span{font-size:11.5px;color:#dff4ff;text-transform:uppercase;letter-spacing:.5px}
-.sbox{margin-top:14px;display:flex;gap:10px;align-items:center;background:#fff;border-radius:14px;padding:6px 6px 6px 14px;box-shadow:0 8px 24px rgba(0,0,0,.18)}
+.stat{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.38);border-radius:14px;padding:7px 14px;text-align:center;min-width:92px;backdrop-filter:blur(6px);transition:transform .3s var(--ease),background .3s;animation:rise .6s var(--ease) both}
+.stat:nth-child(2){animation-delay:.08s}.stat:nth-child(3){animation-delay:.16s}
+.stat:hover{transform:translateY(-3px) scale(1.04);background:rgba(255,255,255,.24)}
+.stat b{display:block;font-size:21px;font-variant-numeric:tabular-nums}.stat span{font-size:11.5px;color:#dff4ff;text-transform:uppercase;letter-spacing:.5px}
+.sbox{margin-top:14px;display:flex;gap:10px;align-items:center;background:#fff;border-radius:16px;padding:6px 6px 6px 14px;box-shadow:0 10px 28px rgba(0,0,0,.2);transition:box-shadow .3s,transform .3s var(--ease)}
+.sbox:focus-within{box-shadow:0 0 0 4px rgba(46,230,201,.45),0 14px 34px rgba(0,0,0,.25);transform:translateY(-2px)}
 .sbox input{flex:1;border:0;outline:0;font-size:16px;font-family:inherit;color:var(--ink);padding:8px 0;min-width:0}
-.sbox .go{background:linear-gradient(110deg,#005fa8,#00a3a3);color:#fff;border:0;border-radius:10px;padding:10px 18px;font-weight:800;font-size:14px}
-.sbox .clr{background:none;border:0;color:var(--mut);font-size:18px;padding:4px 8px}
-.tips{margin-top:10px;display:flex;gap:7px;flex-wrap:wrap;align-items:center;font-size:12.5px;color:#dff4ff}
-.tip{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.45);color:#fff;border-radius:999px;padding:4px 11px;font-size:12.5px;font-weight:700}
-.tip:hover{background:rgba(255,255,255,.28)}
-.card{background:var(--glass);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.9);border-radius:16px;box-shadow:0 8px 24px rgba(11,41,66,.08);margin-top:14px;padding:12px 14px;animation:rise .5s both}
+.sbox .go{position:relative;overflow:hidden;background:linear-gradient(110deg,#005fa8,#00a3a3);color:#fff;border:0;border-radius:11px;padding:10px 20px;font-weight:800;font-size:14px;transition:transform .2s}
+.sbox .go:hover{transform:scale(1.05)}
+.sbox .go:after{content:'';position:absolute;inset:0;width:40%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.55),transparent);transform:translateX(-120%) skewX(-18deg)}
+.sbox .go:hover:after{animation:sweep .8s}
+.sbox .clr{background:none;border:0;color:var(--mut);font-size:18px;padding:4px 8px;transition:transform .25s,color .2s}
+.sbox .clr:hover{transform:rotate(90deg);color:#b02a43}
+.sbox .mg{font-size:18px;display:inline-block;transition:transform .4s var(--ease)}
+.sbox:focus-within .mg{transform:scale(1.25) rotate(-12deg)}
+.tips{margin-top:12px;display:flex;gap:7px;flex-wrap:wrap;align-items:center;font-size:12.5px;color:#dff4ff}
+.tip{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.45);color:#fff;border-radius:999px;padding:4px 11px;font-size:12.5px;font-weight:700;transition:transform .25s var(--ease),background .2s;animation:rise .5s var(--ease) both}
+.tip:hover{background:rgba(255,255,255,.3);transform:translateY(-3px)}
+/* ---------- filters ---------- */
+.card{background:var(--glass);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.9);border-radius:16px;box-shadow:0 8px 24px rgba(11,41,66,.08);margin-top:14px;padding:12px 14px;animation:rise .6s .1s var(--ease) both}
 .lbl{font-size:11.5px;font-weight:800;color:var(--ink2);text-transform:uppercase;letter-spacing:.6px;margin:0 0 7px}
 .chips{display:flex;flex-wrap:wrap;gap:7px}
-.chip{border:1px solid var(--line);background:#fff;color:var(--ink2);border-radius:999px;padding:6px 12px;font-weight:700;font-size:13px;display:inline-flex;gap:6px;align-items:center;transition:.15s}
-.chip i{font-style:normal;background:#eaf3fb;color:var(--ocean);border-radius:999px;padding:0 7px;font-size:11.5px}
-.chip:hover{border-color:var(--sea);color:var(--ocean)}
-.chip.on{background:linear-gradient(110deg,#005fa8,#00a3a3);color:#fff;border-color:transparent;box-shadow:0 0 0 3px rgba(46,230,201,.25)}
+.chip{border:1px solid var(--line);background:#fff;color:var(--ink2);border-radius:999px;padding:6px 12px;font-weight:700;font-size:13px;display:inline-flex;gap:6px;align-items:center;transition:transform .25s var(--ease),box-shadow .25s,background .25s,color .25s,border-color .2s}
+.chip i{font-style:normal;background:#eaf3fb;color:var(--ocean);border-radius:999px;padding:0 7px;font-size:11.5px;transition:.25s}
+.chip:hover{border-color:var(--sea);color:var(--ocean);transform:translateY(-2px)}
+.chip.on{background:linear-gradient(110deg,#005fa8,#00a3a3);color:#fff;border-color:transparent;box-shadow:0 0 0 3px rgba(46,230,201,.25),0 6px 14px rgba(0,95,168,.25);animation:pop .4s var(--ease)}
 .chip.on i{background:rgba(255,255,255,.25);color:#fff}
-.chip.off{opacity:.45}
+.chip.off{opacity:.4}
+.chips.first .chip{animation:rise .5s var(--ease) both;animation-delay:calc(var(--i,0)*30ms)}
 .searching .chip.off{display:none}
 .sbox input::-webkit-calendar-picker-indicator{display:none!important}
 .row2{display:grid;grid-template-columns:1fr;gap:12px}
-.info{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:14px 2px 0;color:var(--ink2);font-size:13px}
+.bar2{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:14px 2px 0}
+.info{display:flex;gap:10px;align-items:center;flex-wrap:wrap;color:var(--ink2);font-size:13px;flex:1;min-width:200px}
 .info b{color:var(--ink)}
 .info .sp{flex:1}
-.grp{margin-top:14px;animation:rise .45s both}
+/* view switcher */
+.seg{position:relative;display:inline-flex;background:rgba(255,255,255,.9);border:1px solid var(--line);border-radius:14px;padding:4px;box-shadow:0 6px 18px rgba(11,41,66,.08)}
+.seg .pill{position:absolute;top:4px;bottom:4px;left:0;width:0;border-radius:10px;background:linear-gradient(110deg,#005fa8,#00a3a3);box-shadow:0 6px 14px rgba(0,95,168,.35);transition:transform .45s var(--ease),width .45s var(--ease)}
+.seg button{position:relative;z-index:1;border:0;background:none;padding:7px 14px;border-radius:10px;font-weight:800;font-size:13px;color:var(--ink2);transition:color .25s;display:inline-flex;gap:6px;align-items:center}
+.seg button.on{color:#fff}
+.seg button span{display:inline-block;transition:transform .35s var(--ease)}
+.seg button:hover span{transform:scale(1.25) rotate(-8deg)}
+/* reveal on scroll (uses individual transform props so tilt can use transform) */
+.rv{opacity:0;translate:0 22px;scale:.96}
+.rv.in{opacity:1;translate:0 0;scale:1;transition:opacity .6s var(--ease) var(--d,0ms),translate .7s var(--ease) var(--d,0ms),scale .7s var(--ease) var(--d,0ms),transform .2s ease-out,box-shadow .3s,background .3s}
+.grp{margin-top:16px}
 .grp>h3{margin:0 0 8px;font-size:13px;color:var(--ocean);text-transform:uppercase;letter-spacing:.7px;display:flex;gap:8px;align-items:center}
-.grp>h3:after{content:'';flex:1;height:1px;background:var(--line)}
-.prod{background:var(--glass);border:1px solid rgba(255,255,255,.95);border-radius:14px;box-shadow:0 6px 18px rgba(11,41,66,.07);margin-bottom:10px;overflow:hidden}
-.prod .ph{display:flex;gap:10px;align-items:center;padding:9px 14px;background:linear-gradient(110deg,#0b3d66,#005fa8 60%,#0089b8);color:#fff;flex-wrap:wrap}
+.grp>h3:after{content:'';flex:1;height:2px;background:linear-gradient(90deg,var(--line),transparent);transform-origin:left;animation:grow 1s var(--ease) both}
+@keyframes grow{from{transform:scaleX(0)}}
+.prod{background:var(--glass);border:1px solid rgba(255,255,255,.95);border-radius:16px;box-shadow:0 6px 18px rgba(11,41,66,.07);margin-bottom:12px;overflow:hidden;backdrop-filter:blur(8px)}
+.prod .ph{position:relative;display:flex;gap:10px;align-items:center;padding:10px 14px;background:linear-gradient(110deg,#0b3d66,#005fa8 60%,#0089b8);background-size:150% 100%;color:#fff;flex-wrap:wrap;overflow:hidden}
+.prod .ph:after{content:'';position:absolute;top:0;bottom:0;width:30%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.22),transparent);transform:translateX(-140%) skewX(-18deg)}
+.prod:hover .ph:after{animation:sweep 1.1s}
 .prod .ph b{font-size:14.5px}.prod .ph .s{color:#cfe9ff;font-size:12.5px}.prod .ph .sp{flex:1}
-.prod .ph a{color:#bff6ec;font-size:12.5px;font-weight:700;text-decoration:none}
-.prod .ms{padding:6px 14px 0;font-size:12px;color:var(--mut)}
-.doc{display:grid;grid-template-columns:150px minmax(0,1fr) auto;gap:12px;align-items:center;padding:8px 14px;border-top:1px solid #eef3f8}
-.doc:first-of-type{border-top:0}
-.doc .nm{font-weight:700;color:var(--ink);overflow-wrap:anywhere}
-.doc .mt{font-size:12px;color:var(--mut);margin-top:1px}
-.doc .hit{font-size:12.5px;color:#4a3aa8;background:#f1edff;border-radius:7px;padding:3px 8px;margin-top:4px;display:inline-block}
-.doc.best{background:linear-gradient(90deg,rgba(46,230,201,.16),transparent 70%)}
+.prod .ph a{color:#bff6ec;font-size:12.5px;font-weight:700;text-decoration:none;position:relative;z-index:1;transition:letter-spacing .3s}
+.prod .ph a:hover{letter-spacing:.5px}
+.prod .ms{padding:7px 14px 0;font-size:12px;color:var(--mut)}
+/* kind colours */
 .kd{font-size:11.5px;font-weight:800;border-radius:8px;padding:4px 8px;text-align:center;letter-spacing:.3px}
 .k-Catalogue{background:#e3f1ff;color:#005fa8}.k-Datasheet{background:#e5f8f1;color:#0f7a55}.k-Register{background:#f1edff;color:#5a3fd0}
 .k-Programming{background:#fff3df;color:#a86400}.k-User{background:#ffe9ec;color:#b02a43}.k-Software{background:#eceff3;color:#44566b}
+/* action buttons */
 .acts{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
-.ab{border:1px solid var(--line);background:#fff;color:var(--ocean);border-radius:9px;padding:6px 10px;font-weight:700;font-size:12.5px;text-decoration:none;display:inline-flex;gap:5px;align-items:center;white-space:nowrap}
-.ab:hover{border-color:var(--sea);box-shadow:0 3px 10px rgba(0,137,184,.15)}
+.ab{border:1px solid var(--line);background:#fff;color:var(--ocean);border-radius:9px;padding:6px 10px;font-weight:700;font-size:12.5px;text-decoration:none;display:inline-flex;gap:5px;align-items:center;white-space:nowrap;transition:transform .2s var(--ease),box-shadow .2s,border-color .2s}
+.ab:hover{border-color:var(--sea);box-shadow:0 5px 14px rgba(0,137,184,.22);transform:translateY(-2px)}
+.ab:active{transform:scale(.94)}
 .ab.pri{background:linear-gradient(110deg,#005fa8,#00a3a3);color:#fff;border-color:transparent}
 .ab.wa{color:#128c4a}
-.empty{text-align:center;color:var(--ink2);padding:40px 10px}
-.more{display:block;margin:10px auto 0;border:1px solid var(--line);background:#fff;color:var(--ocean);border-radius:10px;padding:8px 16px;font-weight:700}
-/* viewer */
-.vw{position:fixed;inset:0;background:rgba(6,22,38,.72);display:none;z-index:50;padding:18px}
+.empty{text-align:center;color:var(--ink2);padding:46px 10px;animation:rise .5s var(--ease) both}
+.empty .big{font-size:46px;display:block;animation:floaty 3s ease-in-out infinite}
+.more{display:block;margin:12px auto 0;border:1px solid var(--line);background:#fff;color:var(--ocean);border-radius:12px;padding:9px 20px;font-weight:800;transition:transform .25s var(--ease),box-shadow .25s}
+.more:hover{transform:translateY(-3px);box-shadow:0 10px 22px rgba(0,95,168,.18)}
+/* skeleton */
+.skg{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:14px;margin-top:16px}
+.sk{height:210px;border-radius:16px;background:linear-gradient(100deg,#e2edf7 30%,#f6fafe 50%,#e2edf7 70%);background-size:200% 100%;animation:shim 1.3s linear infinite}
+/* ---------- LIST mode ---------- */
+.doc{position:relative;display:grid;grid-template-columns:150px minmax(0,1fr) auto;gap:12px;align-items:center;padding:9px 14px;border-top:1px solid #eef3f8;transition:background .25s,padding-left .3s var(--ease)}
+.doc:first-of-type{border-top:0}
+.doc:before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;background:linear-gradient(var(--c1),var(--c2));transform:scaleY(0);transition:transform .3s var(--ease)}
+.doc:hover{background:linear-gradient(90deg,rgba(0,137,184,.07),transparent 80%);padding-left:20px}
+.doc:hover:before{transform:scaleY(1)}
+.doc .nm{font-weight:700;color:var(--ink);overflow-wrap:anywhere}
+.doc .mt{font-size:12px;color:var(--mut);margin-top:1px}
+.hit{font-size:12.5px;color:#4a3aa8;background:#f1edff;border-radius:7px;padding:3px 8px;margin-top:5px;display:inline-block}
+.doc.best{background:linear-gradient(90deg,rgba(46,230,201,.18),transparent 70%)}
+/* ---------- GLASS mode ---------- */
+.gg{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:16px;padding:14px}
+.flatg{padding:0;margin-top:14px}
+.gc{position:relative;display:flex;flex-direction:column;background:rgba(255,255,255,.9);border:1px solid #fff;border-radius:18px;overflow:hidden;box-shadow:0 8px 22px rgba(11,41,66,.10);transform:perspective(900px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transform-style:preserve-3d;will-change:transform}
+.gc:hover{box-shadow:0 22px 44px rgba(11,41,66,.22)}
+.gc:before{content:'';position:absolute;inset:0;z-index:3;pointer-events:none;border-radius:inherit;background:radial-gradient(260px circle at var(--mx,50%) var(--my,0%),rgba(255,255,255,.55),transparent 60%);opacity:0;transition:opacity .3s}
+.gc:hover:before{opacity:1}
+.gc:after{content:'';position:absolute;inset:0;border-radius:inherit;padding:2px;pointer-events:none;background:conic-gradient(from var(--a,0deg),var(--c1),var(--c2),transparent 40%,var(--c1));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;opacity:0;transition:opacity .3s}
+.gc:hover:after{opacity:1;animation:spinb 3s linear infinite}
+@property --a{syntax:'<angle>';initial-value:0deg;inherits:false}
+@keyframes spinb{to{--a:360deg}}
+.gc .cv{position:relative;height:104px;background:linear-gradient(135deg,var(--c1),var(--c2));display:flex;align-items:center;justify-content:center;overflow:hidden;transform:translateZ(0)}
+.gc .cv:before{content:'';position:absolute;inset:0;background-image:radial-gradient(circle at 20% 120%,rgba(255,255,255,.35),transparent 50%),linear-gradient(rgba(255,255,255,.12) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.12) 1px,transparent 1px);background-size:auto,18px 18px,18px 18px}
+.gc .ic{position:relative;font-size:46px;filter:drop-shadow(0 8px 10px rgba(0,0,0,.28));transition:transform .5s var(--ease)}
+.gc:hover .ic{transform:translateY(-4px) scale(1.18) rotate(-6deg)}
+.gc .kd2{position:absolute;left:12px;top:10px;font-size:10.5px;font-weight:800;letter-spacing:.6px;text-transform:uppercase;color:#fff;background:rgba(0,0,0,.25);border-radius:999px;padding:3px 9px;backdrop-filter:blur(4px)}
+.gc .bm{position:absolute;right:10px;top:10px;font-size:10.5px;font-weight:800;color:#06402f;background:#2ee6c9;border-radius:999px;padding:3px 9px;animation:pulse 1.6s infinite}
+.gc .shine{position:absolute;top:0;bottom:0;width:36%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.4),transparent);transform:translateX(-160%) skewX(-18deg)}
+.gc:hover .shine{animation:sweep .9s}
+.gc .gb{padding:12px 14px 6px;flex:1}
+.gc .nm{font-weight:800;font-size:14.5px;line-height:1.25;overflow-wrap:anywhere}
+.gc .mt{font-size:12px;color:var(--mut);margin-top:4px}
+.gc .acts{padding:8px 12px 13px;justify-content:flex-start}
+.gc.best{box-shadow:0 0 0 2px var(--mint),0 14px 34px rgba(46,230,201,.35)}
+/* ---------- SHELF mode ---------- */
+.shw{padding:6px 10px 4px}
+.shelf{display:flex;align-items:flex-end;gap:5px;overflow-x:auto;overflow-y:hidden;padding:44px 18px 0;scrollbar-width:thin;scrollbar-color:#9fc0dd transparent;perspective:900px}
+.bk{--h:200px;position:relative;flex:none;width:52px;height:var(--h);border:0;border-radius:6px 6px 2px 2px;background:linear-gradient(90deg,rgba(0,0,0,.28),transparent 14%,transparent 80%,rgba(255,255,255,.18)),linear-gradient(180deg,var(--c1),var(--c2));color:#fff;display:flex;flex-direction:column;align-items:center;gap:8px;padding:10px 0 8px;box-shadow:inset 0 2px 0 rgba(255,255,255,.35),2px 0 6px rgba(6,30,52,.25);transform-origin:bottom center;transition:transform .45s var(--ease),margin .35s var(--ease),box-shadow .35s,filter .3s}
+.bk:before,.bk:after{content:'';position:absolute;left:0;right:0;height:3px;background:rgba(255,255,255,.4)}
+.bk:before{top:34px}.bk:after{bottom:26px}
+.bk .si{font-size:20px;filter:drop-shadow(0 2px 3px rgba(0,0,0,.3))}
+.bk .st{writing-mode:vertical-rl;font-weight:800;font-size:12.5px;letter-spacing:.3px;white-space:nowrap;text-shadow:0 1px 2px rgba(0,0,0,.35);overflow:hidden;flex:1;min-height:0;padding-top:4px}
+.bk .sk2{writing-mode:vertical-rl;font-size:9.5px;letter-spacing:1px;text-transform:uppercase;opacity:.85}
+.bk:hover,.bk:focus-visible,.bk.sel{transform:translateY(-22px) rotate(-3deg);box-shadow:inset 0 2px 0 rgba(255,255,255,.35),10px 16px 22px rgba(6,30,52,.35);z-index:3;outline:0}
+.bk:hover+.bk,.bk.sel+.bk{margin-left:14px}
+.bk.sel{filter:saturate(1.3) brightness(1.08)}
+.bk.best{box-shadow:inset 0 2px 0 rgba(255,255,255,.35),0 0 0 2px var(--mint),0 0 18px rgba(46,230,201,.7)}
+.plank{height:16px;margin:0 6px;border-radius:4px;background:linear-gradient(180deg,#14507f,#06243c);box-shadow:0 10px 18px rgba(6,30,52,.3),inset 0 2px 0 rgba(255,255,255,.28);position:relative;z-index:0}
+.pkw{display:grid;grid-template-rows:0fr;transition:grid-template-rows .5s var(--ease)}
+.pkw.on{grid-template-rows:1fr}
+.pkw>div{overflow:hidden}
+.pk{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:12px 6px 8px;padding:12px 14px;border-radius:14px;background:linear-gradient(110deg,var(--c1),var(--c2));color:#fff;box-shadow:0 10px 24px rgba(6,30,52,.22)}
+.pk .pi{font-size:30px}.pk .pt{flex:1;min-width:200px}.pk b{display:block;font-size:15px}.pk small{opacity:.9}
+.pk .acts{justify-content:flex-end}
+.pk .hit{color:#3a2c8f}
+.hint{font-size:12px;color:var(--mut);padding:6px 16px 0}
+.fl{display:flex;flex-direction:column}
+/* ---------- FLOW (coverflow) mode ---------- */
+.cfw{margin-top:14px;border-radius:20px;background:linear-gradient(180deg,rgba(11,41,66,.92),rgba(0,95,168,.85));box-shadow:0 18px 40px rgba(6,30,52,.3);padding:6px 0 12px;overflow:hidden;position:relative;animation:rise .6s var(--ease) both}
+.cfw:before{content:'';position:absolute;inset:0;background:radial-gradient(60% 60% at 50% 35%,rgba(46,230,201,.22),transparent 70%);pointer-events:none}
+.cf{position:relative;height:420px;perspective:1400px;overflow:hidden;touch-action:pan-y;user-select:none;cursor:grab}
+.cf:active{cursor:grabbing}
+.cv3{position:absolute;left:50%;top:46%;width:236px;height:326px;border-radius:16px;background:linear-gradient(155deg,var(--c1),var(--c2));color:#fff;padding:18px 16px;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 22px 44px rgba(0,0,0,.4);-webkit-box-reflect:below 8px linear-gradient(transparent 68%,rgba(255,255,255,.2));transition:transform .65s var(--ease),opacity .5s,filter .5s;will-change:transform;cursor:pointer;border:1px solid rgba(255,255,255,.35)}
+.cv3:before{content:'';position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.1) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.1) 1px,transparent 1px);background-size:20px 20px;-webkit-mask-image:linear-gradient(#000,transparent 80%);mask-image:linear-gradient(#000,transparent 80%)}
+.cv3 .c-k{position:relative;font-size:10.5px;font-weight:800;letter-spacing:.8px;text-transform:uppercase;opacity:.9}
+.cv3 .c-i{position:relative;font-size:64px;margin:16px 0 8px;filter:drop-shadow(0 12px 14px rgba(0,0,0,.35));transition:transform .6s var(--ease)}
+.cv3.act .c-i{transform:scale(1.18) translateY(-4px);animation:floaty 3.4s ease-in-out infinite}
+.cv3 .c-n{position:relative;font-weight:800;font-size:17px;line-height:1.2;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+.cv3 .c-p{position:relative;margin-top:auto;font-size:12px;opacity:.92}
+.cv3.act:after{content:'';position:absolute;top:0;bottom:0;width:34%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.4),transparent);animation:sweep 3.4s 1s infinite}
+.cfa{position:absolute;top:44%;z-index:200;width:44px;height:44px;border-radius:50%;border:1px solid rgba(255,255,255,.5);background:rgba(255,255,255,.14);color:#fff;font-size:24px;line-height:1;backdrop-filter:blur(6px);transition:transform .25s var(--ease),background .25s}
+.cfa:hover{background:rgba(255,255,255,.3);transform:scale(1.15)}
+.cfa.l{left:14px}.cfa.r{right:14px}
+.cfi{position:relative;z-index:2;text-align:center;color:#fff;padding:2px 16px 4px}
+.cfi.swap>*{animation:rise .45s var(--ease) both}
+.cfi h4{margin:0;font-size:18px}.cfi small{display:block;color:#bfe3ff;margin:3px 0 10px}
+.cfi .acts{justify-content:center}
+.cfi .ab{background:rgba(255,255,255,.14);color:#fff;border-color:rgba(255,255,255,.4)}
+.cfi .ab.pri{background:linear-gradient(110deg,#00a3a3,#2ee6c9);color:#05302a}
+.cfi .hit{background:rgba(255,255,255,.9)}
+.dots{display:flex;gap:4px;justify-content:center;margin:10px 0 2px;position:relative;z-index:2}
+.dots i{width:5px;height:5px;border-radius:50%;background:rgba(255,255,255,.3);transition:.3s var(--ease)}
+.dots i.on{width:22px;border-radius:5px;background:#2ee6c9}
+/* ---------- viewer ---------- */
+.vw{position:fixed;inset:0;display:none;z-index:50;padding:18px}
 .vw.on{display:flex;flex-direction:column}
-.vw .bar{display:flex;gap:8px;align-items:center;background:#0b2942;color:#fff;border-radius:14px 14px 0 0;padding:9px 12px;flex-wrap:wrap}
+.vbd{position:absolute;inset:0;background:rgba(6,22,38,.74);backdrop-filter:blur(0);opacity:0;transition:opacity .4s,backdrop-filter .4s}
+.vw.show .vbd{opacity:1;backdrop-filter:blur(8px)}
+.vbox{position:relative;flex:1;display:flex;flex-direction:column;min-height:0;transform-origin:top left;transition:transform .55s var(--ease),opacity .4s;border-radius:16px;background:#0b2942;box-shadow:0 30px 80px rgba(0,0,0,.5);overflow:hidden}
+.vbox>*{opacity:0;transition:opacity .35s .3s}
+.vw.show .vbox>*{opacity:1}
+.vw .bar{display:flex;gap:8px;align-items:center;background:#0b2942;color:#fff;padding:9px 12px;flex-wrap:wrap}
 .vw .bar b{font-size:14px}.vw .bar .m{color:#9fd0ff;font-size:12.5px}.vw .bar .sp{flex:1}
 .vw .bar .ab{background:rgba(255,255,255,.12);color:#fff;border-color:rgba(255,255,255,.35)}
-.vw iframe{flex:1;border:0;background:#fff;border-radius:0 0 14px 14px;width:100%}
-.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#0b2942;color:#fff;border-radius:10px;padding:9px 16px;font-weight:700;opacity:0;transition:.3s;pointer-events:none;z-index:60}
-.toast.on{opacity:1}
-@media(max-width:760px){.doc{grid-template-columns:1fr}.acts{justify-content:flex-start}.kd{justify-self:start}.stats{margin-left:0}}
+.vw .bar .nav{padding:6px 11px;font-size:16px;line-height:1}
+.vw .bar .cnt{font-size:12px;color:#9fd0ff;min-width:44px;text-align:center}
+.vprog{height:3px;background:linear-gradient(90deg,#2ee6c9,#33b5ff);transform-origin:left;transform:scaleX(0);transition:transform .3s}
+.vprog.go{transform:scaleX(.85);transition:transform 6s cubic-bezier(.1,.7,.2,1)}
+.vprog.done{transform:scaleX(1);opacity:0;transition:transform .2s,opacity .5s .3s}
+.vbox iframe{flex:1;border:0;background:#fff;width:100%;min-height:0}
+.vl{position:absolute;left:0;right:0;top:56px;bottom:0;display:none;align-items:center;justify-content:center;flex-direction:column;gap:12px;background:linear-gradient(100deg,#e2edf7 30%,#f6fafe 50%,#e2edf7 70%);background-size:200% 100%;animation:shim 1.3s linear infinite;color:var(--ink2);font-weight:700;pointer-events:none;z-index:2}
+.vl.on{display:flex}
+.vl .spin{width:38px;height:38px;border-radius:50%;border:4px solid #c9dcee;border-top-color:var(--ocean);animation:spin .8s linear infinite}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%) translateY(20px);background:#0b2942;color:#fff;border-radius:12px;padding:9px 18px;font-weight:700;opacity:0;transition:.4s var(--ease);pointer-events:none;z-index:60;box-shadow:0 10px 24px rgba(0,0,0,.3)}
+.toast.on{opacity:1;transform:translateX(-50%)}
+@media(max-width:760px){.doc{grid-template-columns:1fr}.acts{justify-content:flex-start}.kd{justify-self:start}.stats{margin-left:0}.cv3{width:200px;height:290px}.cf{height:380px}.cfa{display:none}.seg button{padding:7px 10px}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}.rv{opacity:1;translate:none;scale:1}}
 </style></head>
 <body><div class="wrap">
-<div class="hero">
+<div class="hero" id="hero">
+  <canvas id="pc"></canvas><div class="gridbg"></div>
   <div class="top">
     <div class="logo">📚</div>
-    <div><h1>Doc Library</h1><p class="sub">Catalogues, datasheets, Modbus register maps, programming guides, manuals and software from elmeasure.com</p></div>
+    <div><h1 id="h1">Doc Library</h1><p class="sub">Catalogues, datasheets, Modbus register maps, programming guides, manuals and software from elmeasure.com</p></div>
     <div class="stats" id="stats"></div>
   </div>
   <form class="sbox" id="sform" autocomplete="off">
-    <span style="font-size:18px">🔍</span>
+    <span class="mg">🔍</span>
     <input id="q" list="dl" placeholder="Type a model, cat code, description or easy name — e.g. “LG 6435 manual”, “LG6435L10000”, “prepaid modbus”, “servo catalogue”">
     <datalist id="dl"></datalist>
     <button type="button" class="clr" id="clr" title="Clear">✕</button>
     <button class="go">Search</button>
   </form>
   <div class="tips">Try:
-    <button class="tip">LG 6435 manual</button><button class="tip">EN 8400 modbus</button><button class="tip">ATS catalogue</button>
-    <button class="tip">prepaid register map</button><button class="tip">EDC 2150D wiring</button><button class="tip">MCCB datasheet</button><button class="tip">servo stabilizer</button>
+    <button class="tip" style="animation-delay:.1s">LG 6435 manual</button><button class="tip" style="animation-delay:.16s">EN 8400 modbus</button><button class="tip" style="animation-delay:.22s">ATS catalogue</button>
+    <button class="tip" style="animation-delay:.28s">prepaid register map</button><button class="tip" style="animation-delay:.34s">EDC 2150D wiring</button><button class="tip" style="animation-delay:.4s">MCCB datasheet</button><button class="tip" style="animation-delay:.46s">servo stabilizer</button>
   </div>
 </div>
 <div class="card">
   <div class="row2">
-    <div><p class="lbl">Product basket</p><div class="chips" id="cb"></div></div>
-    <div><p class="lbl">Document type</p><div class="chips" id="ck"></div></div>
+    <div><p class="lbl">Product basket</p><div class="chips first" id="cb"></div></div>
+    <div><p class="lbl">Document type</p><div class="chips first" id="ck"></div></div>
   </div>
 </div>
-<div class="info" id="info"></div>
-<div id="out"></div>
+<div class="bar2"><div class="info" id="info"></div>
+  <div class="seg" id="seg"><span class="pill" id="pill"></span>
+    <button data-m="glass" title="Glass cards"><span>✨</span>Glass</button><button data-m="shelf" title="Bookshelf"><span>📚</span>Shelf</button><button data-m="flow" title="3D flow"><span>🎠</span>Flow</button><button data-m="list" title="Compact list"><span>☰</span>List</button>
+  </div></div>
+<div id="out"><div class="skg"><div class="sk"></div><div class="sk"></div><div class="sk"></div><div class="sk"></div><div class="sk"></div><div class="sk"></div></div></div>
 </div>
-<div class="vw" id="vw"><div class="bar"><b id="vt"></b><span class="m" id="vm"></span><span class="sp"></span>
-  <a class="ab" id="vo" target="_blank" rel="noopener">↗ New tab</a><a class="ab" id="vd" target="_blank" rel="noopener" download>⬇ Download</a>
-  <button class="ab" id="vc">🔗 Copy link</button><button class="ab" id="vx">✕ Close</button></div><iframe id="vf" title="Document viewer"></iframe></div>
+<div class="vw" id="vw"><div class="vbd" id="vbd"></div><div class="vbox" id="vbox">
+  <div class="bar"><b id="vt"></b><span class="m" id="vm"></span><span class="sp"></span>
+    <button class="ab nav" id="vpv" title="Previous document (←)">‹</button><span class="cnt" id="vcn"></span><button class="ab nav" id="vnx" title="Next document (→)">›</button>
+    <a class="ab" id="vo" target="_blank" rel="noopener">↗ New tab</a><a class="ab" id="vd" target="_blank" rel="noopener" download>⬇ Download</a>
+    <button class="ab" id="vc">🔗 Copy link</button><button class="ab" id="vx">✕ Close</button></div>
+  <div class="vprog" id="vpr"></div>
+  <div class="vl" id="vl"><div class="spin"></div>Opening document…</div>
+  <iframe id="vf" title="Document viewer"></iframe></div></div>
 <div class="toast" id="toast"></div>
 <script>
 (function () {
@@ -124,12 +269,17 @@ a{color:inherit}
 const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
 const nrm = s => String(s || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+const REDUCE = matchMedia('(prefers-reduced-motion: reduce)').matches, FINE = matchMedia('(pointer:fine)').matches;
 const toast = m => { const t = $('toast'); t.textContent = m; t.classList.add('on'); clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove('on'), 2200); };
 const KICON = { 'Catalogue':'📘', 'Datasheet':'📄', 'Register map':'🧮', 'Programming guide':'⚙️', 'User manual':'📗', 'Software':'💾' };
 const BICON = { 'Panel Meters':'📟', 'Switchgear':'🔌', 'Final Distribution (FDP)':'🏠', 'Transfer Switch':'🔁', 'ACCL':'⚡', 'Prepaid & Smart Meters':'💳', 'EV Charger':'🚗', 'Nano VIP':'🧪', 'Software & Gateways':'🌐', 'Power Conditioning':'🛡️' };
+const KCOL = { 'Catalogue':['#0b5fb0','#36b6ff'], 'Datasheet':['#0b7a55','#2ee6c9'], 'Register map':['#5a3fd0','#a58bff'], 'Programming guide':['#b86a00','#ffc15a'], 'User manual':['#b02a43','#ff8aa0'], 'Software':['#3b4d63','#93a8c0'] };
+const kst = d => { const c = KCOL[d.k] || KCOL.Software; return `--c1:${c[0]};--c2:${c[1]}`; };
 const kcls = k => 'k-' + k.split(' ')[0];
+const MODES = ['glass', 'shelf', 'flow', 'list'];
 let L = null, TXT = null, ITEMS = null; const PRODW = new Set();
-const S = { b:'', k:'', q:'', shown:60 };
+let SV = 'glass'; try { SV = localStorage.getItem('dl_view') || 'glass'; } catch (e) {}
+const S = { b:'', k:'', q:'', shown:60, v: MODES.includes(SV) ? SV : 'glass' };
 
 // what people type for a document type
 const KWORDS = [
@@ -155,10 +305,20 @@ function prep() {
     d.hay = (' ' + [d.n, d.k, d.b, d.f.replace(/_[0-9a-f]{10}\.\w+$/, '').replace(/_/g, ' '), ...d.P.map(p => p.n + ' ' + p.s + ' ' + p.m.join(' '))].join(' ').toLowerCase().replace(/[^a-z0-9µ]+/g, ' ') + ' ');
   });
 }
+
+/* ---------- loading ---------- */
+function countUp() {
+  document.querySelectorAll('[data-n]').forEach(el => {
+    const n = +el.dataset.n, t0 = performance.now(), D = 1300, fmt = v => Math.round(v).toLocaleString('en-IN');
+    if (REDUCE) { el.textContent = fmt(n); return; }
+    (function tick(t) { const p = Math.min(1, (t - t0) / D), e = 1 - Math.pow(1 - p, 3); el.textContent = fmt(n * e); if (p < 1) requestAnimationFrame(tick); })(t0);
+  });
+}
 async function load() {
   const r = await fetch('/doclib.json', { cache:'no-cache' }); if (!r.ok) throw new Error('Document list could not be loaded');
   L = await r.json(); prep();
-  $('stats').innerHTML = [[L.docs.length, 'documents'], [L.products.length, 'product pages'], [L.docs.reduce((a, d) => a + (d.np || 0), 0).toLocaleString('en-IN'), 'pages read']].map(x => `<div class="stat"><b>${x[0]}</b><span>${x[1]}</span></div>`).join('');
+  $('stats').innerHTML = [[L.docs.length, 'documents'], [L.products.length, 'product pages'], [L.docs.reduce((a, d) => a + (d.np || 0), 0), 'pages read']].map(x => `<div class="stat"><b data-n="${x[0]}">0</b><span>${x[1]}</span></div>`).join('');
+  countUp();
   const opts = new Set(); L.products.forEach(p => { opts.add(p.n); p.m.forEach(m => opts.add(m)); });
   $('dl').innerHTML = [...opts].map(o => `<option value="${esc(o)}">`).join('');
   const q = new URLSearchParams(location.search).get('q'); if (q) { $('q').value = q; S.q = q; }
@@ -211,76 +371,245 @@ async function search(q) {
   return { list:list.filter(r => r.s >= top * 0.4), kinds, keys };
 }
 
-/* ---------- render ---------- */
+/* ---------- presentation helpers ---------- */
 const S3 = d => (L.s3 + encodeURI(d.f));
-function docRow(d, extra, best) {
-  const url = S3(d), pg = extra && extra.pg ? '#page=' + extra.pg : '';
-  const isPdf = /\.pdf$/i.test(d.f);
-  return `<div class="doc${best ? ' best' : ''}"><span class="kd ${kcls(d.k)}">${KICON[d.k] || ''} ${esc(d.k)}</span>
-    <div><div class="nm">${esc(d.n)}</div><div class="mt">${esc(d.P.map(p => p.n).filter((x, i, a) => a.indexOf(x) === i).join(' · '))}${d.np ? ' · ' + d.np + ' page' + (d.np > 1 ? 's' : '') : ''}${isPdf ? '' : ' · ' + esc(d.f.split('.').pop().toUpperCase()) + ' file'}</div>
-    ${extra ? `<div class="hit">p.${extra.pg} · “${esc(extra.ln.replace(/([✓✔ü]\s*)+/g, '✓ ').slice(0, 140))}”</div>` : ''}</div>
-    <div class="acts">${isPdf ? `<button class="ab pri" data-v="${d.i}" data-pg="${extra ? extra.pg : ''}">👁 View</button>` : ''}
-      <a class="ab" href="${url}" target="_blank" rel="noopener" download title="Opens the file; use Save in the viewer if the browser shows it">⬇ Download</a>
-      <button class="ab" data-c="${d.i}" title="Copy the link to send to a customer">🔗 Link</button>
-      <a class="ab wa" href="https://wa.me/?text=${encodeURIComponent(d.n + ' – Elmeasure ' + d.k + '\n' + url + pg)}" target="_blank" rel="noopener" title="Share on WhatsApp">🟢 WhatsApp</a></div></div>`;
+const isPdf = d => /\.pdf$/i.test(d.f);
+const prodNames = d => d.P.map(p => p.n).filter((x, i, a) => a.indexOf(x) === i).join(' · ');
+const metaTxt = d => prodNames(d) + (d.np ? ' · ' + d.np + ' page' + (d.np > 1 ? 's' : '') : '') + (isPdf(d) ? '' : ' · ' + d.f.split('.').pop().toUpperCase() + ' file');
+const hitHtml = x => x ? `<div class="hit">p.${x.pg} · “${esc(x.ln.replace(/([✓✔ü]\s*)+/g, '✓ ').slice(0, 140))}”</div>` : '';
+const hash = s => { let h = 0; for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0; return Math.abs(h); };
+let META = new Map(), VLIST = [], CF = { i:0, items:[] };
+function acts(d, x) {
+  const url = S3(d), pg = x && x.pg ? '#page=' + x.pg : '';
+  return (isPdf(d) ? `<button class="ab pri" data-v="${d.i}" data-pg="${x ? x.pg : ''}">👁 View</button>` : '') +
+    `<a class="ab" href="${url}" target="_blank" rel="noopener" download title="Opens the file; use Save in the viewer if the browser shows it">⬇ Download</a>` +
+    `<button class="ab" data-c="${d.i}" title="Copy the link to send to a customer">🔗 Link</button>` +
+    `<a class="ab wa" href="https://wa.me/?text=${encodeURIComponent(d.n + ' – Elmeasure ' + d.k + '\n' + url + pg)}" target="_blank" rel="noopener" title="Share on WhatsApp">🟢 WhatsApp</a>`;
 }
+const dly = i => `--d:${Math.min(i, 14) * 45}ms`;
+function listRow(x, i) {
+  const d = x.d;
+  return `<div class="doc rv${x.best ? ' best' : ''}" style="${kst(d)};${dly(i)}"><span class="kd ${kcls(d.k)}">${KICON[d.k] || ''} ${esc(d.k)}</span>
+    <div><div class="nm">${esc(d.n)}</div><div class="mt">${esc(metaTxt(d))}</div>${hitHtml(x.hit)}</div>
+    <div class="acts">${acts(d, x.hit)}</div></div>`;
+}
+function glassCard(x, i) {
+  const d = x.d;
+  return `<article class="gc rv${x.best ? ' best' : ''}" style="${kst(d)};${dly(i)}">
+    <div class="cv"><span class="kd2">${esc(d.k)}</span>${x.best ? '<span class="bm">★ Best match</span>' : ''}<span class="ic">${KICON[d.k] || '📄'}</span><span class="shine"></span></div>
+    <div class="gb"><div class="nm">${esc(d.n)}</div><div class="mt">${esc(metaTxt(d))}</div>${hitHtml(x.hit)}</div>
+    <div class="acts">${acts(d, x.hit)}</div></article>`;
+}
+function spine(x, i) {
+  const d = x.d, nm = d.n.length > 34 ? d.n.slice(0, 33) + '…' : d.n, h = 225 + (hash(d.n) % 60);
+  return `<button class="bk rv${x.best ? ' best' : ''}" style="${kst(d)};--h:${h}px;${dly(i)}" data-s="${d.i}" title="${esc(d.n)}"><span class="si">${KICON[d.k] || '📄'}</span><span class="st">${esc(nm)}</span><span class="sk2">${esc(d.k)}</span></button>`;
+}
+const shelfHtml = items => `<div class="shw"><div class="shelf">${items.map(spine).join('')}</div><div class="plank"></div><div class="pkw"><div></div></div></div>`;
+function bodyHtml(mode, items, flat) {
+  if (mode === 'glass') return `<div class="gg${flat ? ' flatg' : ''}">${items.map(glassCard).join('')}</div>`;
+  if (mode === 'shelf') { if (!flat) return shelfHtml(items); let h = ''; for (let i = 0; i < items.length; i += 14) h += shelfHtml(items.slice(i, i + 14)); return `<div class="prod fl" style="margin-top:14px">${h}<div class="hint">Click a book to pull it out · open, download or share from the panel</div></div>`; }
+  return `<div class="${flat ? 'prod' : ''}">${items.map(listRow).join('')}</div>`;
+}
+/* ---------- coverflow ---------- */
+function cfHtml(items) {
+  CF.items = items.slice(0, 160); CF.i = Math.min(CF.i, Math.max(0, CF.items.length - 1));
+  return `<div class="cfw"><div class="cf" id="cf"><button class="cfa l" data-cfa="-1" aria-label="Previous">‹</button><button class="cfa r" data-cfa="1" aria-label="Next">›</button>` +
+    CF.items.map((x, i) => { const d = x.d; return `<div class="cv3" data-cf="${i}" style="${kst(d)}"><span class="c-k">${esc(d.k)}</span><span class="c-i">${KICON[d.k] || '📄'}</span><span class="c-n">${esc(d.n)}</span><span class="c-p">${esc(d.P[0] ? d.P[0].n : '')}${d.np ? ' · ' + d.np + ' pg' : ''}</span></div>`; }).join('') +
+    `</div><div class="cfi" id="cfi"></div><div class="dots" id="dots"></div></div>`;
+}
+function cfLayout(swap) {
+  const cf = $('cf'); if (!cf) return;
+  const n = CF.items.length, W = cf.clientWidth, gap = W < 560 ? 70 : 128;
+  cf.querySelectorAll('.cv3').forEach((el, i) => {
+    const o = i - CF.i, a = Math.abs(o), s = Math.sign(o), show = a <= 6;
+    el.classList.toggle('act', o === 0);
+    el.style.transform = `translate(-50%,-50%) translateX(${o ? s * (gap * 1.15 + (a - 1) * gap * .62) : 0}px) translateZ(${-Math.min(a, 6) * 80 - (a ? 60 : 0)}px) rotateY(${o ? -s * 50 : 0}deg)`;
+    el.style.zIndex = 100 - a; el.style.opacity = show ? Math.max(.25, 1 - a * .14) : 0; el.style.pointerEvents = show ? 'auto' : 'none'; el.style.filter = o ? 'brightness(.72)' : 'none';
+  });
+  const x = CF.items[CF.i]; if (!x) return; const d = x.d, ci = $('cfi');
+  ci.innerHTML = `<h4>${esc(d.n)}</h4><small>${esc(d.k)} · ${esc(metaTxt(d))} · ${CF.i + 1} of ${n}</small>${hitHtml(x.hit)}<div class="acts">${acts(d, x.hit)}</div>`;
+  if (swap && !REDUCE) { ci.classList.remove('swap'); void ci.offsetWidth; ci.classList.add('swap'); }
+  const dots = $('dots'), from = Math.max(0, Math.min(CF.i - 6, n - 13)), cnt = Math.min(13, n);
+  dots.innerHTML = Array.from({ length: cnt }, (_, k) => `<i class="${from + k === CF.i ? 'on' : ''}"></i>`).join('');
+}
+function cfStep(dl) { const n = CF.items.length; const ni = Math.max(0, Math.min(n - 1, CF.i + dl)); if (ni !== CF.i) { CF.i = ni; cfLayout(true); } }
+function cfInit() {
+  const cf = $('cf'); if (!cf) return; cfLayout(); let sx = null, moved = false;
+  cf.addEventListener('pointerdown', e => { sx = e.clientX; moved = false; });
+  cf.addEventListener('pointermove', e => { if (sx == null) return; const dx = e.clientX - sx; if (Math.abs(dx) > 60) { cfStep(dx < 0 ? 1 : -1); sx = e.clientX; moved = true; cf.dataset.drag = 1; } });
+  const up = () => { sx = null; setTimeout(() => { delete cf.dataset.drag; }, 60); }; cf.addEventListener('pointerup', up); cf.addEventListener('pointerleave', up);
+  let wl = 0; cf.addEventListener('wheel', e => { if (Math.abs(e.deltaX) > Math.abs(e.deltaY) || e.shiftKey) { e.preventDefault(); const t = Date.now(); if (t - wl > 140) { wl = t; cfStep((e.deltaX || e.deltaY) > 0 ? 1 : -1); } } }, { passive:false });
+}
+/* ---------- chips ---------- */
 function chips(pool) {
   const cb = {}, ck = {}; pool.forEach(d => { if (!S.k || d.k === S.k) cb[d.b] = (cb[d.b] || 0) + 1; if (!S.b || d.b === S.b) ck[d.k] = (ck[d.k] || 0) + 1; });
-  $('cb').innerHTML = `<button class="chip${S.b ? '' : ' on'}" data-b="">All <i>${Object.values(cb).reduce((a, b) => a + b, 0)}</i></button>` +
-    L.baskets.map(b => `<button class="chip${S.b === b ? ' on' : ''}${cb[b] ? '' : ' off'}" data-b="${esc(b)}">${BICON[b] || ''} ${esc(b)} <i>${cb[b] || 0}</i></button>`).join('');
-  $('ck').innerHTML = `<button class="chip${S.k ? '' : ' on'}" data-k="">All <i>${Object.values(ck).reduce((a, b) => a + b, 0)}</i></button>` +
-    L.kinds.map(k => `<button class="chip${S.k === k ? ' on' : ''}${ck[k] ? '' : ' off'}" data-k="${esc(k)}">${KICON[k]} ${esc(k)} <i>${ck[k] || 0}</i></button>`).join('');
+  let n = 0; const st = () => `style="--i:${n++}"`;
+  $('cb').innerHTML = `<button class="chip${S.b ? '' : ' on'}" data-b="" ${st()}>All <i>${Object.values(cb).reduce((a, b) => a + b, 0)}</i></button>` +
+    L.baskets.map(b => `<button class="chip${S.b === b ? ' on' : ''}${cb[b] ? '' : ' off'}" data-b="${esc(b)}" ${st()}>${BICON[b] || ''} ${esc(b)} <i>${cb[b] || 0}</i></button>`).join('');
+  $('ck').innerHTML = `<button class="chip${S.k ? '' : ' on'}" data-k="" ${st()}>All <i>${Object.values(ck).reduce((a, b) => a + b, 0)}</i></button>` +
+    L.kinds.map(k => `<button class="chip${S.k === k ? ' on' : ''}${ck[k] ? '' : ' off'}" data-k="${esc(k)}" ${st()}>${KICON[k]} ${esc(k)} <i>${ck[k] || 0}</i></button>`).join('');
+  if (chips.done) document.querySelectorAll('.chips').forEach(c => c.classList.remove('first')); chips.done = true;
+}
+/* ---------- render ---------- */
+let IO = null;
+function reveal() {
+  const els = document.querySelectorAll('#out .rv:not(.in)');
+  if (REDUCE || !('IntersectionObserver' in window)) { els.forEach(e => e.classList.add('in')); return; }
+  if (!IO) IO = new IntersectionObserver(es => es.forEach(en => { if (en.isIntersecting) { en.target.classList.add('in'); IO.unobserve(en.target); } }), { rootMargin:'0px 0px -6% 0px' });
+  els.forEach(e => IO.observe(e));
 }
 async function render() {
   if (!L) return;
   const tag = ++render.n; document.body.classList.toggle('searching', !!S.q.trim());
+  let all, groups = null, more = '';
   if (S.q.trim()) {
     const R = await search(S.q.trim()); if (tag !== render.n) return;
     chips(R.list.map(r => r.d));
     const list = R.list.filter(r => (!S.b || r.d.b === S.b) && (!S.k || r.d.k === S.k));
     $('info').innerHTML = list.length ? `<span><b>${list.length}</b> document${list.length > 1 ? 's' : ''} for “${esc(S.q)}”${R.kinds.size ? ' · looking for <b>' + esc([...R.kinds].join(', ')) + '</b>' : ''}${TXT ? '' : ' · reading text inside PDFs…'}</span><span class="sp"></span>` : '';
-    if (!list.length) { $('out').innerHTML = `<div class="empty">Nothing found for “${esc(S.q)}”. Try the model only (“LG 6435”), the product (“ATS”), or clear the basket/type filters.</div>`; return; }
-    const top = list.slice(0, S.shown);
-    $('out').innerHTML = `<div class="prod">` + top.map((r, i) => docRow(r.d, r.hit, i === 0 && r.s >= 10)).join('') + `</div>` +
-      (list.length > top.length ? `<button class="more" id="more">Show ${Math.min(60, list.length - top.length)} more</button>` : '');
-    return;
+    if (!list.length) { $('out').innerHTML = `<div class="empty"><span class="big">🔎</span>Nothing found for “${esc(S.q)}”. Try the model only (“LG 6435”), the product (“ATS”), or clear the basket/type filters.</div>`; VLIST = []; return; }
+    all = list.map((r, i) => ({ d:r.d, hit:r.hit, best:i === 0 && r.s >= 10 }));
+    if (S.v !== 'flow') { const top = all.slice(0, S.shown); if (all.length > top.length) more = `<button class="more" id="more">Show ${Math.min(60, all.length - top.length)} more</button>`; all = top; }
+  } else {
+    chips(L.docs);
+    const docs = L.docs.filter(d => (!S.b || d.b === S.b) && (!S.k || d.k === S.k));
+    $('info').innerHTML = `<span><b>${docs.length}</b> documents${S.b ? ' in <b>' + esc(S.b) + '</b>' : ''}${S.k ? ' · <b>' + esc(S.k) + '</b>' : ''}${S.v === 'flow' ? '' : ' · grouped by product page'}</span>`;
+    all = docs.map(d => ({ d }));
+    if (S.v !== 'flow') { groups = new Map(); docs.forEach(d => { const p = d.P[0]; const bk = groups.get(p.b) || groups.set(p.b, new Map()).get(p.b); (bk.get(p) || bk.set(p, []).get(p)).push({ d }); }); }
+    if (!docs.length) { $('out').innerHTML = `<div class="empty"><span class="big">📭</span>No documents for this filter.</div>`; VLIST = []; return; }
   }
-  chips(L.docs);
-  const docs = L.docs.filter(d => (!S.b || d.b === S.b) && (!S.k || d.k === S.k));
-  $('info').innerHTML = `<span><b>${docs.length}</b> documents${S.b ? ' in <b>' + esc(S.b) + '</b>' : ''}${S.k ? ' · <b>' + esc(S.k) + '</b>' : ''} · grouped by product page</span>`;
-  let html = '', curB = '';
-  const byP = new Map(); docs.forEach(d => { const p = d.P[0]; (byP.get(p) || byP.set(p, []).get(p)).push(d); });
-  byP.forEach((ds, p) => {
-    if (p.b !== curB) { if (curB) html += '</div>'; curB = p.b; html += `<div class="grp"><h3>${BICON[p.b] || ''} ${esc(p.b)}</h3>`; }
-    html += `<div class="prod"><div class="ph"><b>${esc(p.n)}</b><span class="s">${esc(p.s)}</span><span class="sp"></span><a href="https://www.elmeasure.com${esc(p.p)}" target="_blank" rel="noopener">elmeasure.com ↗</a></div>` +
-      (p.m.length ? `<div class="ms">Models: ${esc(p.m.slice(0, 14).join(', '))}${p.m.length > 14 ? ' …' : ''}</div>` : '') + ds.map(d => docRow(d)).join('') + `</div>`;
-  });
-  $('out').innerHTML = (html ? html + '</div>' : '') || `<div class="empty">No documents for this filter.</div>`;
+  META = new Map(all.map(x => [x.d.i, x])); VLIST = all.filter(x => isPdf(x.d)).map(x => x.d.i);
+  let html = '';
+  if (S.v === 'flow') html = cfHtml(all);
+  else if (groups) {
+    groups.forEach((prods, b) => {
+      html += `<div class="grp"><h3 class="rv">${BICON[b] || ''} ${esc(b)}</h3>`;
+      prods.forEach((items, p) => {
+        html += `<div class="prod rv"><div class="ph"><b>${esc(p.n)}</b><span class="s">${esc(p.s)}</span><span class="sp"></span><a href="https://www.elmeasure.com${esc(p.p)}" target="_blank" rel="noopener">elmeasure.com ↗</a></div>` +
+          (p.m.length ? `<div class="ms">Models: ${esc(p.m.slice(0, 14).join(', '))}${p.m.length > 14 ? ' …' : ''}</div>` : '') + bodyHtml(S.v, items, false) + `</div>`;
+      });
+      html += '</div>';
+    });
+  } else html = bodyHtml(S.v, all, true);
+  const o = $('out'); o.innerHTML = html + more;
+  if (S.v === 'flow') cfInit();
+  reveal(); movePill();
 }
 render.n = 0;
-
-/* ---------- viewer ---------- */
-function view(i, pg) {
-  const d = L.docs[i], url = S3(d) + (pg ? '#page=' + pg : '');
-  $('vt').textContent = d.n; $('vm').textContent = d.k + ' · ' + d.P[0].n + (pg ? ' · page ' + pg : '');
-  $('vf').src = url; $('vo').href = url; $('vd').href = S3(d); $('vc').dataset.c = i; $('vw').classList.add('on');
+/* ---------- view switcher ---------- */
+function movePill() {
+  const on = document.querySelector('#seg button[data-m="' + S.v + '"]'), p = $('pill'); if (!on) return;
+  document.querySelectorAll('#seg button').forEach(b => b.classList.toggle('on', b === on));
+  p.style.width = on.offsetWidth + 'px'; p.style.transform = `translateX(${on.offsetLeft}px)`;
 }
+function setMode(m) { if (m === S.v) return; S.v = m; S.shown = 60; try { localStorage.setItem('dl_view', m); } catch (e) {} movePill(); const r = render(); if (m !== 'glass' && m !== 'list') Promise.resolve(r).then(() => { const bar = document.querySelector('.bar2'); window.scrollTo({ top: bar.getBoundingClientRect().top + window.scrollY - 8, behavior: REDUCE ? 'auto' : 'smooth' }); }); }
+/* ---------- viewer (expands out of the card you clicked) ---------- */
+let VFROM = null, VCLOSE = 0, VPOS = -1;
+function vFill(i, pg) {
+  const d = L.docs[i], url = S3(d) + (pg ? '#page=' + pg : ''), x = META.get(i);
+  $('vt').textContent = d.n; $('vm').textContent = d.k + ' · ' + d.P[0].n + (pg ? ' · page ' + pg : '');
+  $('vo').href = url; $('vd').href = S3(d); $('vc').dataset.c = i;
+  VPOS = VLIST.indexOf(i); $('vcn').textContent = VPOS >= 0 ? (VPOS + 1) + ' / ' + VLIST.length : '';
+  $('vpv').style.visibility = $('vnx').style.visibility = VLIST.length > 1 && VPOS >= 0 ? 'visible' : 'hidden';
+  const vl = $('vl'), pr = $('vpr'); vl.classList.add('on'); pr.className = 'vprog'; void pr.offsetWidth; pr.classList.add('go');
+  const f = $('vf'), fin = () => { vl.classList.remove('on'); pr.className = 'vprog done'; };
+  f.onload = fin; clearTimeout(vFill.t); vFill.t = setTimeout(fin, 9000); f.src = url;
+}
+function view(i, pg, from) {
+  const vw = $('vw'), box = $('vbox'); clearTimeout(VCLOSE);
+  if (from) VFROM = from;
+  vFill(i, pg);
+  if (vw.classList.contains('on') && vw.classList.contains('show')) return;
+  vw.classList.add('on'); box.style.transition = 'none';
+  const b = box.getBoundingClientRect();
+  if (VFROM && !REDUCE) { const r = VFROM.getBoundingClientRect(); box.style.transform = `translate(${r.left - b.left}px,${r.top - b.top}px) scale(${Math.max(.05, r.width / b.width)},${Math.max(.05, r.height / b.height)})`; box.style.opacity = '.3'; }
+  else { box.style.transform = 'translateY(30px) scale(.96)'; box.style.opacity = '0'; }
+  void box.offsetWidth; box.style.transition = '';
+  requestAnimationFrame(() => { vw.classList.add('show'); box.style.transform = ''; box.style.opacity = ''; });
+}
+function closeView() {
+  const vw = $('vw'), box = $('vbox'); if (!vw.classList.contains('on')) return;
+  vw.classList.remove('show');
+  if (VFROM && document.body.contains(VFROM) && !REDUCE) { const r = VFROM.getBoundingClientRect(), b = box.getBoundingClientRect(); box.style.transform = `translate(${r.left - b.left}px,${r.top - b.top}px) scale(${Math.max(.05, r.width / b.width)},${Math.max(.05, r.height / b.height)})`; box.style.opacity = '0'; }
+  else { box.style.transform = 'translateY(24px) scale(.97)'; box.style.opacity = '0'; }
+  VCLOSE = setTimeout(() => { vw.classList.remove('on'); box.style.transform = ''; box.style.opacity = ''; $('vf').src = 'about:blank'; $('vl').classList.remove('on'); }, 460);
+}
+const vStep = dl => { if (VPOS < 0 || VLIST.length < 2) return; const i = VLIST[(VPOS + dl + VLIST.length) % VLIST.length], x = META.get(i); vFill(i, x && x.hit ? x.hit.pg : ''); };
 const copy = i => { const u = S3(L.docs[i]); (navigator.clipboard ? navigator.clipboard.writeText(u) : Promise.reject()).then(() => toast('Link copied'), () => { prompt('Copy this link', u); }); };
+/* ---------- book spines: pull out + detail panel ---------- */
+function pickSpine(btn) {
+  const w = btn.closest('.shw'), i = +btn.dataset.s, pk = w.querySelector('.pkw'), was = btn.classList.contains('sel');
+  w.querySelectorAll('.bk.sel').forEach(s => s.classList.remove('sel'));
+  if (was) { pk.classList.remove('on'); return; }
+  btn.classList.add('sel'); const d = L.docs[i], x = META.get(i);
+  pk.firstElementChild.innerHTML = `<div class="pk" style="${kst(d)}"><span class="pi">${KICON[d.k] || '📄'}</span><div class="pt"><b>${esc(d.n)}</b><small>${esc(d.k)} · ${esc(metaTxt(d))}</small>${hitHtml(x && x.hit)}</div><div class="acts">${acts(d, x && x.hit)}</div></div>`;
+  pk.classList.add('on'); btn.scrollIntoView({ block:'nearest', inline:'center', behavior: REDUCE ? 'auto' : 'smooth' });
+}
+/* ---------- events ---------- */
 document.addEventListener('click', e => {
-  const v = e.target.closest('[data-v]'); if (v) { view(+v.dataset.v, v.dataset.pg); return; }
+  const v = e.target.closest('[data-v]'); if (v) { view(+v.dataset.v, v.dataset.pg, v.closest('.gc,.doc,.pk,.cfw') || v); return; }
   const c = e.target.closest('[data-c]'); if (c) { copy(+c.dataset.c); return; }
+  const m = e.target.closest('[data-m]'); if (m) { setMode(m.dataset.m); return; }
+  const sp = e.target.closest('[data-s]'); if (sp) { pickSpine(sp); return; }
+  const ca = e.target.closest('[data-cfa]'); if (ca) { cfStep(+ca.dataset.cfa); return; }
+  const cv = e.target.closest('[data-cf]'); if (cv) { if ($('cf') && $('cf').dataset.drag) return; const i = +cv.dataset.cf; if (i !== CF.i) { CF.i = i; cfLayout(true); } else { const d = CF.items[i].d; if (isPdf(d)) view(d.i, CF.items[i].hit ? CF.items[i].hit.pg : '', cv); } return; }
   const b = e.target.closest('[data-b]'); if (b) { S.b = b.dataset.b; S.shown = 60; render(); return; }
   const k = e.target.closest('[data-k]'); if (k) { S.k = k.dataset.k; S.shown = 60; render(); return; }
-  const t = e.target.closest('.tip'); if (t) { $('q').value = t.textContent; S.q = t.textContent; S.b = S.k = ''; S.shown = 60; render(); return; }
+  const t = e.target.closest('.tip'); if (t) { $('q').value = t.textContent; S.q = t.textContent; S.b = S.k = ''; S.shown = 60; render(); window.scrollTo({ top:0, behavior:'smooth' }); return; }
   if (e.target.id === 'more') { S.shown += 60; render(); }
 });
-$('vx').onclick = () => { $('vw').classList.remove('on'); $('vf').src = 'about:blank'; };
-$('vw').onclick = e => { if (e.target.id === 'vw') $('vx').onclick(); };
-document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('vw').classList.contains('on')) $('vx').onclick(); });
+$('vx').onclick = closeView; $('vbd').onclick = closeView;
+$('vpv').onclick = () => vStep(-1); $('vnx').onclick = () => vStep(1);
+document.addEventListener('keydown', e => {
+  const open = $('vw').classList.contains('on');
+  if (e.key === 'Escape' && open) { closeView(); return; }
+  if (open) { if (e.key === 'ArrowLeft') vStep(-1); else if (e.key === 'ArrowRight') vStep(1); return; }
+  if (/INPUT|TEXTAREA/.test((document.activeElement || {}).tagName || '')) return;
+  if (S.v === 'flow') { if (e.key === 'ArrowLeft') cfStep(-1); else if (e.key === 'ArrowRight') cfStep(1); else if (e.key === 'Enter') { const x = CF.items[CF.i]; if (x && isPdf(x.d)) view(x.d.i, x.hit ? x.hit.pg : '', document.querySelector('.cv3.act')); } }
+  if (e.key === '/') { e.preventDefault(); $('q').focus(); }
+});
 $('sform').onsubmit = e => { e.preventDefault(); S.q = $('q').value; S.shown = 60; render(); };
 let deb; $('q').oninput = () => { clearTimeout(deb); deb = setTimeout(() => { S.q = $('q').value; S.shown = 60; render(); }, 280); };
 $('clr').onclick = () => { $('q').value = ''; S.q = ''; S.b = S.k = ''; render(); $('q').focus(); };
-load().catch(e => { $('out').innerHTML = `<div class="empty">${esc(e.message)}</div>`; });
+window.addEventListener('resize', () => { movePill(); cfLayout(); });
+/* 3-D tilt + light that follows the cursor on glass cards */
+if (FINE && !REDUCE) {
+  let cur = null; const rst = el => { if (el) { el.style.setProperty('--rx', '0deg'); el.style.setProperty('--ry', '0deg'); } };
+  document.addEventListener('pointermove', e => {
+    document.body.style.setProperty('--bx', (e.clientX / innerWidth * 100).toFixed(1) + '%'); document.body.style.setProperty('--by', (e.clientY / innerHeight * 100).toFixed(1) + '%');
+    const g = e.target.closest && e.target.closest('.gc'); if (g !== cur) { rst(cur); cur = g; } if (!g) return;
+    const r = g.getBoundingClientRect(), px = (e.clientX - r.left) / r.width, py = (e.clientY - r.top) / r.height;
+    g.style.setProperty('--ry', ((px - .5) * 12).toFixed(2) + 'deg'); g.style.setProperty('--rx', ((.5 - py) * 10).toFixed(2) + 'deg');
+    g.style.setProperty('--mx', (px * 100).toFixed(1) + '%'); g.style.setProperty('--my', (py * 100).toFixed(1) + '%');
+  });
+  document.addEventListener('pointerleave', () => { rst(cur); cur = null; });
+}
+/* hero: title letters + drifting network of dots that react to the cursor */
+(function hero() {
+  const h = $('h1'); h.innerHTML = [...'Doc Library'].map((c, i) => `<span style="animation-delay:${.05 + i * .045}s">${c === ' ' ? '&nbsp;' : c}</span>`).join('');
+  if (REDUCE) return;
+  const c = $('pc'), x = c.getContext('2d'), hero = $('hero'); let w, ht, P = [], mx = -999, my = -999, vis = true, dpr = Math.min(2, devicePixelRatio || 1);
+  const fit = () => { w = hero.clientWidth; ht = hero.clientHeight; c.width = w * dpr; c.height = ht * dpr; x.setTransform(dpr, 0, 0, dpr, 0, 0); const n = Math.round(w * ht / 9000) + 14; P = Array.from({ length:n }, () => ({ x:Math.random() * w, y:Math.random() * ht, vx:(Math.random() - .5) * .35, vy:(Math.random() - .5) * .35, r:Math.random() * 1.6 + .8 })); };
+  fit(); window.addEventListener('resize', fit);
+  hero.addEventListener('pointermove', e => { const r = hero.getBoundingClientRect(); mx = e.clientX - r.left; my = e.clientY - r.top; }); hero.addEventListener('pointerleave', () => { mx = my = -999; });
+  if ('IntersectionObserver' in window) new IntersectionObserver(es => { vis = es[0].isIntersecting; }).observe(hero);
+  (function frame() {
+    requestAnimationFrame(frame); if (!vis || document.hidden) return; x.clearRect(0, 0, w, ht);
+    P.forEach(p => { p.x += p.vx; p.y += p.vy; if (p.x < 0 || p.x > w) p.vx *= -1; if (p.y < 0 || p.y > ht) p.vy *= -1;
+      const dx = p.x - mx, dy = p.y - my, d2 = dx * dx + dy * dy; if (d2 < 9000) { const f = (1 - d2 / 9000) * .6; p.x += dx / Math.sqrt(d2 + 1) * f * 2; p.y += dy / Math.sqrt(d2 + 1) * f * 2; }
+      x.fillStyle = 'rgba(190,255,245,.8)'; x.beginPath(); x.arc(p.x, p.y, p.r, 0, 6.283); x.fill(); });
+    for (let i = 0; i < P.length; i++) for (let j = i + 1; j < P.length; j++) { const dx = P[i].x - P[j].x, dy = P[i].y - P[j].y, d = dx * dx + dy * dy; if (d < 8100) { x.strokeStyle = 'rgba(190,255,245,' + (.28 * (1 - d / 8100)).toFixed(3) + ')'; x.beginPath(); x.moveTo(P[i].x, P[i].y); x.lineTo(P[j].x, P[j].y); x.stroke(); } }
+  })();
+})();
+/* search box types example searches while it is idle */
+(function typer() {
+  if (REDUCE) return; const q = $('q'), EX = ['LG 6435 manual', 'EN 8400 modbus', 'ATS catalogue', 'prepaid register map', 'EDC 2150D wiring', 'MCCB datasheet', 'servo stabilizer', 'LG6435L10000'];
+  let ei = 0, ci = 0, dir = 1, wait = 12;
+  setInterval(() => { if (document.hidden || document.activeElement === q || q.value) return; if (wait > 0) { wait--; return; } const t = EX[ei]; ci += dir; q.placeholder = 'Search a model, cat code or easy name — e.g. “' + t.slice(0, ci) + '”';
+    if (dir === 1 && ci >= t.length) { dir = -1; wait = 16; } else if (dir === -1 && ci <= 0) { dir = 1; ei = (ei + 1) % EX.length; wait = 3; } }, 65);
+})();
+movePill();
+load().catch(e => { $('out').innerHTML = `<div class="empty"><span class="big">⚠️</span>${esc(e.message)}</div>`; });
 })();
 </script>
 </body></html>
