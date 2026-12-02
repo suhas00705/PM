@@ -471,7 +471,7 @@ tfoot td{position:sticky;bottom:0;background:#0b2942;color:#fff;font-weight:800;
     // "63A MCCB - 10 nos, 40A MCCB - 4 nos": also split after a quantity that ends a clause
     parts = [].concat(...parts.map(x => x.split(new RegExp('(?<=' + QW + ')\\s*,\\s*', 'i'))));
     // "400A ACB with shunt release": the accessory becomes its own line (same quantity unless it has one)
-    parts = [].concat(...parts.map(x => { let k = x.split(/\s+(?:with|along\s+with|c\/w|complete\s+with)\s+(?=(?:\d+\s*(?:nos?|pcs)\s+)?(?:shunt|under\s*-?\s*volt|uv\b|uvr|closing|aux|spreader|rotary|extended\s+rotary|motor|selector|add\s*-?\s*on|trip\s*alarm))/i); k = [].concat(...k.map((y, i) => y.split(/\s+(?:and|&|,)\s+(?=(?:shunt|under\s*-?\s*volt|uv\b|uvr|closing|aux|spreader|rotary|extended\s+rotary|motor|add\s*-?\s*on|trip\s*alarm))/i).map((z, j) => (i || j) ? '\u0001' + z : z))); return k; }));
+    parts = [].concat(...parts.map(x => { let k = x.split(/\s+(?:with|along\s+with|c\/w|complete\s+with)\s+(?=(?:\d+\s*(?:nos?|pcs)\s+)?(?:shunt|under\s*-?\s*volt|uv\b|uvr|closing|aux|spreader|rotary|roh|rom\b|extended\s+rotary|motor|selector|add\s*-?\s*on|trip\s*alarm))/i); k = [].concat(...k.map((y, i) => y.split(/\s+(?:and|&|,)\s+(?=(?:shunt|under\s*-?\s*volt|uv\b|uvr|closing|aux|spreader|rotary|roh|rom\b|extended\s+rotary|motor|add\s*-?\s*on|trip\s*alarm))/i).map((z, j) => (i || j) ? '\u0001' + z : z))); return k; }));
     const rows = [], aoa = []; let lastQ = 1;
     parts.map(x => { const inh = x.startsWith('\u0001'); x = clean(x.replace('\u0001', '')).replace(/^(?:also\s+(?:require|need)|we\s+(?:also\s+)?(?:need|require)|and|also|with|plus|require|need)\s+/i, '').replace(/^\(?(?:\d{1,3}|[a-z]|[ivx]{1,4})[).:]\s+/i, ''); return { x, inh }; }).filter(o => o.x.length > 2)
       .forEach(({ x, inh }) => { const m = x.match(QTY_RE); let qty = null, t = x;
@@ -486,6 +486,21 @@ tfoot td{position:sticky;bottom:0;background:#0b2942;color:#fff;font-weight:800;
   const kaOf = t => { const m = t.match(/(\d+(?:\.\d+)?)\s*kA/i); return m ? +m[1] : null; };
   const inlineQty = t => { const m = t.match(/[-:x×]\s*(\d+)\s*(?:nos?\.?|sets?|no'?s|pcs)\b/i) || t.match(/\b(\d+)\s*(?:nos?\.?|no'?s|sets?|pcs)\b/i); return m ? +m[1] : 1; };
   // returns [{dev, label, attrs..., q}]  (q = count inside this line, before the item / panel quantity)
+  // every accessory named in a line, each as its own item (ROH/ROM + spreader = 2 lines)
+  function accOf(t, q) {
+    const has = re => re.test(t), out = [];
+    if (has(/shunt\s*(trip|release)|\bST\b\s*coil/i)) out.push({ dev:'ACC', kind:'Shunt Release', label:'Shunt release', q });
+    if (has(/under\s*-?\s*volt(age)?\s*(release|trip)|\bUVR\b|\bUV\s*release/i)) out.push({ dev:'ACC', kind:'Under Voltage Release', label:'Under-voltage release', q });
+    if (has(/closing\s*(coil|release)/i)) out.push({ dev:'ACC', kind:'Closing Coil', label:'Closing coil', q });
+    if (has(/aux\w*\.?[^+&]*(\+|&|and)\s*(trip\s*alarm|TAC\b)/i)) out.push({ dev:'ACC', kind:'Auxiliary\\+Trip Alarm Contact', label:'Aux + trip alarm contact', q });
+    else {
+      if (has(/trip\s*alarm\s*contact/i)) out.push({ dev:'ACC', kind:'^Trip Alarm Contact', label:'Trip alarm contact', q });
+      if (has(/aux\w*\.?\s*contact(?!\s*block)/i) && !has(/contactor|switch|push\s*button|indicator/i)) out.push({ dev:'ACC', kind:'^Auxiliary Contact,', label:'Auxiliary contact', q });
+    }
+    if (has(/rotary\s*(operating\s*)?(handle|mechanism)|\bROH\s*M?\b|\bROM\b|extended\s*rotary|\brotary\b(?!\s*switch)/i) && !has(/rotary\s*switch/i)) out.push({ dev:'ACC', kind:'Rotary Handle', label:'Rotary handle', q });
+    if (has(/sprea?d(er|ers)\b/i)) out.push({ dev:'ACC', kind:'Spreader Terminals', label:'Spreader terminals', q });
+    return out;
+  }
   function extract(seg, idx) {
     let t = clean(seg); if (!t) return [];
     // long spec paragraphs: keep only the sentences that do not say "shall" (those are conditions, not items)
@@ -516,14 +531,11 @@ tfoot td{position:sticky;bottom:0;background:#0b2942;color:#fff;font-weight:800;
     if (has(/\bbus\s*-?\s*bar\b/i) && !has(/\b(MCCB|ACB|MCB)\b/)) return [{ dev:'not', label:'Busbar ' + (a ? a + 'A' : ''), q }];
     if (has(/indication\s*lamp|indicating\s*lamp|pilot\s*lamp/i)) return [{ dev:'not', label:'Phase indication lamps', q }];
     // accessories (matched to the breaker listed above them), overload relays, add-on blocks
-    if (has(/shunt\s*(trip|release)|\bST\b\s*coil/i)) return [{ dev:'ACC', kind:'Shunt Release', label:'Shunt release', q }];
-    if (has(/under\s*-?\s*volt(age)?\s*(release|trip)|\bUVR\b|\bUV\s*release/i)) return [{ dev:'ACC', kind:'Under Voltage Release', label:'Under-voltage release', q }];
-    if (has(/closing\s*(coil|release)/i)) return [{ dev:'ACC', kind:'Closing Coil', label:'Closing coil', q }];
-    if (has(/aux\w*\.?[^+&]*(\+|&|and)\s*(trip\s*alarm|TAC\b)/i)) return [{ dev:'ACC', kind:'Auxiliary\\+Trip Alarm Contact', label:'Aux + trip alarm contact', q }];
-    if (has(/trip\s*alarm\s*contact/i)) return [{ dev:'ACC', kind:'^Trip Alarm Contact', label:'Trip alarm contact', q }];
-    if (has(/aux\w*\.?\s*contact(?!\s*block)/i) && !has(/contactor|switch|push\s*button|indicator/i)) return [{ dev:'ACC', kind:'^Auxiliary Contact,', label:'Auxiliary contact', q }];
-    if (has(/sprea?d(er|ers)\b/i)) return [{ dev:'ACC', kind:'Spreader Terminals', label:'Spreader terminals', q }];
-    if (has(/rotary\s*(operating\s*)?handle|\bROM\b|extended\s*rotary/i)) return [{ dev:'ACC', kind:'Rotary Handle', label:'Rotary handle', q }];
+    // a breaker line that also asks for accessories ("250A MCCB with ROH & spreader"): the breaker, then one line per accessory
+    { const w = t.match(/^(.*?\b(?:MCCB|ACB|breaker)\b.*?)\s+(?:with|along\s+with|c\/w|complete\s+with|\+)\s+(.+)$/i);
+      if (w && accOf(w[2], q).length && !accOf(w[1], q).length) { const main = extract(w[1], idx).filter(c => c.dev !== 'not');
+        if (main.length) return main.concat(accOf(w[2], q)); } }
+    { const A = accOf(t, q); if (A.length) return A; }
     if (has(/overload\s*relay|\bO\/?L\s*relay|\bOLR\b|thermal\s*o\/?l/i)) { const r = t.match(/(\d+(?:\.\d+)?)\s*-\s*(\d+(?:\.\d+)?)\s*A/i);
       return [{ dev:'OLR', lo:r ? +r[1] : null, hi:r ? +r[2] : null, label:`Overload relay ${r ? r[1] + '-' + r[2] + 'A' : ''}`.trim(), q }]; }
     if (has(/add\s*-?\s*on|aux(iliary)?\.?\s*contact\s*block/i) && !has(/^\s*\d\s*N[OC]\s*contact\s*block/i)) { const c = t.match(/(\d)\s*NO\s*\+?\s*(\d)\s*NC/i);
@@ -903,7 +915,7 @@ function run(parts) {
     n += p.R.rows.length; if (!top.length) top = p.R.top || []; });
   const C = ENQ.consolidate({ lines, not, unk });
   S.lines = n; S.top = top;
-  S.parts = parts.map(p => ({ name:p.name, hdr:p.R.header, r0:p.r0 || 0, ncols:p.ncols || 0, aoa:p.aoa || null, qcol:p.R.cols ? p.R.cols.qty : -1 }));
+  S.parts = parts.map(p => ({ name:p.name, hdr:p.R.header, r0:p.r0 || 0, ncols:p.ncols || 0, aoa:p.aoa || null, qcol:p.R.cols ? p.R.cols.qty : -1, desc:p.R.cols && p.R.cols.desc >= 0 ? p.R.cols.desc : null }));
   S.groups = C.groups.map(g => ({ code:g.item ? g.item.catcode : '', keys:g.keys || [], need:g.need, qty:g.qty, unit:g.unit || 'Nos', conf:g.item ? g.conf : 'Not', alts:(g.alts || []).map(a => a.catcode), from:g.from, refs:g.refs || [] }));
   S.not = C.not; S.unk = C.unk.map(u => ({ ...u, refs:[{ sh:u.sh, ri:u.ri, q:u.qty }] }));
   // project / sender from the title rows
@@ -1062,19 +1074,27 @@ async function annotatedBlob() {
         const ws2 = wb.addWorksheet(copyName(wb.worksheets.map(w => w.name), pt.name), { properties:{ tabColor:{ argb:'FF2EE6C9' } } });
         // copy sheet 1 as it is: values (formulas kept), styles, widths, heights, merged cells
         (ws.columns || []).forEach((col, i) => { if (col && col.width) ws2.getColumn(i + 1).width = col.width; });
-        ws.eachRow({ includeEmpty:true }, (row, rn) => { const r2 = ws2.getRow(rn); if (row.height) r2.height = row.height;
+        // 02-Dec-2026 (user): a line with several picks (MCCB + ROH + spreader) gets one row per item: extra rows are inserted below it
+        const R = byRow(pt.name), xtra = []; R.forEach((e, ri) => { if (e.picks.length > 1) xtra.push([pt.r0 + ri + 1, e.picks.length - 1]); });
+        const shift = rn => xtra.reduce((a, [r, n]) => a + (r < rn ? n : 0), 0), moved = xtra.length > 0;
+        ws.eachRow({ includeEmpty:true }, (row, rn) => { const r2 = ws2.getRow(rn + shift(rn)); if (row.height) r2.height = row.height;
           row.eachCell({ includeEmpty:true }, (cell, cn) => { const c2 = r2.getCell(cn);
-            const v = cell.value; c2.value = v && typeof v === 'object' && (v.formula || v.sharedFormula) ? { formula:cell.formula, result:cell.result } : v;
+            const v = cell.value, isF = v && typeof v === 'object' && (v.formula || v.sharedFormula);
+            // rows were inserted: a formula would point at the wrong rows, so the copy keeps its value (sheet 1 keeps the formula)
+            c2.value = isF ? (moved ? (cell.result && typeof cell.result === 'object' ? null : cell.result) : { formula:cell.formula, result:cell.result }) : v;
             c2.style = JSON.parse(JSON.stringify(cell.style || {})); }); });
-        ((ws.model && ws.model.merges) || []).forEach(m => { try { ws2.mergeCells(m); } catch (e) {} });
+        ((ws.model && ws.model.merges) || []).forEach(m => { try {
+          ws2.mergeCells(moved ? m.replace(/([A-Z]+)(\d+)/g, (x, c, r) => c + (+r + shift(+r))) : m); } catch (e) {} });
         // our columns
         const c0 = Math.max(ws.columnCount, pt.ncols) + 1, hr = pt.r0 + Math.max(pt.hdr, 0) + 1;
         ADD_COLS.forEach((h, i) => styleHead(Object.assign(ws2.getCell(hr, c0 + i), { value:h })));
         [14, 16, 44, 11, 10, 14, 26].forEach((w, i) => { ws2.getColumn(c0 + i).width = w; });
-        byRow(pt.name).forEach((e, ri) => { const v = addCells(e), rn = pt.r0 + ri + 1;
-          v.forEach((x, i) => { const c = ws2.getCell(rn, c0 + i); c.value = x === '' ? null : x;
-            c.alignment = { vertical:'top', wrapText:true }; c.fill = { type:'pattern', pattern:'solid', fgColor:{ argb:e.picks.length ? 'FFEAF7F2' : 'FFFDEDED' } };
-            if (i === 3 || i === 5) c.numFmt = '#,##0'; }); });
+        R.forEach((e, ri) => { const r0 = pt.r0 + ri + 1, rn = r0 + shift(r0);
+          (e.picks.length > 1 ? e.picks.map((p, k) => ({ e:{ picks:[p], notes:k ? ['Extra item for the line above'] : e.notes }, at:rn + k, ex:k > 0 })) : [{ e, at:rn, ex:false }]).forEach(({ e:x, at, ex }) => {
+            addCells(x).forEach((v, i) => { const c = ws2.getCell(at, c0 + i); c.value = v === '' ? null : v;
+              c.alignment = { vertical:'top', wrapText:true }; c.fill = { type:'pattern', pattern:'solid', fgColor:{ argb:!x.picks.length ? 'FFFDEDED' : ex ? 'FFDDF0FB' : 'FFEAF7F2' } };
+              if (i === 3 || i === 5) c.numFmt = '#,##0'; });
+            if (ex) { const d = ws2.getCell(at, Math.max(1, pt.desc != null ? pt.desc + 1 : 2)); if (d.value == null) { d.value = '↳ ' + x.picks[0].o.desc; d.font = { italic:true, color:{ argb:'FF3C5A78' } }; } } }); });
         ws2.views = ws.views ? JSON.parse(JSON.stringify(ws.views)) : [];
       });
       return new Blob([await wb.xlsx.writeBuffer()], { type:XLMIME });
@@ -1091,7 +1111,13 @@ async function annotatedBlob() {
     const w = Math.max(pt.ncols, ...aoa.map(r => r.length)), hi = Math.max(pt.hdr, 0);
     aoa.forEach(r => { while (r.length < w) r.push(''); });
     if (aoa[hi]) aoa[hi].push(...ADD_COLS);
-    byRow(pt.name).forEach((e, ri) => { if (aoa[ri]) aoa[ri].push(...addCells(e)); });
+    const R = byRow(pt.name), out2 = [];
+    aoa.forEach((r, ri) => { const e = R.get(ri);
+      if (!e) { out2.push(r); return; }
+      if (e.picks.length <= 1) { out2.push(r.concat(addCells(e))); return; }
+      e.picks.forEach((p, k) => { const base = k ? Array.from({ length:w }, (_, c) => c === (pt.desc != null ? pt.desc : 1) ? '↳ ' + p.o.desc : '') : r;
+        out2.push(base.concat(addCells({ picks:[p], notes:k ? ['Extra item for the line above'] : e.notes }))); }); });
+    aoa = out2;
     const ws = XLSX.utils.aoa_to_sheet(aoa); ws['!cols'] = Array.from({ length:w }, (_, i) => ({ wch:Math.min(60, Math.max(6, ...aoa.slice(0, 200).map(r => String(r[i] == null ? '' : r[i]).split('\n')[0].length + 1))) })).concat([14, 16, 44, 11, 10, 14, 26].map(x => ({ wch:x })));
     XLSX.utils.book_append_sheet(out, ws, copyName(out.SheetNames, /^(PDF|Scan|Text)$/.test(pt.name) ? 'Enquiry' : pt.name));
   });
