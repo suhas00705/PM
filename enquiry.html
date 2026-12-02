@@ -494,14 +494,16 @@ tfoot td{position:sticky;bottom:0;background:#0b2942;color:#fff;font-weight:800;
     if (has(/shunt\s*(trip|release)|\bST\b\s*coil/i)) out.push({ dev:'ACC', kind:'Shunt Release', label:'Shunt release', q });
     if (has(/under\s*-?\s*volt(age)?\s*(release|trip)|\bUVR\b|\bUV\s*release/i)) out.push({ dev:'ACC', kind:'Under Voltage Release', label:'Under-voltage release', q });
     if (has(/closing\s*(coil|release)/i)) out.push({ dev:'ACC', kind:'Closing Coil', label:'Closing coil', q });
-    if (has(/aux\w*\.?[^+&]*(\+|&|and)\s*(trip\s*alarm|TAC\b)/i)) out.push({ dev:'ACC', kind:'Auxiliary\\+Trip Alarm Contact', label:'Aux + trip alarm contact', q });
+    if (has(/aux\w*\.?[^+&]*(\+|&|and)\s*(trip\s*(alarm|contacts?)|TAC\b)/i)) out.push({ dev:'ACC', kind:'Auxiliary\\+Trip Alarm Contact', label:'Aux + trip alarm contact', q });
     else {
-      if (has(/trip\s*alarm\s*contact/i)) out.push({ dev:'ACC', kind:'^Trip Alarm Contact', label:'Trip alarm contact', q });
+      if (has(/trip\s*(alarm\s*)?contact|\bTAC\b/i)) out.push({ dev:'ACC', kind:'^Trip Alarm Contact', label:'Trip alarm contact', q });
       if (has(/aux\w*\.?\s*contact(?!\s*block)/i) && !has(/contactor|switch|push\s*button|indicator/i)) out.push({ dev:'ACC', kind:'^Auxiliary Contact,', label:'Auxiliary contact', q });
     }
-    if (has(/rotary\s*(operating\s*)?(handle|mechanism)|\bROH\s*M?\b|\bROM\b|extended\s*rotary|\brotary\b(?!\s*switch)/i) && !has(/rotary\s*switch/i)) out.push({ dev:'ACC', kind:'Rotary Handle', label:'Rotary handle', q });
+    if ((has(/rotary\s*(operating\s*)?(handle|mechanism)|\bR\.?\s?O\.?\s?H\.?\s?M?\b|\bR\.?\s?H\.?\s?O\.?\s?M\.?\b|\bROM\b|extended\s*rotary|\brotary\b(?!\s*switch)/i) || (has(/\bRH\b/) && has(/MCCB|accessor/i))) && !has(/rotary\s*switch/i)) out.push({ dev:'ACC', kind:'Rotary Handle', label:'Rotary handle', q });
     if (has(/sprea?d(er|ers)\b/i)) out.push({ dev:'ACC', kind:'Spreader Terminals', label:'Spreader terminals', q });
-    return out;
+    // keep the order the customer wrote them in ("RHOM & Spreaders, Aux. & Trip Contacts")
+    const at = c => { const re = /Rotary/.test(c.kind) ? /rotary|\bR\.?\s?[HO]|\bRH\b/i : /Spreader/.test(c.kind) ? /sprea?d/i : /Auxiliary/.test(c.kind) ? /aux/i : /Trip/.test(c.kind) ? /trip|\bTAC\b/i : /Shunt/.test(c.kind) ? /shunt|\bST\b/i : /Under/.test(c.kind) ? /under|\bUV/i : /closing/i; const i = t.search(re); return i < 0 ? 999 : i; };
+    return out.sort((x, y) => at(x) - at(y));
   }
   function extract(seg, idx) {
     let t = clean(seg); if (!t) return [];
@@ -537,7 +539,11 @@ tfoot td{position:sticky;bottom:0;background:#0b2942;color:#fff;font-weight:800;
     { const w = t.match(/^(.*?\b(?:MCCB|ACB|breaker)\b.*?)\s+(?:with|along\s+with|c\/w|complete\s+with|\+)\s+(.+)$/i);
       if (w && accOf(w[2], q).length && !accOf(w[1], q).length) { const main = extract(w[1], idx).filter(c => c.dev !== 'not');
         if (main.length) return main.concat(accOf(w[2], q)); } }
-    { const A = accOf(t, q); if (A.length) return A; }
+    { const A = accOf(t, q);
+      // "400A FP MCCB Accessories : RHOM & Spreaders": each accessory is matched to the breaker named in its own line
+      if (A.length) { if (a && /MCCB|ACB|breaker/i.test(t)) A.forEach(c => { c.pspec = devOf(/\bACB\b/i.test(t) && !/MCCB/i.test(t) ? 'ACB' : 'MCCB', a, p || 3, ka, mp, q); }); return A; }
+      // an accessories line we cannot read must never become a breaker
+      if (/accessor/i.test(t) && /MCCB|ACB|breaker/i.test(t)) return [{ dev:'ACC', kind:'^$no-such-accessory', label:'MCCB accessory (not recognised): ' + t.slice(0, 60), q }]; }
     if (has(/overload\s*relay|\bO\/?L\s*relay|\bOLR\b|thermal\s*o\/?l/i)) { const r = t.match(/(\d+(?:\.\d+)?)\s*-\s*(\d+(?:\.\d+)?)\s*A/i);
       return [{ dev:'OLR', lo:r ? +r[1] : null, hi:r ? +r[2] : null, label:`Overload relay ${r ? r[1] + '-' + r[2] + 'A' : ''}`.trim(), q }]; }
     if (has(/add\s*-?\s*on|aux(iliary)?\.?\s*contact\s*block/i) && !has(/^\s*\d\s*N[OC]\s*contact\s*block/i)) { const c = t.match(/(\d)\s*NO\s*\+?\s*(\d)\s*NC/i);
@@ -698,7 +704,11 @@ tfoot td{position:sticky;bottom:0;background:#0b2942;color:#fff;font-weight:800;
     const emit = (comps, mult, unit, src) => comps.forEach(c => {
       const qty = (c.q || 1) * mult; if (!(qty > 0)) return;
       if (c.dev === 'not') { not.push({ label:c.label, qty, unit:'Nos', from:src, ri:RI }); return; }
-      let m = match(c, P, parent);
+      // accessory line that names its own breaker rating: use the breaker above if it is the same rating, else match that rating
+      let par = parent;
+      if (c.pspec) { const pi = parent && parent.item, d = pi ? String(pi.desc) : '', pa = +(d.match(/(\d+)\s*A/) || [])[1], pp = +(d.match(/(\d)\s*P(?:ole)?\b/i) || [])[1];
+        if (!(pi && pa === c.pspec.a && (!c.pspec.p || pp === c.pspec.p))) { const pm = match(c.pspec, P, null); par = { dev:c.pspec.dev, item:pm ? pm.best : null }; } }
+      let m = match(c, P, par);
       const lk = learnKey(c);                                   // a pick sales confirmed earlier wins
       if (P.learn && P.learn.has(lk) && P.byCode.has(norm(P.learn.get(lk)))) { const it = P.byCode.get(norm(P.learn.get(lk))); m = { best:it, alts:[it].concat(m ? m.alts : []), conf:'Learned' }; }
       if (/^(ACB|MCCB|CONTACTOR)$/.test(c.dev)) parent = { dev:c.dev, item:m ? m.best : null, cont:c.dev === 'CONTACTOR' };
