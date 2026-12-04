@@ -1,0 +1,307 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Competitor Analysis</title>
+<!-- Competitor Analysis (4-Dec-2026): Transfer Switch basket (motorised ATS, solenoid ATS, manual changeover) and ACCL.
+     Three views: Customer pitch (only facts where we lead or match), Reality check (every parameter, honest verdict)
+     and Design input (gaps across all brands, for product management). Data: /comp.json (every value has a source). -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+<style>
+:root{--ink:#0b2942;--ink2:#3c5a78;--mut:#6f88a3;--ocean:#005fa8;--sea:#0089b8;--mint:#2ee6c9;--line:#dbe7f3;--glass:rgba(255,255,255,.88);--win:#0f9d6b;--par:#6f88a3;--lose:#d64545;--unk:#b07d00}
+*{box-sizing:border-box}html,body{margin:0}
+body{font-family:'Calibri','Carlito','Segoe UI',sans-serif;color:var(--ink);font-size:14px;min-height:100vh;background:radial-gradient(900px 480px at 0% -10%,rgba(0,137,184,.20),transparent 60%),radial-gradient(800px 460px at 100% 0%,rgba(46,230,201,.18),transparent 55%),#eef5fb}
+.wrap{max-width:1500px;margin:0 auto;padding:16px}
+button{font-family:inherit;cursor:pointer}a{color:var(--ocean)}
+@keyframes rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@keyframes orb{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(-26px,18px) scale(1.15)}}
+@keyframes pulse{0%,100%{opacity:.5}50%{opacity:1}}
+.hero{position:relative;overflow:hidden;background:linear-gradient(110deg,#062a4a,#005fa8 55%,#0089b8);border-radius:18px;padding:18px 22px;color:#fff;box-shadow:0 12px 30px rgba(0,95,168,.25)}
+.hero:after{content:'';position:absolute;width:240px;height:240px;right:5%;top:-100px;border-radius:50%;background:radial-gradient(circle,rgba(0,255,220,.45),transparent 70%);animation:orb 7s ease-in-out infinite;pointer-events:none}
+.hero:before{content:'';position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.06) 1px,transparent 1px);background-size:22px 22px;pointer-events:none}
+.hero>*{position:relative;z-index:1}
+.top{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.logo{width:46px;height:46px;border-radius:14px;background:rgba(255,255,255,.16);display:grid;place-items:center;border:1px solid rgba(255,255,255,.35);font-size:24px}
+.hero h1{margin:0;font-size:24px}.hero .sub{margin:2px 0 0;color:#dff4ff;font-size:13.5px}.hero .sub:before{content:'\25CF  ';color:#5ff5dc;animation:pulse 1.6s infinite}
+.views{margin-left:auto;display:flex;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.35);border-radius:14px;padding:4px;gap:4px;flex-wrap:wrap}
+.views button{border:0;background:transparent;color:#dff4ff;font-weight:800;padding:9px 14px;border-radius:10px;font-size:13.5px}
+.views button.on{background:#fff;color:var(--ocean);box-shadow:0 4px 14px rgba(0,0,0,.18)}
+.fams{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.fam{border:1px solid rgba(255,255,255,.45);background:rgba(255,255,255,.12);color:#fff;border-radius:999px;padding:7px 14px;font-weight:800;font-size:13px}
+.fam.on{background:var(--mint);color:#03243a;border-color:transparent}
+.card{background:var(--glass);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.95);border-radius:16px;box-shadow:0 8px 24px rgba(11,41,66,.08);margin-top:14px;padding:14px 16px;animation:rise .45s both}
+.ctl{display:grid;grid-template-columns:260px 1fr auto;gap:16px;align-items:start}
+@media(max-width:900px){.ctl{grid-template-columns:1fr}}
+.lbl{font-size:11.5px;font-weight:800;color:var(--ink2);text-transform:uppercase;letter-spacing:.6px;margin:0 0 7px}
+select{font-family:inherit;font-size:14px;border:1px solid var(--line);border-radius:10px;padding:8px 10px;width:100%;color:var(--ink);background:#fff}
+.chips{display:flex;flex-wrap:wrap;gap:7px}
+.chip{border:1px solid var(--line);background:#fff;color:var(--ink2);border-radius:999px;padding:6px 12px;font-weight:700;font-size:13px;display:inline-flex;gap:6px;align-items:center}
+.chip.on{background:linear-gradient(110deg,#005fa8,#00a3a3);color:#fff;border-color:transparent}
+.chip.off{opacity:.45}
+.chip small{font-weight:600;opacity:.8}
+.acts{display:flex;flex-direction:column;gap:8px;min-width:210px}
+.btn{border:1px solid var(--line);background:#fff;color:var(--ocean);border-radius:10px;padding:9px 13px;font-weight:800;font-size:13px;display:inline-flex;gap:6px;align-items:center;justify-content:center}
+.btn.pri{background:linear-gradient(110deg,#005fa8,#00a3a3);color:#fff;border-color:transparent}
+.sw{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--ink2);font-weight:700}
+.sw input{width:16px;height:16px}
+/* hero product strip */
+.strip{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+.pc{border-radius:14px;padding:12px;background:#fff;border:1px solid var(--line);text-align:center;position:relative}
+.pc.ours{background:linear-gradient(160deg,#e9fbf6,#fff);border-color:#9be8d3}
+.pc img,.pc .ico{width:100%;height:110px;object-fit:contain;display:block;margin:0 auto 6px}
+.pc .ico{display:grid;place-items:center;font-size:44px;background:#f3f7fb;border-radius:10px}
+.pc b{display:block;font-size:14px}.pc span{font-size:12px;color:var(--mut)}
+.pc .score{margin-top:8px;display:flex;justify-content:center;gap:6px;flex-wrap:wrap}
+.pill{border-radius:999px;padding:2px 9px;font-size:12px;font-weight:800}
+.p-win{background:#e0f6ee;color:var(--win)}.p-par{background:#eef2f6;color:var(--par)}.p-lose{background:#fde8e8;color:var(--lose)}.p-unk{background:#fff5d9;color:var(--unk)}
+/* table */
+table{width:100%;border-collapse:separate;border-spacing:0;font-size:13.5px}
+th{position:sticky;top:0;background:#0b3d66;color:#fff;text-align:left;padding:10px;font-size:13px;z-index:1}
+th.ours{background:#007a68}
+td{padding:9px 10px;border-bottom:1px solid #e6eef6;vertical-align:top}
+tr.g td{background:#eaf3fb;color:var(--ocean);font-weight:800;text-transform:uppercase;font-size:12px;letter-spacing:.6px;padding:7px 10px}
+td.k{font-weight:700;color:var(--ink2);width:210px}
+td.o{background:#f2fcf8;font-weight:700}
+td .src{display:block;font-size:11px;color:var(--mut);margin-top:2px}
+.v{display:inline-block;margin-left:6px;border-radius:6px;padding:0 6px;font-size:11.5px;font-weight:800;vertical-align:1px}
+.v-w{background:#e0f6ee;color:var(--win)}.v-p{background:#eef2f6;color:var(--par)}.v-l{background:#fde8e8;color:var(--lose)}.v-u{background:#fff5d9;color:var(--unk)}
+.np{color:var(--mut);font-style:italic}
+.tw{overflow:auto;max-height:70vh;border-radius:12px;border:1px solid var(--line)}
+/* pitch cards */
+.why{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.wc{border-radius:14px;padding:14px;background:linear-gradient(150deg,#0b3d66,#005fa8);color:#fff}
+.wc b{font-size:15px;display:block;margin-bottom:4px}.wc span{color:#cfe9ff;font-size:13px}
+.gap{border-left:4px solid var(--lose);background:#fff;padding:10px 12px;border-radius:10px;margin-bottom:8px}
+.gap b{display:block}.gap span{font-size:13px;color:var(--ink2)}
+.lead{border-left:4px solid var(--win);background:#fff;padding:10px 12px;border-radius:10px;margin-bottom:8px}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:14px}@media(max-width:900px){.cols{grid-template-columns:1fr}}
+.h2{font-size:16px;font-weight:800;margin:0 0 10px;color:var(--ink)}
+.note{font-size:12.5px;color:var(--mut)}
+.verdict{font-size:15px;line-height:1.5;background:#fff;border-radius:12px;padding:12px 14px;border:1px solid var(--line)}
+.prio{display:inline-block;border-radius:6px;padding:1px 7px;font-size:11.5px;font-weight:800;margin-right:6px}
+.pr-h{background:#fde8e8;color:var(--lose)}.pr-m{background:#fff5d9;color:var(--unk)}.pr-l{background:#eef2f6;color:var(--par)}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#0b2942;color:#fff;border-radius:10px;padding:9px 16px;font-weight:700;opacity:0;transition:.3s;pointer-events:none}.toast.on{opacity:1}
+</style></head>
+<body><div class="wrap">
+<div class="hero">
+  <div class="top">
+    <div class="logo">⚔️</div>
+    <div><h1>Competitor Analysis</h1><p class="sub">Transfer switches &amp; ACCL · every value sourced from datasheets, price lists and our comparison sheets</p></div>
+    <div class="views" id="views">
+      <button data-v="pitch">🎯 Customer pitch</button><button data-v="real">🔍 Reality check</button><button data-v="design">🛠 Design input</button>
+    </div>
+  </div>
+  <div class="fams" id="fams"></div>
+</div>
+<div class="card">
+  <div class="ctl">
+    <div><p class="lbl">Our variant</p><select id="var"></select><p class="note" id="ourName" style="margin:6px 0 0"></p></div>
+    <div><p class="lbl">Compare with</p><div class="chips" id="cmp"></div><p class="note" style="margin:6px 0 0">Faded = that range does not cover the selected rating.</p></div>
+    <div class="acts">
+      <label class="sw"><input type="checkbox" id="mask"> Mask competitor names</label>
+      <button class="btn pri" id="pdfPitch">⬇ Customer pitch PDF</button>
+      <button class="btn" id="pdfReal">⬇ Internal reality PDF</button>
+      <button class="btn" id="csv">⬇ Design-input Excel (CSV)</button>
+    </div>
+  </div>
+</div>
+<div id="out"></div>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+(function () {
+'use strict';
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
+const toast = m => { const t = $('toast'); t.textContent = m; t.classList.add('on'); clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove('on'), 2400); };
+let D = null; const IMG = {};
+const S = { view:'pitch', fam:0, A:null, sel:new Set(), mask:false };
+const MASKED = { 'Socomec':'Brand S', 'Lauritz Knudsen':'Brand L', 'Schneider Electric':'Brand E', 'ABB':'Brand A', 'Siemens':'Brand M', 'Hager':'Brand H', 'Havells':'Brand V', 'C&S Electric':'Brand C', 'Prok':'Brand P', 'L&K':'Brand L', 'Electron':'Brand T' };
+const bname = r => r.ours ? 'Elmeasure' : S.mask ? (MASKED[r.brand] || 'Brand X') : r.brand;
+const rname = r => r.ours ? r.name : S.mask ? (MASKED[r.brand] || 'Brand X') + ' – ' + r.name.replace(/^(ATyS|TruONE|TransferPacT|SENTRON|EasyPact|C-Line|OT_C|IHCNFO|E-CSCS|3KC\w*|HI4xx|L&K)\b.*$/i, 'comparable range') : r.name;
+const fam = () => D.families[S.fam];
+const ours = () => fam().ranges.find(r => r.ours);
+const covers = (r, A) => !fam().byRating || A == null || (A >= (r.min || 0) && A <= (r.max || 1e9));
+// value of one parameter for one range at the chosen rating
+function val(r, k) {
+  const v = r.v[k]; if (!v) return null;
+  let x = v; if (v.bands) { const A = S.A; const b = v.bands.find(([lo, hi]) => A >= lo && A <= hi); x = b ? b[2] : null; }
+  // customer pitch never uses competitor values we have not verified (shown as "Not published" there)
+  if (x && !r.ours && (S.view === 'pitch' || S.pdfKind === 'pitch') && unverified(x)) return null;
+  return x;
+}
+function unverified(x) { const s = D.src[x.s]; return /unverified/i.test(x.t || '') || /\bverif/i.test(x.note || '') || !!(s && /\bverif/i.test(s.t)); }
+// our value vs theirs: w = we are better, p = par, l = we are behind, u = cannot compare
+function verdict(p, o, c) {
+  const cmp = p[3]; if (cmp === 'info') return null;
+  if (!o && !c) return null;
+  if (!o) return c && c.n != null ? 'l?' : null;          // they publish, we do not
+  if (!c || c.n == null || o.n == null) return 'u';
+  const a = +o.n, b = +c.n; if (cmp === 'lo') { if (Math.abs(a - b) <= Math.max(a, b) * 0.03) return 'p'; return a < b ? 'w' : 'l'; }
+  if (cmp === 'hi') { if (Math.abs(a - b) <= Math.max(a, b) * 0.03) return 'p'; return a > b ? 'w' : 'l'; }
+  return a > b ? 'w' : a < b ? 'l' : 'p';
+}
+const VCHIP = { w:['v-w','✓ Elmeasure leads'], p:['v-p','= Par'], l:['v-l','✗ Behind'], 'l?':['v-u','? Not published by us'], u:['v-u','? Not published'] };
+function chosen() { return fam().ranges.filter(r => !r.ours && S.sel.has(r.id)); }
+function scoreOf(r) { const o = ours(), s = { w:0, p:0, l:0, u:0, pts:0, max:0 };
+  if (!covers(r, S.A)) return s;
+  fam().params.forEach(p => { const v = verdict(p, val(o, p[0]), val(r, p[0])); if (!v) return; const w = p[4] || 1;
+    if (v === 'w') { s.w++; s.pts += w; s.max += w; } else if (v === 'p') { s.p++; s.pts += w / 2; s.max += w; } else if (v === 'l' || v === 'l?') { s.l++; s.max += w; } else s.u++; });
+  return s; }
+const srcOf = v => v && v.s && D.src[v.s] ? D.src[v.s] : null;
+
+/* ---------- layout ---------- */
+function renderControls() {
+  $('fams').innerHTML = D.families.map((f, i) => `<button class="fam${i === S.fam ? ' on' : ''}" data-f="${i}">${esc(f.name)}</button>`).join('');
+  [...$('views').children].forEach(b => b.classList.toggle('on', b.dataset.v === S.view));
+  const o = ours();
+  $('var').innerHTML = (o.variants || [[0, o.name]]).map(([a, l]) => `<option value="${a}"${+a === S.A ? ' selected' : ''}>${esc(o.name.split(' (')[0])} · ${esc(l)}</option>`).join('');
+  $('ourName').textContent = o.name;
+  $('cmp').innerHTML = fam().ranges.filter(r => !r.ours).map(r => `<button class="chip${S.sel.has(r.id) ? ' on' : ''}${covers(r, S.A) ? '' : ' off'}" data-c="${r.id}">${esc(bname(r))} <small>${esc(rname(r).replace(bname(r) + ' – ', ''))}</small></button>`).join('');
+  $('mask').checked = S.mask;
+}
+function productStrip(rs) {
+  const o = ours();
+  return `<div class="strip">` + [o].concat(rs).map(r => { const sc = r.ours ? null : scoreOf(r), img = IMG[r.img];
+    return `<div class="pc${r.ours ? ' ours' : ''}">${img ? `<img src="${img}" alt="">` : `<div class="ico">${r.ours ? '⚡' : '🔲'}</div>`}<b>${esc(bname(r))}</b><span>${esc(rname(r))}</span>` +
+      (sc ? `<div class="score">${S.view === 'pitch' ? (sc.w ? `<span class="pill p-win">Elmeasure leads on ${sc.w}</span>` : '') : `<span class="pill p-win">${sc.w} lead</span><span class="pill p-par">${sc.p} par</span><span class="pill p-lose">${sc.l} behind</span><span class="pill p-unk">${sc.u} unknown</span>`}</div>` + (covers(r, S.A) ? '' : `<div class="note">Not offered at ${S.A} A</div>`) : `<div class="score"><span class="pill p-win">${fam().byRating && S.A ? S.A + ' A' : 'Selected'}</span></div>`) + `</div>`; }).join('') + `</div>`;
+}
+function table(rs, pitchOnly) {
+  const o = ours(); let h = `<div class="tw"><table><thead><tr><th>Parameter</th><th class="ours">Elmeasure<br><small>${esc(o.name.split(' (')[0])}${fam().byRating ? ' · ' + S.A + ' A' : ''}</small></th>` + rs.map(r => `<th>${esc(bname(r))}<br><small>${esc(rname(r).replace(bname(r) + ' – ', ''))}</small></th>`).join('') + `</tr></thead><tbody>`;
+  let g = '', shown = 0;
+  fam().params.forEach(p => {
+    const ov = val(o, p[0]), cv = rs.map(r => covers(r, S.A) ? val(r, p[0]) : undefined), vs = cv.map(c => c === undefined ? null : verdict(p, ov, c));
+    if (pitchOnly) { if (!ov) return; if (vs.some(v => v === 'l')) return; if (p[3] !== 'info' && !vs.some(v => v === 'w') && !vs.every(v => v === 'p')) return; }
+    if (!ov && cv.every(c => !c)) return;
+    if (p[2] !== g) { g = p[2]; h += `<tr class="g"><td colspan="${rs.length + 2}">${esc(g)}</td></tr>`; }
+    const sO = srcOf(ov); shown++;
+    h += `<tr><td class="k">${esc(p[1])}</td><td class="o">${ov ? esc(ov.t) + (S.view !== 'pitch' && ov.note ? `<span class="src">⚠ ${esc(ov.note)}</span>` : '') : '<span class="np">Not published</span>'}${S.view !== 'pitch' && sO ? `<span class="src">${esc(sO.t)}</span>` : ''}</td>` +
+      cv.map((c, i) => { if (c === undefined) return `<td><span class="np">Not offered at ${S.A} A</span></td>`; const v = vs[i], s = srcOf(c);
+        const chip = v && (S.view !== 'pitch' || v === 'w') ? `<span class="v ${VCHIP[v][0]}">${VCHIP[v][1]}</span>` : '';
+        return `<td>${c ? esc(c.t) : '<span class="np">Not published</span>'}${chip}${S.view !== 'pitch' && s ? `<span class="src"><a href="${esc(s.u)}" target="_blank" rel="noopener">${esc(s.t.slice(0, 60))}</a>${c && c.note ? ' · ⚠ ' + esc(c.note) : ''}</span>` : ''}</td>`; }).join('') + `</tr>`;
+  });
+  return h + `</tbody></table></div>` + (pitchOnly ? `<p class="note">Shows the parameters where Elmeasure leads or matches. "Not published" = the value is not in that brand's public datasheet.</p>` : '');
+}
+// strengths and gaps across the chosen competitors (for pitch cards, reality verdict and design input)
+function leadsGaps(rs) {
+  const o = ours(), lead = [], gap = [];
+  fam().params.forEach(p => { const ov = val(o, p[0]); const W = [], L = [];
+    rs.forEach(r => { if (!covers(r, S.A)) return; const c = val(r, p[0]), v = verdict(p, ov, c); if (v === 'w') W.push([r, c]); if (v === 'l' || v === 'l?') L.push([r, c]); });
+    if (W.length) lead.push({ p, ov, W }); if (L.length) gap.push({ p, ov, L }); });
+  lead.sort((a, b) => (b.p[4] * b.W.length) - (a.p[4] * a.W.length)); gap.sort((a, b) => (b.p[4] * b.L.length) - (a.p[4] * a.L.length));
+  return { lead, gap };
+}
+function render() {
+  if (!D) return; renderControls();
+  const rs = chosen(), o = ours(), LG = leadsGaps(rs);
+  let h = `<div class="card">${productStrip(rs)}</div>`;
+  if (S.view === 'pitch') {
+    const cards = LG.lead.slice(0, 6).map(x => `<div class="wc"><b>${esc(x.p[1])}</b><span>Elmeasure: ${esc(x.ov.t)}<br>vs ${x.W.map(([r, c]) => esc(bname(r)) + ': ' + esc(c ? c.t : 'not available')).join(' · ')}</span></div>`).join('');
+    h += `<div class="card"><p class="h2">Why Elmeasure ${esc(o.name.split(' (')[0])}${fam().byRating ? ' – ' + S.A + ' A' : ''}</p>${cards ? `<div class="why">${cards}</div>` : '<p class="note">Pick one or more brands to compare.</p>'}</div>`;
+    h += `<div class="card"><p class="h2">Side-by-side</p>${rs.length ? table(rs, true) : '<p class="note">Pick brands above.</p>'}</div>`;
+  } else if (S.view === 'real') {
+    const tot = rs.reduce((a, r) => { const s = scoreOf(r); a.w += s.w; a.l += s.l; a.u += s.u; a.p += s.p; return a; }, { w:0, l:0, u:0, p:0 });
+    const vt = !rs.length ? 'Pick brands to compare.' : tot.l === 0 ? `On published data we lead on ${tot.w} points and trail on none. Watch the ${tot.u} items competitors do not publish.` :
+      `We lead on ${tot.w} points, match on ${tot.p} and trail on ${tot.l}. Biggest gaps: ${LG.gap.slice(0, 3).map(x => esc(x.p[1])).join(', ')}.`;
+    h += `<div class="card"><p class="h2">Real verdict${fam().byRating ? ' at ' + S.A + ' A' : ''} <span class="note">(internal – not for customers)</span></p><div class="verdict">${vt}</div>
+      <div class="cols" style="margin-top:12px"><div><p class="h2" style="font-size:14px">Where we lead</p>${LG.lead.slice(0, 8).map(x => `<div class="lead"><b>${esc(x.p[1])}: </b><span>${esc(x.ov.t)} — beats ${x.W.map(([r]) => esc(bname(r))).join(', ')}</span></div>`).join('') || '<p class="note">—</p>'}</div>
+      <div><p class="h2" style="font-size:14px">Where we are behind</p>${LG.gap.slice(0, 8).map(x => `<div class="gap"><b>${esc(x.p[1])}: </b><span>Ours: ${esc(x.ov ? x.ov.t : 'not published')} · ${x.L.map(([r, c]) => esc(bname(r)) + ': ' + esc(c ? c.t : '')).join(' · ')}</span>${D.action[x.p[0]] ? `<span style="display:block;margin-top:4px;color:#0b3d66">➜ ${esc(D.action[x.p[0]])}</span>` : ''}</div>`).join('') || '<p class="note">No gaps on published data.</p>'}</div></div></div>`;
+    h += `<div class="card"><p class="h2">Full comparison (all parameters, with sources)</p>${rs.length ? table(rs, false) : ''}</div>`;
+    const notes = (o.notes || []); if (notes.length) h += `<div class="card"><p class="h2">Known internal notes</p>${notes.map(n => `<div class="gap"><span>${esc(n)}</span></div>`).join('')}</div>`;
+  } else {
+    h += designInput();
+  }
+  $('out').innerHTML = h;
+}
+// Design input: every competitor range, at every rating we sell, where any brand beats us
+function designRows() {
+  const keepA = S.A, keepSel = new Set(S.sel), o = ours(), rows = new Map();
+  const ratings = fam().byRating ? (o.variants || []).map(v => +v[0]) : [null];
+  ratings.forEach(A => { S.A = A; fam().ranges.filter(r => !r.ours).forEach(r => { if (!covers(r, A)) return;
+    fam().params.forEach(p => { const ov = val(o, p[0]), c = val(r, p[0]), v = verdict(p, ov, c); if (v !== 'l' && v !== 'l?') return;
+      const k = p[0], e = rows.get(k) || { p, who:new Map(), ours:new Map() };
+      e.who.set(r.brand + ' ' + r.name, (e.who.get(r.brand + ' ' + r.name) || []).concat([(A ? A + ' A: ' : '') + (c ? c.t : '')])); e.ours.set(ov ? ov.t : 'not published', 1); rows.set(k, e); }); }); });
+  S.A = keepA; S.sel = keepSel;
+  return [...rows.values()].sort((a, b) => b.p[4] * b.who.size - a.p[4] * a.who.size);
+}
+function grp(a) { const out = []; a.forEach(x => { const m = /^(\d+) A: ([\s\S]*)$/.exec(x); if (!m) { out.push({ t:x }); return; }
+    const l = out[out.length - 1]; if (l && l.v === m[2]) l.hi = m[1]; else out.push({ lo:m[1], hi:m[1], v:m[2] }); });
+  return out.map(g => g.t != null ? g.t : (g.lo === g.hi ? g.lo : g.lo + '–' + g.hi) + ' A: ' + g.v); }
+function designInput() {
+  const R = designRows(), o = ours();
+  const pr = w => w >= 3 ? ['pr-h', 'High'] : w === 2 ? ['pr-m', 'Medium'] : ['pr-l', 'Low'];
+  return `<div class="card"><p class="h2">Design &amp; product-management input – ${esc(fam().name)}</p><p class="note">Every parameter where at least one competitor range beats ${esc(o.name)} at any rating we sell, ranked by importance × number of brands ahead. Not shown to customers.</p>` +
+    (R.length ? R.map(e => { const [c, l] = pr(e.p[4]); return `<div class="gap"><b><span class="prio ${c}">${l}</span>${esc(e.p[1])}</b><span>Ours: ${esc([...e.ours.keys()].join(' / '))}</span>` +
+      `<span style="display:block;margin-top:4px">${[...e.who.entries()].map(([w, a]) => `<b style="display:inline;font-weight:700">${esc(S.mask ? 'Competitor' : w)}</b> — ${esc(grp(a).slice(0, 4).join(' · '))}${grp(a).length > 4 ? ' …' : ''}`).join('<br>')}</span>` +
+      (D.action[e.p[0]] ? `<span style="display:block;margin-top:6px;color:#0b3d66">➜ ${esc(D.action[e.p[0]])}</span>` : '') + `</div>`; }).join('') : '<p class="note">No gaps found on published data.</p>') + `</div>`;
+}
+
+/* ---------- PDFs ---------- */
+const rs4pdf = s => String(s == null ? '' : s).replace(/₹\s?/g, 'Rs. ').replace(/[✓✗≈→➜⚠–—·]/g, m => ({ '✓':'', '✗':'', '≈':'~', '→':'->', '➜':'->', '⚠':'!', '–':'-', '—':'-', '·':'|' }[m])).replace(/[^\x00-\xFF]/g, '');
+function pdf(kind) { S.pdfKind = kind; try { pdfBuild(kind); } finally { S.pdfKind = null; } }
+function pdfBuild(kind) {
+  if (!window.jspdf) { toast('PDF library did not load – check the connection'); return; }
+  const rs = chosen(); if (!rs.length) { toast('Pick at least one brand to compare'); return; }
+  const { jsPDF } = window.jspdf, doc = new jsPDF({ orientation:'landscape', unit:'mm', format:'a4' }), W = 297, o = ours(), pitch = kind === 'pitch';
+  const title = pitch ? `Why Elmeasure ${o.name.split(' (')[0]}` : `Competitor reality check - ${o.name.split(' (')[0]}`;
+  doc.setFillColor(0, 95, 168); doc.rect(0, 0, W, 26, 'F'); doc.setTextColor(255); doc.setFontSize(18); doc.text(rs4pdf(title), 12, 12);
+  doc.setFontSize(10.5); doc.text(rs4pdf(`${fam().name}${fam().byRating ? ' | ' + S.A + ' A' : ''} | ${new Date().toLocaleDateString('en-IN')}${pitch ? '' : ' | INTERNAL - NOT FOR CUSTOMERS'}`), 12, 20);
+  // product strip with images
+  let x = 12; const y = 31, cw = Math.min(62, (W - 24) / (rs.length + 1) - 4);
+  [o].concat(rs).forEach(r => { doc.setDrawColor(r.ours ? 46 : 200, r.ours ? 200 : 215, r.ours ? 160 : 230); doc.setFillColor(r.ours ? 233 : 248, r.ours ? 251 : 250, r.ours ? 246 : 252); doc.roundedRect(x, y, cw, 40, 3, 3, 'FD');
+    const im = IMG[r.img]; if (im) { try { doc.addImage(im, 'JPEG', x + cw / 2 - 12, y + 3, 24, 22); } catch (e) {} } else { doc.setTextColor(150); doc.setFontSize(20); doc.text(r.ours ? 'E' : '?', x + cw / 2, y + 17, { align:'center' }); }
+    doc.setTextColor(11, 41, 66); doc.setFontSize(10); doc.text(rs4pdf(bname(r)), x + cw / 2, y + 30, { align:'center' }); doc.setFontSize(7.5); doc.setTextColor(90);
+    doc.text(doc.splitTextToSize(rs4pdf(rname(r)), cw - 4).slice(0, 2), x + cw / 2, y + 34, { align:'center' }); x += cw + 4; });
+  const LG = leadsGaps(rs); let cy = y + 46;
+  if (pitch && LG.lead.length) { doc.setTextColor(11, 41, 66); doc.setFontSize(12); doc.text('Where Elmeasure leads', 12, cy); cy += 2;
+    doc.autoTable({ startY:cy, head:[['Advantage', 'Elmeasure', 'Others']], body:LG.lead.slice(0, 8).map(x => [rs4pdf(x.p[1]), rs4pdf(x.ov.t), rs4pdf(x.W.map(([r, c]) => bname(r) + ': ' + (c ? c.t : 'n/a')).join(' | '))]),
+      styles:{ fontSize:8.5, cellPadding:2 }, headStyles:{ fillColor:[0, 122, 104] }, columnStyles:{ 0:{ cellWidth:60, fontStyle:'bold' }, 1:{ cellWidth:80 } }, margin:{ left:12, right:12 } });
+    cy = doc.lastAutoTable.finalY + 6; }
+  if (!pitch) { doc.setTextColor(11, 41, 66); doc.setFontSize(12); doc.text('Real verdict', 12, cy); cy += 2;
+    doc.autoTable({ startY:cy, head:[['Where we are behind', 'Ours', 'Competitor', 'Action']], body:LG.gap.map(x => [rs4pdf(x.p[1]), rs4pdf(x.ov ? x.ov.t : 'not published'), rs4pdf(x.L.map(([r, c]) => bname(r) + ': ' + (c ? c.t : '')).join(' | ')), rs4pdf(D.action[x.p[0]] || '')]),
+      styles:{ fontSize:8, cellPadding:2 }, headStyles:{ fillColor:[214, 69, 69] }, columnStyles:{ 0:{ cellWidth:45, fontStyle:'bold' } }, margin:{ left:12, right:12 } });
+    cy = doc.lastAutoTable.finalY + 6; }
+  // side-by-side table
+  const head = [['Parameter', 'Elmeasure'].concat(rs.map(r => bname(r)))], body = [];
+  let g = ''; fam().params.forEach(p => { const ov = val(o, p[0]), cv = rs.map(r => covers(r, S.A) ? val(r, p[0]) : undefined), vs = cv.map(c => c === undefined ? null : verdict(p, ov, c));
+    if (pitch) { if (!ov) return; if (vs.some(v => v === 'l')) return; if (p[3] !== 'info' && !vs.some(v => v === 'w') && !vs.every(v => v === 'p')) return; }
+    if (!ov && cv.every(c => !c)) return;
+    if (p[2] !== g) { g = p[2]; body.push([{ content:rs4pdf(g.toUpperCase()), colSpan:rs.length + 2, styles:{ fillColor:[234, 243, 251], textColor:[0, 95, 168], fontStyle:'bold' } }]); }
+    body.push([rs4pdf(p[1]), rs4pdf(ov ? ov.t : 'Not published')].concat(cv.map((c, i) => c === undefined ? 'Not offered' : rs4pdf((c ? c.t : 'Not published') + (vs[i] && (!pitch || vs[i] === 'w') ? '  [' + { w:'Elmeasure leads', p:'par', l:'behind', 'l?':'we do not publish', u:'?' }[vs[i]] + ']' : ''))))); });
+  doc.addPage(); doc.setTextColor(11, 41, 66); doc.setFontSize(12); doc.text('Side-by-side comparison', 12, 14);
+  doc.autoTable({ startY:17, head, body, styles:{ fontSize:8, cellPadding:1.8, valign:'top' }, headStyles:{ fillColor:[11, 61, 102] }, columnStyles:{ 0:{ cellWidth:48, fontStyle:'bold' }, 1:{ fillColor:[242, 252, 248], fontStyle:'bold' } }, margin:{ left:12, right:12 },
+    didParseCell:d => { if (d.section === 'body' && typeof d.cell.raw === 'string') { if (/\[Elmeasure leads\]/.test(d.cell.raw)) d.cell.styles.textColor = [15, 157, 107]; if (/\[behind\]/.test(d.cell.raw)) d.cell.styles.textColor = [214, 69, 69]; } } });
+  // sources
+  const used = new Set(); [o].concat(rs).forEach(r => Object.values(r.v).forEach(v => { if (!v) return; if (v.bands) v.bands.forEach(b => b[2].s && used.add(b[2].s)); else if (v.s) used.add(v.s); }));
+  let sy = doc.lastAutoTable.finalY + 8; if (sy > 180) { doc.addPage(); sy = 14; }
+  doc.setFontSize(9); doc.setTextColor(90); doc.text('Sources' + (pitch ? ' (competitor data from their public datasheets; "Not published" = not stated there)' : ''), 12, sy);
+  doc.setFontSize(7); [...used].forEach(k => { if (pitch && /^EL_(CMP|ACCL|PL)$/.test(k)) return; const s = D.src[k]; if (!s) return; sy += 4; if (sy > 200) { doc.addPage(); sy = 14; }
+    doc.text(rs4pdf('- ' + s.t + (s.u ? ' - ' + s.u : '')).slice(0, 230), 12, sy); });
+  const pages = doc.getNumberOfPages(); for (let i = 1; i <= pages; i++) { doc.setPage(i); doc.setFontSize(7.5); doc.setTextColor(140); doc.text(rs4pdf(pitch ? 'Elmeasure India | elmeasure.com' : 'Elmeasure internal | competitor analysis | do not share'), 12, 205); doc.text(i + ' / ' + pages, W - 12, 205, { align:'right' }); }
+  doc.save(`${pitch ? 'Elmeasure pitch' : 'Internal reality'} - ${o.name.split(' (')[0]}${fam().byRating ? ' ' + S.A + 'A' : ''}.pdf`);
+}
+function csv() {
+  const R = designRows(), lines = [['Family', 'Parameter', 'Priority', 'Ours', 'Competitor ahead', 'Their value(s)', 'Suggested action']];
+  R.forEach(e => e.who.forEach((a, w) => lines.push([fam().name, e.p[1], e.p[4] >= 3 ? 'High' : e.p[4] === 2 ? 'Medium' : 'Low', [...e.ours.keys()].join(' / '), w, grp(a).join(' | '), D.action[e.p[0]] || ''])));
+  const b = new Blob(['﻿' + lines.map(r => r.map(x => '"' + String(x).replace(/"/g, '""') + '"').join(',')).join('\r\n')], { type:'text/csv' });
+  const u = URL.createObjectURL(b), a = document.createElement('a'); a.href = u; a.download = 'Design input - ' + fam().name + '.csv'; a.click(); setTimeout(() => URL.revokeObjectURL(u), 2000);
+}
+
+/* ---------- events ---------- */
+function pickDefault() { const o = ours(); S.A = fam().byRating ? +((o.variants || [])[Math.min(4, (o.variants || []).length - 1)] || [null])[0] : null;
+  autoSel(); }
+function autoSel() { const seen = new Set(); S.sel = new Set(fam().ranges.filter(r => !r.ours && covers(r, S.A) && !seen.has(r.brand) && seen.add(r.brand)).slice(0, 4).map(r => r.id)); }
+document.addEventListener('click', e => {
+  const v = e.target.closest('[data-v]'); if (v) { S.view = v.dataset.v; render(); return; }
+  const f = e.target.closest('[data-f]'); if (f) { S.fam = +f.dataset.f; pickDefault(); render(); return; }
+  const c = e.target.closest('[data-c]'); if (c) { const id = c.dataset.c; S.sel.has(id) ? S.sel.delete(id) : S.sel.add(id); render(); return; }
+});
+$('var').onchange = () => { S.A = +$('var').value; autoSel(); render(); };
+$('mask').onchange = () => { S.mask = $('mask').checked; render(); };
+$('pdfPitch').onclick = () => pdf('pitch'); $('pdfReal').onclick = () => pdf('real'); $('csv').onclick = csv;
+fetch('/comp.json', { cache:'no-cache' }).then(r => r.json()).then(async j => { D = j;
+  try { const im = await fetch('/comp-img.json', { cache:'no-cache' }); if (im.ok) Object.assign(IMG, await im.json()); } catch (e) {}
+  pickDefault(); render(); }).catch(e => { $('out').innerHTML = `<div class="card">Could not load comp.json: ${esc(e.message)}</div>`; });
+})();
+</script>
+</body></html>
