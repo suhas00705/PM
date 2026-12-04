@@ -462,7 +462,7 @@ tfoot td{position:sticky;bottom:0;background:#0b2942;color:#fff;font-weight:800;
 
   /* ---------------- free text (mail / letter / paragraph) -> rows ----------------
      "Please quote 10 nos 63A 4P MCCB 25kA, 5 nos MFM with RS485 and 20 nos 32A DP MCB." -> 3 rows with their quantities */
-  const QTY_RE = /(?:\bqty\.?\s*[:\-=]?\s*(\d+(?:\.\d+)?))|(?:\b(\d+(?:\.\d+)?)\s*(?:nos?\.?|no'?s|numbers|pcs|pieces|sets?|units?|qty|mtrs?|meters?|metres?)(?![a-z]))|(?:[x×]\s*(\d+)\b)/i;
+  const QTY_RE = /(?:\bqty\.?\s*[:\-=]?\s*(\d+(?:\.\d+)?))|(?:\b(\d+(?:\.\d+)?)\s*(?:nos?\.?|no'?s|numbers|pcs|pieces|sets?|units?|qty|mtrs?|meters?|metres?)(?![a-z]))|(?:(?<![a-z])[x×]\s*(\d+)\b)/i;
   function rowsFromParagraph(text) {
     const T = String(text || '').replace(/\r/g, '').replace(/[•●▪■◦]/g, '\n').replace(/\t/g, ' ');
     let parts = T.split(/\n+|;|(?<=[A-Za-z0-9)\]])\.\s+(?=[A-Za-z0-9(])|:\s*(?=\(?\d{1,2}[).]\s)|\s(?=\(?\d{1,2}\)\s)/);
@@ -476,7 +476,9 @@ tfoot td{position:sticky;bottom:0;background:#0b2942;color:#fff;font-weight:800;
       return k; }));
     const rows = [], aoa = []; let lastQ = 1;
     parts.map(x => { const inh = x.startsWith('\u0001'); x = clean(x.replace('\u0001', '')).replace(/^(?:also\s+(?:require|need)|we\s+(?:also\s+)?(?:need|require)|and|also|with|plus|require|need)\s+/i, '').replace(/^\(?(?:\d{1,3}|[a-z]|[ivx]{1,4})[).:]\s+/i, ''); return { x, inh }; }).filter(o => o.x.length > 2)
-      .forEach(({ x, inh }) => { const m = x.match(QTY_RE); let qty = null, t = x;
+      .forEach(({ x, inh }) => { let m = x.match(QTY_RE); let qty = null, t = x;
+        if (m && /me?t(er|re)s?|mtrs?/i.test(m[0])) { const m2 = x.replace(m[0], ' '.repeat(m[0].length)).match(QTY_RE), modelBefore = /[A-Za-zµ]{1,4}\s*-?\s*$/.test(x.slice(0, m.index));
+          if (m2 && !/me?t(er|re)s?|mtrs?/i.test(m2[0])) m = m2; else if (modelBefore) m = null; }
         if (m) { qty = +(m[1] || m[2] || m[3]); t = clean((x.slice(0, m.index) + ' ' + x.slice(m.index + m[0].length)).replace(/\s*[-–:,]\s*$/, '').replace(/\b(of|qty|quantity)\s*$/i, '')); }
         if (qty == null && inh) qty = lastQ; else if (qty != null) lastQ = qty;
         aoa.push([x]); rows.push({ sno:'', text:t, unit:m && /mtr|met/i.test(m[0]) ? 'Mtrs' : 'Nos', qty:qty == null ? 1 : qty, ri:aoa.length - 1, para:true, hasQty:qty != null }); });
@@ -505,6 +507,208 @@ tfoot td{position:sticky;bottom:0;background:#0b2942;color:#fff;font-weight:800;
     const at = c => { const re = /Rotary/.test(c.kind) ? /rotary|\bR\.?\s?[HO]|\bRH\b/i : /Spreader/.test(c.kind) ? /sprea?d/i : /Auxiliary/.test(c.kind) ? /aux/i : /Trip/.test(c.kind) ? /trip|\bTAC\b/i : /Shunt/.test(c.kind) ? /shunt|\bST\b/i : /Under/.test(c.kind) ? /under|\bUV/i : /closing/i; const i = t.search(re); return i < 0 ? 999 : i; };
     return out.sort((x, y) => at(x) - at(y));
   }
+  /* ================= Panel meter selector (04-Dec-2026) =================
+     Every panel-meter item gets a specification card (what it measures, phase, input, aux supply, class,
+     communication, I/O, size, display, features) read from its description, model and series, plus the
+     Product Finder parameter guides. An enquiry line is read into the same card and every item is scored
+     against it: what it measures, input and phase must fit; aux, class, comms, I/O, size and features are
+     preferences. The result says which parameters matched (✓) and which did not (✗). */
+  const PM_BASKETS = /^(Panel Meters|Nano VIP|Din Meters|Mid Range MFM|Hi End MFM Series|Meters|APFC|PDU|Prepaid|Smart Meters)$/;
+  const MEAS_NAME = { A:'AC ammeter', V:'AC voltmeter', AV:'Ammeter + voltmeter', HZ:'Frequency meter', PF:'PF meter', VAF:'VAF meter', EM:'Energy meter (kWh)', MFM:'Multifunction meter', PQ:'Power quality analyser',
+    PPQ:'Portable PQ analyser', ADC:'DC ammeter', VDC:'DC voltmeter', PROCV:'Process indicator, V DC input', PROCMA:'Process indicator, mA input', DCEM:'DC energy meter', ELR:'Earth leakage relay', EFR:'Earth fault relay',
+    GMD:'Ground monitoring device', TR:'Transducer', ISO:'Signal isolator', APFC:'APFC controller', CT:'Current transformer / CBCT', LM:'Multi-channel load manager', LD:'Load disconnector', IO:'IO module',
+    PREPAID:'Prepaid meter', POSTPAID:'Post-paid sub-meter', SMART:'Smart meter', RPM:'RPM meter', DMC:'Demand controller', CBC:'Circuit breaker controller', RMS:'Solar RMS', ACCL:'ACCL (current limiter)', MOD:'Add-on module' };
+  // how well an item type serves the type asked for (10 = same thing)
+  const MEAS_FIT = { A:{ A:10, AV:8, VAF:6, MFM:3 }, V:{ V:10, AV:8, VAF:6, MFM:3 }, AV:{ AV:10, VAF:8, MFM:4 }, HZ:{ HZ:10, VAF:6, MFM:3 }, PF:{ PF:10, VAF:7, MFM:4 },
+    VAF:{ VAF:10, MFM:5 }, EM:{ EM:10, MFM:8, PREPAID:2, POSTPAID:6 }, MFM:{ MFM:10, DMC:6, PQ:5, EM:3, LD:3, POSTPAID:3 }, PQ:{ PQ:10, PPQ:6, MFM:4 }, PPQ:{ PPQ:10, PQ:4 },
+    ADC:{ ADC:10, DCEM:4, PROCMA:3 }, VDC:{ VDC:10, PROCV:8, DCEM:4 }, PROCV:{ PROCV:10, VDC:7 }, PROCMA:{ PROCMA:10, ADC:4 }, DCEM:{ DCEM:10, ADC:3 },
+    ELR:{ ELR:10, EFR:4 }, EFR:{ EFR:10, ELR:4 }, GMD:{ GMD:10 }, TR:{ TR:10, ISO:3 }, ISO:{ ISO:10, TR:3 }, APFC:{ APFC:10 }, CT:{ CT:10 }, LM:{ LM:10, MFM:2 }, LD:{ LD:10 }, IO:{ IO:10 },
+    PREPAID:{ PREPAID:10, SMART:6, POSTPAID:3 }, ACCL:{ ACCL:10 }, POSTPAID:{ POSTPAID:10, PREPAID:5, EM:4 }, SMART:{ SMART:10, PREPAID:5 }, RPM:{ RPM:10 }, DMC:{ DMC:10, MFM:4 }, CBC:{ CBC:10 }, RMS:{ RMS:10 } };
+  const CLS = s => { const m = String(s).match(/\b(?:cl(?:ass)?\.?\s*)(0\.2|0\.5|1(?:\.0)?|2(?:\.0)?|5)\s*(s)?\b/i); return m ? { v:+m[1], s:!!m[2] } : null; };
+  function measOf(t, model, series, isItem) {
+    const T = t + ' ' + (model || '') + ' ' + (series || '');
+    const r = (re, m) => re.test(t) ? m : null;
+    return r(/nano\s*vip|portable\s*power\s*quality|portable.*analy[sz]er/i, 'PPQ') || r(/\bPQ\b|power\s*quality\s*(analy[sz]er|meter)|class\s*[AS]\s*PQ|PQ\s*(meter|sensor)/i, 'PQ')
+      || r(/earth\s*leakage\s*relay|\bE\.?L\.?R\b/i, 'ELR') || r(/earth\s*fault\s*relay|\bE\.?F\.?R\b/i, 'EFR') || r(/ground\s*monitor/i, 'GMD') || r(/circuit\s*breaker\s*controller/i, 'CBC')
+      || r(/power\s*factor\s*(controller|correction|relay)|\bAPFC\b|\bPFC\b|p\.?f\.?\s*controller/i, 'APFC') || r(/\bCBCT\b|core\s*balance|current\s*transformer|^\s*C\.?T\.?s?\b(?!\s*operated|\s*ratio|\s*input)/i, 'CT')
+      || r(/load\s*manager|multi\s*-?\s*channel/i, 'LM') || r(/load\s*disconnect|time\s*switch/i, 'LD') || r(/\bIO\s*module|\bI\/O\s*module/i, 'IO')
+      || r(/smart\s*meter/i, 'SMART') || r(/\bpre\s*-?\s*paid/i, 'PREPAID') || r(/post\s*-?\s*paid/i, 'POSTPAID')
+      || r(/transducer/i, 'TR') || r(/(signal\s*)?isolator/i, isItem || /signal|\bmA\b|transducer|\bmV\b|4\s*-\s*20/i.test(t) ? 'ISO' : null)
+      || r(/\bRPM\b|tacho/i, 'RPM') || r(/solar\s*RMS|\bRMS\s*300/i, 'RMS') || r(/demand\s*controller|\bDMC\b/i, 'DMC')
+      || r(/DC\s*energy|energy.*\bDC\b|\bEDC\b/i, 'DCEM')
+      || r(/VDC\s*I\/P|input\s*VDC|\bV\s*DC\s*(i\/p|input)|(input|i\/p|signal)[^|;]{0,25}?\b\d+(\.\d+)?\s*(to|-)\s*\d+(\.\d+)?\s*V\s*(DC)?\b|\b\d+\s*(to|-)\s*(10|5)\s*V\s*DC\b/i, 'PROCV')
+      || r(/input\s*20\s*mA|20\s*mA\s*(i\/p|input)|(input|i\/p|signal)[^|;]{0,25}?\b[04]\s*(to|-)\s*20\s*mA|\b[04]\s*(to|-)\s*20\s*mA\b[^|;]{0,30}(meter|indicator|display)|(meter|indicator|display)[^|;]{0,40}\b[04]\s*(to|-)\s*20\s*mA/i, 'PROCMA')
+      || r(/DC\s*amm?eter|amm?eter.*\bDC\b|\bADC\b/i, 'ADC') || r(/DC\s*volt\s*meter|DC\s*voltmeter|voltmeter.*\bDC\b|\bVDC\b/i, 'VDC')
+      || r(/\bVAF\b|V\s*A\s*F\s*meter|volt\s*amp\s*freq/i, 'VAF') || r(/amm?eter\s*(cum|\+|&|and|\/)\s*volt|volt\w*\s*(cum|\+|&|and|\/)\s*amm?eter|\bAV\s*meter|volts?\s*\/\s*amps?\s*meter/i, 'AV')
+      || r(/frequency\s*meter|\bHz\s*meter|\bfreq\w*\s*meter/i, 'HZ') || r(/\bp\.?f\.?\s*meter|power\s*factor\s*meter/i, 'PF')
+      || r(/amm?eter|amp\.?\s*meter|current\s*meter/i, 'A') || r(/volt\s*meter|voltmeter/i, 'V')
+      || r(/multi\s*-?\s*function|\bMFM\b|power\s*(meter|analy[sz]er)|digital\s*(panel\s*)?meter|panel\s*meter|demand\s*monitor|analy[sz]er|\bTVM\b|trivector/i, 'MFM')
+      || r(/energy\s*meter|kwh\s*meter|\bkwh\b|user\s*(selectable|programmable)|counter\s*type|sub\s*-?\s*meter/i, 'EM')
+      || (isItem && /MicroAlpha|SL Series|Alpha/i.test(T) ? null : null);
+  }
+  function specOf(t, model, series, isItem) {
+    t = String(t || ''); const noComm = /w\/o\s*(rs\s*-?\s*485|port|comm)|without\s*(rs\s*-?\s*485|port|comm)/i.test(t);
+    t = t.replace(/_/g, ' ').replace(/V?AC\s*\/\s*DC\b/gi, ' ACDC').replace(/w\/o\s*rs\s*-?\s*485|without\s*rs\s*-?\s*485/gi, 'W/o Port');
+    const T = t + ' ' + (model || '');
+    const S = { meas:measOf(t, model, series, isItem) };
+    if (/single\s*phase|1\s*-?\s*ph(ase)?\b|\b1\s*P\s*\+?\s*N\b|1-Ph/i.test(t)) S.ph = 1;
+    else if (/three\s*phase|3\s*-?\s*ph(ase)?\b|\b3\s*P\s*\+?\s*N\b|3-Ph|\bTPN\b/i.test(t) || (isItem && /\b3[AV]\+?\b|\b3VAF/i.test(String(model || ''))) || (isItem && /\b(SL|µAlpha|Alpha\+?)\s*3[AV]\b/i.test(model || ''))) S.ph = 3;
+    else if (isItem && /^(SL|µAlpha|Alpha\+?|AP|MA)\s*(A|V)\+?$/i.test(String(model || '').trim())) S.ph = 1;
+    // input
+    if (/75\s*mV|shunt/i.test(t)) S.inp = 'shunt';
+    else if (/hall\s*-?\s*effect/i.test(t)) S.inp = 'hall';
+    else if (/333\s*mV/i.test(t)) S.inp = '333mV';
+    else if (S.meas === 'PROCV') S.inp = 'vdc'; else if (S.meas === 'PROCMA') S.inp = 'ma';
+    else { const m = t.match(/(\d{2,3})\s*A\s*(direct|inbuilt|hanging|clip|split)/i) || t.match(/(direct)\s*(?:connected|connection)?\s*(?:upto\s*)?(\d{2,3})\s*A/i);
+      if (m && !/^5$/.test(m[1])) { const a = +(/\d/.test(m[1]) ? m[1] : m[2]), how = String(/\d/.test(m[1]) ? m[2] : m[1]).toLowerCase(); S.inp = how === 'direct' || how === 'inbuilt' ? 'direct' : 'hang'; S.inpA = a; }
+      else if (/\/\s*1\s*A\b|-\/1A|1\s*A\s*(sec|secondary|ct)/i.test(t)) S.inp = 'ct1';
+      else if (/\/\s*5\s*A\b|-\/5A|5\s*A\s*(sec|secondary|ct|inbuilt|input)|ct\s*operated|\bCT\s*\d+\s*\/\s*5|ct\s*ratio/i.test(t)) S.inp = 'ct5';
+      else if (/direct\s*(connected|connection|reading)/i.test(t)) S.inp = 'direct';
+      else if (!isItem && /^(EM|MFM|PREPAID|POSTPAID|SMART)$/.test(S.meas || '') && !/\bCT\b|current\s*transformer/i.test(t)) { const r = t.match(/\b0?\s*(?:-|to)\s*(\d{2,3})\s*A\b|(\d{2,3})\s*A\s*(?:meter|kwh|energy)/i); if (r) { S.inp = 'direct'; S.inpA = +(r[1] || r[2]); } } }
+    // aux supply
+    const aux = (t.match(/(?:aux\w*|power\s*supply|supply\s*voltage|control\s*supply|external\s*ps)[^|;]{0,25}/i) || [''])[0] + ' ' + (t.match(/[^|;,]{0,12}(?:external\s*ps|aux)[^|;,]{0,6}/i) || [''])[0];
+    if (/24\s*V?\s*-\s*60|24\s*to\s*60/i.test(t)) S.aux = '24-60';
+    else if (/aux[\s\-:]*24\s*V\s*DC|24\s*V\s*DC\s*(aux|external|ps|supply)|AUX\s*24VDC|AUX[- ]24\s*V/i.test(t) || /24\s*V\s*DC/i.test(aux)) S.aux = '24DC';
+    else if (/(48|110)\s*V\s*DC/i.test(aux)) S.aux = 'DC';
+    else if (/60\s*-\s*300|80\s*-\s*300|universal/i.test(aux + ' ' + (isItem ? t : ''))) S.aux = 'AC';
+    else if (/(110|220|230|240|415)\s*V\s*(AC)?|\bAC\b/i.test(aux)) S.aux = 'AC';
+    if (isItem && !S.aux) S.aux = /self\s*powered/i.test(t) ? 'self' : 'AC';
+    const c = CLS(t); if (c) S.cl = c;
+    // communication
+    const comm = [];
+    if (/rs\s*-?\s*485|modbus|\b485\b/i.test(t)) comm.push('RS485');
+    if (/ethernet|tcp\s*\/?\s*ip|\blan\b/i.test(t)) comm.push('Ethernet');
+    if (/wi\s*-?\s*fi/i.test(t)) comm.push('WiFi');
+    if (/\bgsm\b|\bgprs\b|\b4g\b|\blte\b/i.test(t)) comm.push('GSM');
+    if (/\busb\b/i.test(t)) comm.push('USB');
+    if (/\bRF\b|lora/i.test(t)) comm.push('RF');
+    if (/dlms/i.test(t)) comm.push('DLMS');
+    if (/bacnet/i.test(t)) comm.push('BACnet');
+    if (/profibus|profinet/i.test(t)) comm.push('Profibus');
+    if (comm.length) S.comm = comm; else if (noComm || /w\/o\s*port|without\s*(port|comm)/i.test(t)) S.comm = [];
+    // inputs / outputs
+    const io = {}; [['DI', /(\d+)\s*-?\s*DI\b|(\d+)\s*digital\s*input/gi], ['DO', /(\d+)\s*-?\s*DO\b|(\d+)\s*digital\s*output|(\d+)\s*(?:relay|pulse)\s*output/gi], ['AI', /(\d+)\s*-?\s*AI\b|(\d+)\s*analog(?:ue)?\s*input/gi], ['AO', /(\d+)\s*-?\s*AO\b|(\d+)\s*analog(?:ue)?\s*output|(\d+)\s*x?\s*4\s*-\s*20\s*mA\s*output/gi], ['R', /(\d+)\s*R\b|(\d+)\s*relay(?!\s*output)/gi]]
+      .forEach(([k, re]) => { let m, n = 0; while ((m = re.exec(t))) n = Math.max(n, +(m[1] || m[2] || m[3] || 0)); if (n) io[k] = n; });
+    if (/\bone\s*output|single\s*output/i.test(t)) io.AO = io.AO || 1; if (/two\s*output|dual\s*output/i.test(t)) io.AO = Math.max(io.AO || 0, 2);
+    if (/analog(?:ue)?\s*output|4\s*-\s*20\s*mA\s*output|\bAO\b/i.test(t) && !io.AO) io.AO = 1;
+    if (/pulse\s*output|relay\s*output|\bDO\b/i.test(t) && !io.DO) io.DO = 1;
+    if (Object.keys(io).length) S.io = io;
+    // size, display
+    if (/96\s*x\s*48/i.test(t)) S.size = '96x48'; else if (/96\s*x\s*96/i.test(t)) S.size = '96x96'; else if (/\bdin\b|din\s*-?\s*rail|\bmodular\b/i.test(t) || (isItem && (/DIN Series/i.test(series || '') || /\d{3,4}D\b/.test(String(model || ''))))) S.size = 'DIN'; else if (!isItem && /panel\s*(mount|mounting|type)|flush\s*mount/i.test(t)) S.size = 'panel'; else if (/72\s*x\s*72/i.test(t)) S.size = '72x72';
+    if (/w\/o\s*display|without\s*display|no\s*display/i.test(t)) S.disp = 'none'; else if (/\bTFT\b/i.test(t)) S.disp = 'TFT'; else if (/\bLED\b/i.test(t)) S.disp = 'LED'; else if (/\bLCD\b/i.test(t)) S.disp = 'LCD';
+    if (/3\s*row/i.test(T + ' ' + (series || ''))) S.rows = 3; else if (/1\s*row|single\s*row/i.test(T + ' ' + (series || ''))) S.rows = 1;
+    // features
+    const f = new Set();
+    if (/\bTHD\b|harmonic|\bhar\b|ind\.?\s*har/i.test(t)) f.add('THD'); if (/ind\w*\.?\s*har|individual\s*harmonic|\d{2,3}(st|nd|rd|th)\s*(harmonic|order)/i.test(t)) f.add('IndHar');
+    if (/\bDM\b|demand|max\w*\s*demand|\bMD\b/i.test(t)) f.add('DM'); if (/dual\s*source|\bDS\b|\bEB\s*[&\/]\s*DG|DG\s*[&\/]\s*EB|mains\s*[&\/]\s*(dg|genset)/i.test(t)) f.add('DS');
+    if (/\bTOD\b|time\s*of\s*day/i.test(t)) f.add('TOD'); if (/\bRTC\b|real\s*time\s*clock/i.test(t)) f.add('RTC'); if (/data\s*-?\s*log|\bDL\b|\d+\s*(MB|GB|KB)\b/i.test(t)) f.add('DL');
+    if (/neutral\s*current|\+\s*neutral/i.test(t)) f.add('N'); if (/export|bi\s*-?\s*directional|import\s*[&\/]\s*export/i.test(t)) f.add('EXP'); if (/kvarh|reactive\s*energy/i.test(t)) f.add('KVARH');
+    if (/tamper/i.test(t)) f.add('TAMPER'); if (/\bAMF\b/i.test(t)) f.add('AMF'); if (/counter/i.test(t)) f.add('COUNTER'); if (/\bDMC\b|demand\s*control/i.test(t)) f.add('DMC');
+    if (/class\s*A\b(?!\s*\d)|\bIEC\s*61000-4-30\b/i.test(t)) f.add('CLA');
+    if (f.size) S.f = f;
+    const st = t.match(/(\d+)\s*(?:stage|step)/i); if (st) S.stages = +st[1];
+    const cb = t.match(/CBCT\s*(\d{2,3}(?:\s*x\s*\d{2,3})?)\s*mm|(\d{2,3}(?:\s*x\s*\d{2,3})?)\s*mm\s*(?:ID|CBCT|window)/i); if (cb) S.cbct = (cb[1] || cb[2]).replace(/\s+/g, '').toLowerCase();
+    const ch = t.match(/(\d+)\s*-?\s*(?:channel|ch)\b/i) || (/four\s*channel/i.test(t) ? [0, 4] : /single\s*channel/i.test(t) ? [0, 1] : null); if (ch) S.ch = +ch[1];
+    return S;
+  }
+  // Product Finder guides: which model family covers which parameter (THD, kVARh, export, DS, TOD, Ethernet …)
+  const GUIDE_F = [[/thd|harmonic/i, 'THD'], [/individual\s*harmonic/i, 'IndHar'], [/kvarh/i, 'KVARH'], [/export/i, 'EXP'], [/demand/i, 'DM'], [/\btod\b/i, 'TOD'], [/dual\s*source|eb\s*&\s*dg/i, 'DS'], [/neutral/i, 'N'], [/data\s*log|memory|512kb|256\s*mb/i, 'DL'], [/ethernet/i, 'Ethernet'], [/wi-?fi/i, 'WiFi'], [/rs\s*-?\s*485/i, 'RS485']];
+  function pmIndex(P, guides) {
+    if (P.pm && P.pm.g === guides) return P.pm;
+    const cap = new Map();
+    (guides || []).forEach(g => g.cols.forEach((col, ci) => { const feats = new Set();
+      g.rows.forEach(r => { const mk = r[ci + 1]; if (!mk || /^(no|x|✗|-|0|false)$/i.test(String(mk).trim())) return; GUIDE_F.forEach(([re, k]) => { if (re.test(r[0])) feats.add(k); }); });
+      (g.mem[ci] || []).forEach(code => cap.set(String(code).split('|')[0].replace(/\s+/g, '').toUpperCase(), { feats, fam:col })); }));
+    const items = P.all.filter(o => PM_BASKETS.test(o.basket) || /Transducer|Isolator|CBCT|APFC|iELR|EFR/i.test(o.series || '')).map(o => {
+      const s = specOf(o.desc, o.model, o.series, true), c = cap.get(String(o.catcode || '').replace(/\s+/g, '').toUpperCase()) || cap.get(String(o.model || '').replace(/\s+/g, '').toUpperCase());
+      if (c) { s.f = s.f || new Set(); c.feats.forEach(k => { if (!/^(THD|KVARH|EXP|N)$/.test(k)) return; s.f.add(k); }); s.fam = c.fam; }   // family abilities; options (DS, TOD, comms, logging) must be in the item itself
+      if (/ACCL|current\s*limiter/i.test(o.desc + ' ' + o.model)) s.meas = 'ACCL';
+      else if (o.basket === 'Prepaid' && !/^(PREPAID|POSTPAID|SMART)$/.test(s.meas || '')) s.meas = /post\s*-?\s*paid/i.test(o.desc + ' ' + o.model) ? 'POSTPAID' : 'PREPAID';
+      else if (o.basket === 'Smart Meters' && !s.meas) s.meas = 'SMART';
+      if (/^RMS/i.test(o.model || '')) s.meas = 'RMS';
+      if (s.meas === 'MFM' && /counter|user\s*(selectable|programmable)/i.test(o.desc)) s.meas = 'EM';
+      // small panel meters: the model says what they measure ("µAlpha A" = ammeter, "SL 3V" = 3-phase voltmeter)
+      const mm = String(o.model || '').match(/^(?:SL|µAlpha|Alpha\+?|JEO|MA|AP)\s*(3A|3V|AV|A|V|Hz|ADC|VDC|RPM|VAF)\+?(?:\s|$)/i);
+      if (mm && /^(MFM|EM)$/.test(s.meas || 'MFM')) { const k = mm[1].toUpperCase(); s.meas = { '3A':'A', '3V':'V', HZ:'HZ' }[k] || k; if (/^3/.test(k)) s.ph = 3; else if (/^[AV]$/.test(k) && !s.ph) s.ph = 1; }
+      if (/add\s*-?\s*[o0]n\s*module|\bmodule\b.*\(sleek\)/i.test(o.desc)) s.meas = 'MOD';
+      if (/earth\s*to\s*neutral/i.test(o.desc)) s.meas = 'V';
+      if (!s.meas && /Panel Meters|Din Meters/.test(o.basket)) { s.meas = 'MFM'; s.guess = true; }
+      return { o, s }; }).filter(x => x.s.meas);
+    // phase written on one variant of a model applies to all its variants ("LG 2310D … Single Phase")
+    const ph = new Map(); items.forEach(x => { if (x.s.ph) { const k = normM(x.o.model); ph.set(k, ph.has(k) && ph.get(k) !== x.s.ph ? 0 : x.s.ph); } });
+    items.forEach(x => { if (!x.s.ph) { const v = ph.get(normM(x.o.model)); if (v) x.s.ph = v; } });
+    P.pm = { g:guides, items }; return P.pm;
+  }
+  const isPMLine = t => /meter|amm?eter|volt\s*meter|indicator|transducer|\bMFM\b|\bkwh\b|trivector|analy[sz]er|\bDPM\b|\bVAF\b|\bAPFC\b|power\s*factor\s*(controller|relay|correction)|earth\s*(leakage|fault)\s*relay|\bE\.?L\.?R\b|\bE\.?F\.?R\b|\bCBCT\b|core\s*balance|load\s*manager|prepaid|smart\s*meter|demand\s*controller|ground\s*monitor|isolator[^|;]*(\bmA\b|signal|\bmV\b|4\s*-\s*20)|(signal|mA)[^|;]*isolator|nano\s*vip/i.test(t)
+    && !/\b\d+(\.\d+)?\s*(r\.?\s*m|rm|mtrs?|meters?|metres?)\b(?![a-z])\s*(long|length|of|cable)?/i.test(t.replace(/(energy|kwh|power|smart|digital|multi\s*function)\s*meters?/gi, '').replace(/\b[A-Za-zµ]{1,4}\s*-?\s*\d{3,4}[A-Za-z]?\b/g, ' '));
+  function pmReq(t) {
+    const s = specOf(t, '', '', false);
+    if (!s.meas && /meter|relay|\bmfm\b/i.test(t) && /\b[A-Za-zµ]{1,4}\s*-?\s*\d{3,4}[A-Za-z]?\b/.test(t)) s.meas = 'ANY';
+    if (!s.meas) return null;
+    // scale "0-20 A" / "0-100 bar" on a process indicator is display scaling, not the input
+    return s;
+  }
+  function pmLabel(s) {
+    const b = [MEAS_NAME[s.meas] || s.meas];
+    if (s.ph) b.push(s.ph === 3 ? '3-ph' : '1-ph');
+    if (s.inp) b.push({ shunt:'75 mV shunt', hall:'Hall CT', '333mV':'333 mV CT', vdc:'V DC input', ma:'mA input', direct:'direct ' + (s.inpA || '') + 'A', hang:(s.inpA || '') + 'A hanging CT', ct1:'/1A CT', ct5:'/5A CT' }[s.inp].replace(/\s+/g, ' ').trim());
+    if (s.cl) b.push('Cl ' + s.cl.v + (s.cl.s ? 'S' : '')); if (s.comm && s.comm.length) b.push(s.comm.join('+')); if (s.aux && s.aux !== 'AC') b.push('aux ' + s.aux);
+    if (s.io) b.push(Object.entries(s.io).map(([k, v]) => v + k).join('+')); if (s.f) b.push([...s.f].join(', ')); if (s.size) b.push(s.size); if (s.stages) b.push(s.stages + ' stage'); if (s.cbct) b.push(s.cbct + ' mm');
+    return b.join(', ');
+  }
+  function pmScore(r, x, models) {
+    const s = x.s, o = x.o, why = [];
+    const fit = r.meas === 'ANY' ? (models && models.length ? 10 : 0) : (MEAS_FIT[r.meas] || {})[s.meas] || (r.meas === s.meas ? 10 : 0);
+    if (!fit) return null;
+    let sc = fit * 3; if (r.meas !== 'ANY') why.push((fit === 10 ? '✓ ' : '≈ ') + (MEAS_NAME[s.meas] || s.meas));
+    if (models && models.length) { if (models.some(k => k === normM(o.model) || normM(o.model).startsWith(k))) { sc += 25; why.push('✓ model'); } else sc -= 25; }
+    if (r.ph) { if (s.ph && s.ph !== r.ph) { if (!/^(A|V|AV|HZ|PF)$/.test(r.meas) || s.ph === 1) return null; sc -= 4; why.push('≈ ' + s.ph + '-phase'); } else if (s.ph === r.ph) { sc += 3; why.push('✓ ' + r.ph + '-phase'); } }
+    else if (s.ph === 3 && /^(A|V)$/.test(r.meas)) sc -= 1.5;
+    else if (s.ph === 1 && /^(MFM|EM|VAF|DMC|PQ|PREPAID|POSTPAID|SMART)$/.test(r.meas)) sc -= 2;   // a plain MFM / energy meter is quoted three phase                      // a plain "ammeter" is quoted single phase unless 3-phase is asked
+    if (r.inp) { const same = s.inp === r.inp || (r.inp === 'ct5' && !s.inp && !/^(PROCV|PROCMA|ADC|VDC|DCEM)$/.test(s.meas)) || (r.inp === 'hang' && s.inp === 'hang');
+      if (same) { sc += 4; why.push('✓ input'); if (r.inpA && s.inpA) { if (s.inpA === r.inpA) sc += 2; else if (s.inpA > r.inpA) sc += 0.5; else { sc -= 6; why.push('✗ ' + s.inpA + 'A'); } } }
+      else { if (/^(vdc|ma|shunt|hall)$/.test(r.inp) || /^(vdc|ma|shunt|hall)$/.test(s.inp)) return null; sc -= 6; why.push('✗ input'); } }
+    else if (/^(direct|hang|shunt|hall|333mV)$/.test(s.inp) && /^(MFM|EM|A|V|VAF)$/.test(s.meas)) sc -= 1.5;   // nothing asked: plain CT-operated version first
+    if (r.aux) { if (s.aux === r.aux || (r.aux === '24DC' && s.aux === '24-60') || (r.aux === 'AC' && s.aux === 'self')) { sc += 3; why.push('✓ aux ' + r.aux); } else { sc -= r.aux === '24DC' || s.aux === '24DC' ? 7 : 3; why.push('✗ aux ' + s.aux); } }
+    else if (s.aux && s.aux !== 'AC' && s.aux !== 'self') sc -= 2;
+    if (r.cl) { if (!s.cl) { sc -= 1; } else if (s.cl.v < r.cl.v || (s.cl.v === r.cl.v && (s.cl.s || !r.cl.s))) { sc += s.cl.v === r.cl.v ? 3 : 1.5; why.push('✓ Cl ' + s.cl.v + (s.cl.s ? 'S' : '')); } else { sc -= 6; why.push('✗ Cl ' + s.cl.v); } }
+    else if (s.cl && s.cl.v < 1) sc -= 0.3;
+    if (r.comm) { if (!r.comm.length) { if (s.comm && s.comm.length) sc -= 2; } else r.comm.forEach(k => { if (s.comm && s.comm.includes(k)) { sc += 3; why.push('✓ ' + k); } else if (k === 'RS485' && s.fam && s.f && s.f.has('RS485')) { sc += 1; } else { sc -= 7; why.push('✗ no ' + k); } }); }
+    else if (s.comm && s.comm.length) sc -= 1;                                    // not asked: version without port is cheaper
+    if (r.io) Object.entries(r.io).forEach(([k, v]) => { const h = (s.io || {})[k] || 0; if (h >= v) { sc += 2; why.push('✓ ' + v + k); } else { sc -= 4; why.push('✗ ' + v + k); } });
+    else if (s.io) sc -= 0.5;
+    if (r.f) r.f.forEach(k => { if (s.f && s.f.has(k)) { sc += 2.5; why.push('✓ ' + k); } else { sc -= /^(DS|DMC|TOD|DL|IndHar|EXP|KVARH)$/.test(k) ? 5 : 3; why.push('✗ ' + k); } });
+    else if (s.f && (s.f.has('DMC') || s.f.has('DS'))) sc -= 1.5;
+    if (r.size === 'panel') { if (s.size === 'DIN') { sc -= 3; why.push('✗ DIN'); } else { sc += 1; why.push('✓ panel mount'); } }
+    else if (r.size) { if (s.size === r.size || (r.size === '96x96' && !s.size)) { sc += 2; why.push('✓ ' + r.size); } else { sc -= 3; why.push('✗ ' + (s.size || '96x96')); } }
+    else if ((s.size === 'DIN' || s.size === '96x48') && /^(A|V|VAF|HZ|PF|AV|MFM|EM)$/.test(r.meas)) sc -= 0.75;   // standard 96x96 panel meter first
+    if (r.disp) { if (s.disp === r.disp) { sc += 1; why.push('✓ ' + r.disp); } else if (r.disp === 'none' || s.disp === 'none') sc -= 3; }
+    else if (s.disp === 'none' && /^(MFM|EM|A|V|VAF)$/.test(r.meas)) sc -= 2;
+    if (r.rows) { if (s.rows === r.rows) { sc += 1; why.push('✓ ' + r.rows + ' row'); } }
+    if (r.stages) { if (s.stages === r.stages) { sc += 4; why.push('✓ ' + r.stages + ' stage'); } else if (s.stages > r.stages) { sc += 1; why.push('≈ ' + s.stages + ' stage'); } else if (s.stages) { sc -= 6; why.push('✗ ' + s.stages + ' stage'); } }
+    if (r.cbct) { if (s.cbct === r.cbct) { sc += 5; why.push('✓ ' + r.cbct + ' mm'); } else sc -= 4; }
+    if (r.ch) { if (s.ch === r.ch) { sc += 3; why.push('✓ ' + r.ch + ' ch'); } else if (s.ch) sc -= 3; }
+    if (!o.catcode) sc -= 2;
+    if (/^(PREPAID|POSTPAID)$/.test(r.meas) && /post\s*-?\s*paid/i.test(o.desc) !== (r.meas === 'POSTPAID')) sc -= 4;
+    return { sc, why, fit };
+  }
+  const normM = s => String(s || '').toUpperCase().replace(/[^A-Z0-9µ]/g, '');
+  function pmMatch(d, P) {
+    const I = pmIndex(P, P.guides).items, r = d.req;
+    // a model written in the line ("LG 6435 meter, Cl 0.5S, RS485") narrows the choice to that model family
+    const toks = String(d.raw || '').split(/[\s,;:()|]+/).filter(Boolean), models = [];
+    for (let n = 3; n >= 1; n--) for (let i = 0; i + n <= toks.length; i++) { const k = normM(toks.slice(i, i + n).join('')); if (k.length >= 4 && /\d/.test(k) && /[A-Zµ]/.test(k) && !/^(RS485|\d+(A|KA|V|KV|MA|MV|KVA|KW|DI|DO|AI|AO|R|STAGE|MM|HZ))$/.test(k) && I.some(x => normM(x.o.model) === k || (normM(x.o.model).startsWith(k) && normM(x.o.model).length <= k.length + 2))) models.push(k); }
+    const sc = I.map(x => { const v = pmScore(r, x, models); return v ? { x, ...v } : null; }).filter(Boolean)
+      .sort((a, b) => Math.round(b.sc) - Math.round(a.sc) || (!!b.x.o.catcode - !!a.x.o.catcode) || (a.x.o.mrp || 9e9) - (b.x.o.mrp || 9e9) || b.sc - a.sc);   // within a point, the cheaper item
+    if (!sc.length) return null;
+    const top = sc[0], bad = top.why.filter(w => w[0] === '✗').length, asked = Object.keys(r).filter(k => k !== 'meas').length;
+    let conf = top.fit === 10 && !bad ? 'High' : top.fit >= 8 && bad <= 1 ? 'Medium' : 'Suggested';
+    if (!top.x.o.catcode && conf === 'High') conf = 'Medium';   // no cat code in the price list: needs one before quoting
+    void asked;
+    const best = top.x.o;
+    return { best, alts:sc.slice(0, 8).map(y => y.x.o), conf, why:top.why.join(' · '), spec:pmLabel(r) };
+  }
+
   function extract(seg, idx) {
     let t = clean(seg); if (!t) return [];
     // long spec paragraphs: keep only the sentences that do not say "shall" (those are conditions, not items)
@@ -552,7 +756,7 @@ tfoot td{position:sticky;bottom:0;background:#0b2942;color:#fff;font-weight:800;
     else if (has(/\bMCCB\b|moulded\s*case/i)) out.push(devOf('MCCB', a, p || 4, ka, mp, q));
     else if (has(/\bRCBO\b/i)) out.push(devOf('RCBO', a, p || 2, null, false, q, null, { ma:(t.match(/(\d+)\s*mA/i) || [])[1] }));
     else if (has(/\bRCCB\b|\bELCB\b|residual current/i)) out.push(devOf('RCCB', a, p || 4, null, false, q, null, { ma:(t.match(/(\d+)\s*mA/i) || [])[1] }));
-    else if (has(/isolator/i) && !has(/\bisolators?\b.*\bmeter/i)) out.push(devOf('ISOLATOR', a, p || 4, null, false, q));
+    else if (has(/isolator/i) && !has(/\bisolators?\b.*\bmeter/i) && !isPMLine(t)) out.push(devOf('ISOLATOR', a, p || 4, null, false, q));
     else if (has(/\bMCB\b|miniature circuit/i)) out.push(devOf('MCB', a, p || 1, null, false, q, null, { curve:(t.match(/\b([BCD])\s*(?:curve|series|type)\b/i) || [])[1] }));
     else if (has(/capaci\w*\s*duty/i) || (has(/contactor/i) && has(/kvar/i))) { const kv = (t.match(/(\d+(?:\.\d+)?)\s*kvar/i) || [])[1]; out.push({ dev:'CAPC', kvar:kv ? +kv : null, label:`Capacitor duty contactor ${kv ? kv + ' kVAr' : ''}`.trim(), q }); }
     else if (has(/aux\w*\.?\s*contactor/i)) { const c = t.match(/(\d)\s*NO\s*\+?\s*(\d)\s*NC/i); out.push({ dev:'AUXC', no:c ? +c[1] : 2, nc:c ? +c[2] : 2, label:`Auxiliary contactor ${c ? c[1] + 'NO+' + c[2] + 'NC' : ''}`.trim(), q }); }
@@ -562,6 +766,8 @@ tfoot td{position:sticky;bottom:0;background:#0b2942;color:#fff;font-weight:800;
       const kw = (t.match(/(\d+(?:\.\d+)?)\s*kW/i) || [])[1];
       out.push({ dev:'EV', kw:kw ? +kw : null, dc:/\bDC\b/i.test(t), three:/three\s*phase|3\s*ph|3-ph/i.test(t), bike:/bike|2\s*wheeler|two\s*wheeler/i.test(t), label:`EV charger ${kw ? kw + ' kW ' : ''}${/\bDC\b/i.test(t) ? 'DC' : 'AC'}`, q });
     }
+    // 04-Dec-2026: panel meters, relays, transducers, isolators, APFC, prepaid/smart meters: read the specification and match on it
+    else if (isPMLine(t) && pmReq(t)) { const r = pmReq(t); out.push({ dev:'PM', req:r, label:pmLabel(r), raw:t, q }); if (/selector\s*switch/i.test(t)) out.push({ dev:'not', label:'Selector switch (with meter)', q }); }
     else if (has(/\bAPFC\b|power\s*factor\s*(controller|relay)|pf\s*controller/i)) out.push({ dev:'APFC', stages:+((t.match(/(\d+)\s*(?:stage|step)/i) || [])[1] || 0), label:'APFC controller', q });
     else if (has(/prepaid/i)) out.push({ dev:'PREPAID', three:!/single\s*phase|1\s*ph/i.test(t), label:'Prepaid meter', q });
     else if (has(/smart\s*meter/i)) out.push({ dev:'SMART', three:!/single\s*phase|1\s*ph/i.test(t), label:'Smart meter', q });
@@ -629,6 +835,7 @@ tfoot td{position:sticky;bottom:0;background:#0b2942;color:#fff;font-weight:800;
         const L = P.ev.map(x => x.o), f = re => L.filter(o => re.test(o.desc + ' ' + o.model));
         let c = d.dc || (d.kw && d.kw > 22) ? f(/DC/) : d.bike ? f(/Bike/) : d.three || (d.kw && d.kw > 7.5) ? f(/3 Phase-11\/22/) : f(/1 Phase-7\.4kW/);
         return c.length ? { best:c[0], alts:L, conf: d.kw && Math.abs((d.kw || 0) - 7.4) > 0.5 && !d.three && !d.dc ? 'Medium' : 'High' } : null; }
+      case 'PM': return pmMatch(d, P);
       case 'VM': return kw(P, d.three ? /Three Phase Voltmeter/ : /Single Phase Voltmeter/, o => !/96x48|DC/.test(o.desc) && /Cl 1\.0/.test(o.desc)) || kw(P, d.three ? /Three Phase Voltmeter/ : /Single Phase Voltmeter/);
       case 'AM': return kw(P, d.three ? /Three Phase Ammeter, Cl 1\.0/ : /Single Phase Ammeter, Cl 1\.0/, o => !/96x48|DC|Hanging/.test(o.desc));
       case 'VAF': return kw(P, /VAF Meter/, o => !/Hanging/.test(o.desc));
@@ -712,7 +919,7 @@ tfoot td{position:sticky;bottom:0;background:#0b2942;color:#fff;font-weight:800;
       const lk = learnKey(c);                                   // a pick sales confirmed earlier wins
       if (P.learn && P.learn.has(lk) && P.byCode.has(norm(P.learn.get(lk)))) { const it = P.byCode.get(norm(P.learn.get(lk))); m = { best:it, alts:[it].concat(m ? m.alts : []), conf:'Learned' }; }
       if (/^(ACB|MCCB|CONTACTOR)$/.test(c.dev)) parent = { dev:c.dev, item:m ? m.best : null, cont:c.dev === 'CONTACTOR' };
-      out.push({ dev:c.dev, need:c.label, key:lk, ri:RI, qty, unit: unit || 'Nos', from:src, item: m ? m.best : null, alts: m ? m.alts : [], conf: m ? m.conf : 'Not found' });
+      out.push({ dev:c.dev, need:c.label, key:lk, ri:RI, qty, unit: unit || 'Nos', from:src, item: m ? m.best : null, alts: m ? m.alts : [], conf: m ? m.conf : 'Not found', why: m && m.why || '' });
     });
     rows.forEach(r => {
       const t = clean(r.text), q = r.qty; RI = r.ri;
@@ -732,7 +939,7 @@ tfoot td{position:sticky;bottom:0;background:#0b2942;color:#fff;font-weight:800;
       let comps = [].concat(...segs.map(s => extract(s, P).map(c => (c.raw = s, c))));
       // a meter line that names one of our models ("EN 8400 MFM with WiFi") goes by that model, not by the generic meter rule
       if (comps.length === 1 && /^(MFM|VM|AM|VAF|PREPAID|SMART|LM)$/.test(comps[0].dev)) { const fz = fuzzyFind(t, P); if (fz && fz.how === 'model') comps = [{ dev:'FZ', fz, label:t.slice(0, 70), q:comps[0].q, raw:t }]; }
-      if (r.para && !r.hasQty && !comps.some(c => c.dev !== 'not')) return;   // a sentence of the mail with no product in it
+      if (r.para && !r.hasQty && !comps.some(c => c.dev !== 'not') && (fuzzyFind(t, P) || {}).how !== 'model') return;   // a sentence with no product (a model name alone still counts)   // a sentence of the mail with no product in it
       if (r.sno && isMajor(r.sno) && q == null) { section = t.split(/[\n.:,]|\s(?=supply\b)/i)[0].slice(0, 60); const dev = comps.filter(c => c.dev !== 'not'); heading = dev.length ? r : null; hComps = dev.length ? comps : []; pending = []; return; }
       if (q != null) {
         if (q <= 0) return;
@@ -754,7 +961,7 @@ tfoot td{position:sticky;bottom:0;background:#0b2942;color:#fff;font-weight:800;
     const g = new Map();
     A.lines.forEach(l => {
       const k = l.item ? 'I|' + (l.item.catcode || l.item.model + l.item.desc) : 'N|' + l.need;
-      const o = g.get(k) || { item:l.item, need:l.need, dev:l.dev, qty:0, unit:l.unit, conf:l.conf, alts:l.alts, from:new Map(), keys:[] };
+      const o = g.get(k) || { item:l.item, need:l.need, dev:l.dev, qty:0, unit:l.unit, conf:l.conf, alts:l.alts, why:l.why || '', from:new Map(), keys:[] };
       if (l.key && !o.keys.includes(l.key)) o.keys.push(l.key);
       o.qty += l.qty; (o.refs = o.refs || []).push({ sh:l.sh || '', ri:l.ri, q:l.qty }); o.from.set(l.from || '—', (o.from.get(l.from || '—') || 0) + l.qty);
       if (l.conf === 'Medium' || l.conf === 'Suggested') o.conf = o.conf === 'High' ? l.conf : o.conf;
@@ -765,7 +972,7 @@ tfoot td{position:sticky;bottom:0;background:#0b2942;color:#fff;font-weight:800;
     return { groups, not:[...nb.values()], unk:A.unk || [] };
   }
 
-  G.ENQ = { addWeb, fuzzyFind, learnKey, rowsFromParagraph, indexItems, rowsFromSheet, rowsFromLines, linesFromWords, gridFromLines, extract, match, analyse, consolidate, clean };
+  G.ENQ = { pmIndex, pmMatch, specOf, pmLabel, addWeb, fuzzyFind, learnKey, rowsFromParagraph, indexItems, rowsFromSheet, rowsFromLines, linesFromWords, gridFromLines, extract, match, analyse, consolidate, clean };
 })(typeof window !== 'undefined' ? window : globalThis);
 
 </script>
@@ -800,6 +1007,7 @@ async function loadMaster() {
   MASTER = P.all; MASTER.forEach(o => BYCODE.set(o.catcode, o));
   // picks sales confirmed on earlier enquiries (Supabase); the tab still works if this table is not there yet
   try { const g = await fetch('/enquiry-guides.json', { cache:'no-cache' }); if (g.ok) GUIDES = (await g.json()).guides || []; } catch (e) {}
+  P.guides = GUIDES;   // panel meter selector: which family has THD, kVARh, export …
   try { const L = await rpc('enquiry_learn_get', {}); P.learn = new Map((L || []).map(r => [r.k, r.c])); } catch (e) { P.learn = new Map(); }
   $('dlItems').innerHTML = MASTER.map(o => `<option value="${esc(o.catcode)} · ${esc(o.model)} · ${esc(o.desc)}">`).join('');
   return P;
@@ -928,7 +1136,7 @@ function run(parts) {
   const C = ENQ.consolidate({ lines, not, unk });
   S.lines = n; S.top = top;
   S.parts = parts.map(p => ({ name:p.name, hdr:p.R.header, r0:p.r0 || 0, ncols:p.ncols || 0, aoa:p.aoa || null, qcol:p.R.cols ? p.R.cols.qty : -1, desc:p.R.cols && p.R.cols.desc >= 0 ? p.R.cols.desc : null }));
-  S.groups = C.groups.map(g => ({ code:g.item ? g.item.catcode : '', keys:g.keys || [], need:g.need, qty:g.qty, unit:g.unit || 'Nos', conf:g.item ? g.conf : 'Not', alts:(g.alts || []).map(a => a.catcode), from:g.from, refs:g.refs || [] }));
+  S.groups = C.groups.map(g => ({ code:g.item ? g.item.catcode : '', keys:g.keys || [], need:g.need, qty:g.qty, unit:g.unit || 'Nos', conf:g.item ? g.conf : 'Not', why:g.why || '', alts:(g.alts || []).map(a => a.catcode), from:g.from, refs:g.refs || [] }));
   S.not = C.not; S.unk = C.unk.map(u => ({ ...u, refs:[{ sh:u.sh, ri:u.ri, q:u.qty }] }));
   // project / sender from the title rows
   const t = top.map(x => ENQ.clean(x)).filter(Boolean);
@@ -986,7 +1194,7 @@ function table() {
       const model = o ? `<select class="msel" data-i="${i}" title="Switch to another of our models">${alts.map(a => `<option value="${esc(a.catcode)}"${a.catcode === g.code ? ' selected' : ''}>${esc(mlabel(a))}${a.catcode === g.code ? '' : ' · ₹' + inr(a.mrp)}</option>`).join('')}<option value="__find">Other item…</option></select>`
                       : `<input class="find" list="dlItems" data-i="${i}" placeholder="Type model / cat code to pick">`;
       const from = (g.from || []).map(f => `<div>${esc((f.w || '—').length > 90 ? f.w.slice(0, 88) + '…' : f.w || '—')} <b>× ${f.q}</b></div>`).join('');
-      html += `<tr class="it"><td>${n}</td><td>${model}</td><td class="code">${o ? esc(o.catcode) : '—'}</td><td class="desc">${o ? esc(o.desc) : '<b style="color:#d64545">No match in our range</b>'}<span class="need">asked: ${esc(g.need)}</span></td>
+      html += `<tr class="it"><td>${n}</td><td>${model}</td><td class="code">${o ? esc(o.catcode) : '—'}</td><td class="desc">${o ? esc(o.desc) : '<b style="color:#d64545">No match in our range</b>'}<span class="need">asked: ${esc(g.need)}</span>${g.why && g.conf !== 'Manual' ? `<span class="need" style="color:#0f7a55">why: ${esc(g.why)}</span>` : ''}</td>
         <td class="num"><input class="qin" type="number" min="0" step="1" data-i="${i}" value="${g.qty}"></td><td>${esc(g.unit)}</td><td class="num">${o ? (o.web && !o.mrp ? '<span title="Listed on elmeasure.com, not in the price book" style="color:#ffd27a">On request</span>' : inr(o.mrp)) : '—'}</td><td class="num"><b>${o ? inr(amt(g)) : '—'}</b></td>
         <td><span class="badge b-${g.conf}">${g.conf === 'Not' ? 'Not found' : g.conf === 'Manual' ? 'Picked' : g.conf}</span></td>
         <td><span class="src">${(g.from || []).length} place${(g.from || []).length === 1 ? '' : 's'}<span class="pop">${from}</span></span></td>
@@ -1055,7 +1263,7 @@ function rowPicks() {
     const refs = (g.refs || []).filter(r => r.ri != null); if (!refs.length) return;
     const sum = refs.reduce((a, r) => a + (r.q || 0), 0) || 1, f = g.qty / sum, o = itemOf(g);
     refs.forEach(r => { const e = at(r.sh, r.ri);
-      if (o) e.picks.push({ o, q:Math.round((r.q || 0) * f * 100) / 100, conf:g.conf === 'Manual' ? 'Picked by sales' : g.conf });
+      if (o) e.picks.push({ o, q:Math.round((r.q || 0) * f * 100) / 100, conf:g.conf === 'Manual' ? 'Picked by sales' : g.conf + (g.why ? ' · ' + g.why : '') });
       else e.notes.push('Not in our range: ' + g.need); });
   });
   S.not.forEach(x => (x.refs || []).filter(r => r.ri != null).forEach(r => at(r.sh, r.ri).notes.push('Not Elmeasure scope: ' + x.label)));
@@ -1238,7 +1446,7 @@ function findItems(q) {
     MASTER.filter(o => nrm(o.model) === k || (!o.web && /\d$/.test(k) && nrm(o.model).startsWith(k) && nrm(o.model).length <= k.length + 2)).sort((a, b) => (!!a.web - !!b.web) || (!a.catcode - !b.catcode) || (qHit(b) - qHit(a)) || (/-\d$/.test(a.catcode) - /-\d$/.test(b.catcode)) || a.mrp - b.mrp).slice(0, 4).forEach(o => add(o, 'model', 'High'));
   }
   // 2. read it like an enquiry line (rating, poles, kA, competitor models ...)
-  ENQ.extract(q, P).filter(c => c.dev !== 'not').forEach(c => { const m = ENQ.match(c, P, null); if (m && m.best) { add(m.best, c.label, m.conf); (m.alts || []).slice(0, 4).forEach(a => add(a, 'also fits', 'Alt')); } });
+  ENQ.extract(q, P).filter(c => c.dev !== 'not').forEach(c => { const m = ENQ.match(c, P, null); if (m && m.best) { add(m.best, c.label, m.conf); if (m.why && out.length) out[out.length - 1].why2 = m.why; (m.alts || []).slice(0, 4).forEach(a => add(a, 'also fits', 'Alt')); } });
   // 3. plain words against model, series and description
   if (!out.length) {
     const w = q.toLowerCase().split(/[^a-z0-9.]+/).filter(x => x.length >= 2 && !STOP.has(x)), W = w.map(x => new RegExp('(^|[^a-z0-9])' + x.replace('.', '\\.') + '(a|kw|ka|v)?($|[^a-z0-9])'));
@@ -1347,7 +1555,7 @@ $('askForm').onsubmit = async e => {
       if (b) tot += (b.mrp || 0) * (c.q || 1);
       const alts = m ? (m.alts || []).filter(o => o !== b).slice(0, 3) : [];
       return `<div class="it"><span class="c">${i + 1}. ${b ? esc(b.catcode) : '—'}</span><span><b>${esc(c.label)}</b>${b ? ' → ' + esc(mlabel(b)) + ' · ' + esc(b.desc) : ' · not found in our range'}` +
-        `<div class="m">${m ? esc(m.conf) + (alts.length ? ' · also: ' + alts.map(o => esc(o.catcode) + ' (' + prc(o) + ')').join(', ') : '') : ''}</div></span><span class="p">${b ? prc(b) : ''}</span></div>`; }).join('');
+        `<div class="m">${m ? esc(m.conf) + (m.why ? ' · ' + esc(m.why) : '') + (alts.length ? ' · also: ' + alts.map(o => esc(o.catcode) + ' (' + prc(o) + ')').join(', ') : '') : ''}</div></span><span class="p">${b ? prc(b) : ''}</span></div>`; }).join('');
     $('askOut').innerHTML = `<div class="ans"><div class="q">You asked: ${esc(q)}</div><div class="a">${many.length} items in your question, each listed separately${tot ? ` · total at MRP <b>₹ ${inr(tot)}</b>` : ''}:</div>${rowsH}</div>`;
     const wb = webBlock(q, []); if (wb) $('askOut').firstElementChild.insertAdjacentHTML('beforeend', wb);
     return;
@@ -1361,9 +1569,11 @@ $('askForm').onsubmit = async e => {
     a = (comp ? `Our nearest match is <b>${esc(mlabel(b))}</b> (${esc(b.catcode)})` : `<b>${esc(mlabel(b))}</b> · cat code <b>${esc(b.catcode)}</b>`) + ` · ${esc(b.desc)}` +
         (b.mrp ? ` · MRP <b>₹ ${inr(b.mrp)}</b>` : b.web ? ' · <b style="color:#ffd27a">listed on elmeasure.com, not in the price book — price on request</b>' : '') + ` <span style="color:#9fd0ff">(${esc(b.basket)} › ${esc(b.series)})</span>.` +
         (R[0].conf !== 'High' && R[0].conf !== 'Learned' ? ' <span style="color:#ffd27a">Please confirm the rating before quoting.</span>' : '') +
+        (R[0].why2 ? `<div class="m" style="margin-top:4px;color:#8ff0b2">Why: ${esc(R[0].why2)}</div>` : '') +
         (R.length > 1 ? `<div class="q" style="margin-top:8px">Other options</div>` : ''); }
   const modelHit = R.length && (R[0].why === 'cat code' || R[0].why === 'model');
-  const AD = !modelHit && /\b(mfm|meters?|multi\s*-?\s*function|energy|power|amm?eter|voltmeter|dc|thd|harmonic|kvarh|demand)\b/i.test(q) ? adviser(q) : null;
+  const pmc = ENQ.extract(q, P).find(c => c.dev === 'PM');   // the MFM adviser only for MFM / energy meter questions
+  const AD = !modelHit && (!pmc || /^(MFM|EM)$/.test(pmc.req.meas)) && /\b(mfm|meters?|multi\s*-?\s*function|energy|power|amm?eter|voltmeter|dc|thd|harmonic|kvarh|demand)\b/i.test(q) ? adviser(q) : null;
   const adv = AD ? `<div class="q" style="margin-top:10px">Model adviser (Panel Meters selection guide) · parameters: ${esc([...new Set(AD.flatMap(x => x.rows))].slice(0, 6).join(', '))}</div>` +
     AD.map(x => { const its = x.mem.map(c => BYCODE.get(c)).filter(Boolean).sort((p, r) => p.mrp - r.mrp);
       return `<div class="it"><span class="c">${esc(x.col)}</span><span>${x.n} of ${x.of} parameters${x.n === x.of ? ' · <b style="color:#8ff0b2">full match</b>' : ''}<div class="m">${esc(x.fam)}${its[0] ? ' · e.g. ' + esc(its[0].catcode) + ' ' + esc(its[0].desc) : ''}</div></span><span class="p">${its[0] ? '₹ ' + inr(its[0].mrp) : ''}</span></div>`; }).join('') : '';
