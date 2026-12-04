@@ -116,7 +116,7 @@ const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&':'&am
 const toast = m => { const t = $('toast'); t.textContent = m; t.classList.add('on'); clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove('on'), 2400); };
 let D = null; const IMG = {};
 const S = { view:'pitch', fam:0, A:null, sel:new Set(), mask:false };
-const MASKED = { 'Socomec':'Brand S', 'Lauritz Knudsen':'Brand L', 'Schneider Electric':'Brand E', 'ABB':'Brand A', 'Siemens':'Brand M', 'Hager':'Brand H', 'Havells':'Brand V', 'C&S Electric':'Brand C', 'Prok':'Brand P', 'L&K':'Brand L', 'Electron':'Brand T' };
+const MASKED = { 'Socomec':'Brand S', 'Lauritz Knudsen':'Brand L', 'Schneider Electric':'Brand E', 'ABB':'Brand A', 'Siemens':'Brand M', 'Hager':'Brand H', 'Havells':'Brand V', 'C&S Electric':'Brand C', 'Prok':'Brand P', 'L&K':'Brand L', 'Electron':'Brand T', 'Polycab':'Brand Y', 'HPL':'Brand Q' };
 const bname = r => r.ours ? 'Elmeasure' : S.mask ? (MASKED[r.brand] || 'Brand X') : r.brand;
 const rname = r => r.ours ? r.name : S.mask ? (MASKED[r.brand] || 'Brand X') + ' – ' + r.name.replace(/^(ATyS|TruONE|TransferPacT|SENTRON|EasyPact|C-Line|OT_C|IHCNFO|E-CSCS|3KC\w*|HI4xx|L&K)\b.*$/i, 'comparable range') : r.name;
 const fam = () => D.families[S.fam];
@@ -130,7 +130,8 @@ function val(r, k) {
   if (x && !r.ours && (S.view === 'pitch' || S.pdfKind === 'pitch') && unverified(x)) return null;
   return x;
 }
-function unverified(x) { const s = D.src[x.s]; return /unverified/i.test(x.t || '') || /\bverif/i.test(x.note || '') || !!(s && /\bverif/i.test(s.t)); }
+function unverified(x) { const s = D.src[x.s]; if (/^EL_(CMP|ACCL)$/.test(x.s || '')) return true;   // our own comparison sheets are internal, not a public source
+  return /unverified/i.test(x.t || '') || /\bverif/i.test(x.note || '') || !!(s && /\bverif/i.test(s.t)); }
 // our value vs theirs: w = we are better, p = par, l = we are behind, u = cannot compare
 function verdict(p, o, c) {
   const cmp = p[3]; if (cmp === 'info') return null;
@@ -187,7 +188,9 @@ function leadsGaps(rs) {
   const o = ours(), lead = [], gap = [];
   fam().params.forEach(p => { const ov = val(o, p[0]); const W = [], L = [];
     rs.forEach(r => { if (!covers(r, S.A)) return; const c = val(r, p[0]), v = verdict(p, ov, c); if (v === 'w') W.push([r, c]); if (v === 'l' || v === 'l?') L.push([r, c]); });
-    if (W.length) lead.push({ p, ov, W }); if (L.length) gap.push({ p, ov, L }); });
+    // pitch claims only where no selected competitor beats us on that parameter
+    const pitchMode = S.view === 'pitch' || S.pdfKind === 'pitch';
+    if (W.length && !(pitchMode && L.length)) lead.push({ p, ov, W }); if (L.length) gap.push({ p, ov, L }); });
   lead.sort((a, b) => (b.p[4] * b.W.length) - (a.p[4] * a.W.length)); gap.sort((a, b) => (b.p[4] * b.L.length) - (a.p[4] * a.L.length));
   return { lead, gap };
 }
@@ -290,7 +293,7 @@ function csv() {
 /* ---------- events ---------- */
 function pickDefault() { const o = ours(); S.A = fam().byRating ? +((o.variants || [])[Math.min(4, (o.variants || []).length - 1)] || [null])[0] : null;
   autoSel(); }
-function autoSel() { const seen = new Set(); S.sel = new Set(fam().ranges.filter(r => !r.ours && covers(r, S.A) && !seen.has(r.brand) && seen.add(r.brand)).slice(0, 4).map(r => r.id)); }
+function autoSel() { const seen = new Set(); S.sel = new Set(fam().ranges.filter(r => !r.ours && covers(r, S.A) && !seen.has(r.brand) && seen.add(r.brand)).slice(0, 5).map(r => r.id)); }
 document.addEventListener('click', e => {
   const v = e.target.closest('[data-v]'); if (v) { S.view = v.dataset.v; render(); return; }
   const f = e.target.closest('[data-f]'); if (f) { S.fam = +f.dataset.f; pickDefault(); render(); return; }

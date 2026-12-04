@@ -62,3 +62,6 @@ Claude outputs/
 # Android app experiment (not used) – keep out of GitHub / Vercel
 android/
 .vercelignore
+
+# Competitor analysis working files and downloaded datasheets (04-Dec-2026) – keep out of the public repo
+CA details/
