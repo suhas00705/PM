@@ -78,7 +78,7 @@ input,select,textarea{font-family:inherit;font-size:14px;color:var(--ink)}
 .prog .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#005fa8,#2ee6c9);transition:width .3s}
 .spin{width:14px;height:14px;border-radius:50%;border:2px solid #cfe2f3;border-top-color:var(--sea);animation:spin .8s linear infinite}
 /* KPI */
-.kpis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin-top:14px}
+.kpis{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px;margin-top:14px}
 @media(max-width:1000px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .kpi{position:relative;overflow:hidden;border-radius:16px;padding:14px 16px;color:#fff;background:linear-gradient(150deg,#0b2942,#0b3d66 55%,#0a4f7a);box-shadow:0 10px 24px rgba(11,41,66,.20);animation:rise .6s both;transition:transform .25s}
 .kpi:hover{transform:translateY(-4px)}
@@ -131,6 +131,8 @@ td.desc{color:var(--ink2);min-width:220px}
 td .need{color:var(--mut);font-size:12px;display:block;margin-top:2px}
 .msel{border:1px solid var(--line);border-radius:8px;padding:5px 6px;background:#fff;max-width:190px;font-weight:700;color:var(--ink)}
 .qin{width:72px;border:1px solid var(--line);border-radius:8px;padding:5px 6px;text-align:right;font-weight:700}
+.rem{display:inline-block;margin:4px 6px 0 0;border-radius:6px;padding:1px 7px;font-size:11px;font-weight:800;white-space:nowrap}
+.rem-pb{background:#e3f6ec;color:#0f7a55}.rem-por{background:#fff1d6;color:#9a5b00}.rem-npb{background:#ffe3d6;color:#b5420e}.rem-na{background:#eceff3;color:#5b6b7c}
 .badge{display:inline-block;border-radius:999px;padding:2px 9px;font-size:11.5px;font-weight:800;white-space:nowrap}
 .b-High,.b-Learned{background:#ddf6ea;color:var(--ok)}.b-Learned{box-shadow:inset 0 0 0 1px #14a06b}.b-Medium{background:#fff1d6;color:var(--mid)}.b-Suggested{background:#ece6ff;color:var(--sug)}.b-Not{background:#fde3e3;color:var(--bad)}.b-Manual{background:#dff1ff;color:var(--ocean)}
 .x{border:0;background:transparent;color:#9fb3c8;font-size:16px;line-height:1;padding:2px 6px;border-radius:6px}
@@ -708,7 +710,7 @@ tfoot td{position:sticky;bottom:0;background:#0b2942;color:#fff;font-weight:800;
     const toks = String(d.raw || '').split(/[\s,;:()|]+/).filter(Boolean), models = [];
     for (let n = 3; n >= 1; n--) for (let i = 0; i + n <= toks.length; i++) { const k = normM(toks.slice(i, i + n).join('')); if (k.length >= 4 && /\d/.test(k) && /[A-Zµ]/.test(k) && !/^(RS485|\d+(A|KA|V|KV|MA|MV|KVA|KW|DI|DO|AI|AO|R|STAGE|MM|HZ))$/.test(k) && I.some(x => normM(x.o.model) === k || (normM(x.o.model).startsWith(k) && normM(x.o.model).length <= k.length + 2))) models.push(k); }
     const sc = I.map(x => { const v = pmScore(r, x, models); return v ? { x, ...v } : null; }).filter(Boolean)
-      .sort((a, b) => Math.round(b.sc) - Math.round(a.sc) || (!!b.x.o.catcode - !!a.x.o.catcode) || (a.x.o.mrp || 9e9) - (b.x.o.mrp || 9e9) || b.sc - a.sc);   // within a point, the cheaper item
+      .sort((a, b) => Math.round(b.sc) - Math.round(a.sc) || (!!b.x.o.catcode - !!a.x.o.catcode) || rr(a.x.o) - rr(b.x.o) || (a.x.o.mrp || 9e9) - (b.x.o.mrp || 9e9) || b.sc - a.sc);   // within a point, the cheaper item
     if (!sc.length) return null;
     if (!d.ctRetry && /^(direct|hang)$/.test(r.inp || '') && r.inpA > 5 && sc[0].why.some(w => /^✗ (input|\d+A)$/.test(w))) {
       const m2 = pmMatch(Object.assign({}, d, { ctRetry:true, req:Object.assign({}, r, { inp:'ct5' }) }), P);
@@ -842,6 +844,9 @@ tfoot td{position:sticky;bottom:0;background:#0b2942;color:#fff;font-weight:800;
   let WANT = null;
   const pref = o => (/^E\dN/.test(o.catcode) || /^Delta/.test(o.desc) ? 0 : 1);
   const kaGap = x => WANT && WANT.ka && x.ka ? (x.ka === WANT.ka ? 0 : 1) : 0;
+  // price-book remark (panel meters): when two items score the same, a pricebook item beats price-on-request, unlisted, then non-pricebook
+  let RR = null; const rr = o => RR ? (RR.has(String(o.catcode || '').trim().toUpperCase()) ? RR.get(String(o.catcode || '').trim().toUpperCase()) : 2) : 0;
+  const setRemarks = m => { RR = m; };
   const byPrice = (a, b) => sfx(a.o) - sfx(b.o) || kaGap(a) - kaGap(b) || pref(a.o) - pref(b.o) || (a.o.mrp || 9e9) - (b.o.mrp || 9e9);
   function pick(list, exact, relax) {
     let c = list.filter(exact).sort(byPrice); if (c.length) return { best:c[0].o, alts:c.slice(0, 8).map(x => x.o), conf:'High' };
@@ -1018,7 +1023,7 @@ tfoot td{position:sticky;bottom:0;background:#0b2942;color:#fff;font-weight:800;
     return { groups, not:[...nb.values()], unk:A.unk || [] };
   }
 
-  G.ENQ = { pmIndex, pmMatch, specOf, pmLabel, addWeb, fuzzyFind, learnKey, rowsFromParagraph, indexItems, rowsFromSheet, rowsFromLines, linesFromWords, gridFromLines, extract, match, analyse, consolidate, clean };
+  G.ENQ = { setRemarks, pmIndex, pmMatch, specOf, pmLabel, addWeb, fuzzyFind, learnKey, rowsFromParagraph, indexItems, rowsFromSheet, rowsFromLines, linesFromWords, gridFromLines, extract, match, analyse, consolidate, clean };
 })(typeof window !== 'undefined' ? window : globalThis);
 
 </script>
@@ -1051,6 +1056,9 @@ async function loadMaster() {
   // elmeasure.com products: specs, catalogues, manuals, Modbus maps, and cat codes not in the price book
   try { const w = await fetch('/enquiry-web.json', { cache:'no-cache' }); if (w.ok) { WEB = await w.json(); ENQ.addWeb(P, WEB); } } catch (e) {}
   MASTER = P.all; MASTER.forEach(o => BYCODE.set(o.catcode, o));
+  // price-book remarks (Products tab price list): Pricebook item / Price on request / Non-pricebook – contact PM
+  try { const r = await fetch('/products.json', { cache:'no-cache' }); if (r.ok) (await r.json()).forEach(x => { if (x.catcode) REM.set(String(x.catcode).trim().toUpperCase(), { r:String(x.remarks || '').trim(), c:x.category || '' }); }); } catch (e) {}
+  { const RK = new Map(); REM.forEach((v, k) => RK.set(k, /price\s*on\s*request/i.test(v.r) ? 1 : /non[-\s]*price\s*book/i.test(v.r) ? 3 : /price\s*book/i.test(v.r) ? 0 : 2)); ENQ.setRemarks(RK); }
   // picks sales confirmed on earlier enquiries (Supabase); the tab still works if this table is not there yet
   try { const g = await fetch('/enquiry-guides.json', { cache:'no-cache' }); if (g.ok) GUIDES = (await g.json()).guides || []; } catch (e) {}
   P.guides = GUIDES;   // panel meter selector: which family has THD, kVARh, export …
@@ -1194,6 +1202,17 @@ function run(parts) {
 }
 
 /* ---------- render ---------- */
+const REM = new Map();
+// remark of an item: 'Price book Item' and 'Pricebook Item' are the same category
+function remOf(o) {
+  const x = o && REM.get(String(o.catcode || '').trim().toUpperCase()), r = x ? x.r : '';
+  if (!o || !o.catcode) return { k:'na', t:'No cat code', c:'' };
+  if (/price\s*on\s*request/i.test(r)) return { k:'por', t:'Pricebook item – price on request', c:x.c };
+  if (/non[-\s]*price\s*book/i.test(r)) return { k:'npb', t:'Non-pricebook item – contact PM', c:x.c };
+  if (/price\s*book/i.test(r)) return { k:'pb', t:'Pricebook item', c:x.c };
+  return { k:'na', t:o.web ? 'Website item – not in price book' : 'Not in price book list', c:x ? x.c : '' };
+}
+const remBadge = o => { const m = remOf(o); return `<span class="rem rem-${m.k}" title="Price book remark${m.c ? ' · ' + esc(m.c) : ''}">${esc(m.t)}${m.c ? ' · ' + esc(m.c) : ''}</span>`; };
 const mlabel = o => !o.model || /accessor|^ct$|-lvs/i.test(o.model) ? o.catcode : o.model;
 const itemOf = g => g.code ? BYCODE.get(g.code) : null;
 const amt = g => { const o = itemOf(g); return o ? (o.mrp || 0) * g.qty : 0; };
@@ -1208,6 +1227,8 @@ function render() {
     ['Our items', ours.length, ours.reduce((a, g) => a + g.qty, 0).toLocaleString('en-IN') + ' pcs in ' + baskets.size + ' baskets', 'mint'],
     ['Value at MRP', '₹ ' + lakh(val) + ' L', 'before discount', ''],
     ['To check', chk, 'medium / suggested / not recognised', 'amber'],
+    (() => { const R = ours.map(g => remOf(itemOf(g)).k), por = R.filter(k => k === 'por').length, npb = R.filter(k => k === 'npb').length, na = R.filter(k => k === 'na').length;
+      return ['Price book status', por + npb + na, por + ' price on request · ' + npb + ' non-pricebook (contact PM)' + (na ? ' · ' + na + ' not listed' : ''), por + npb + na ? 'amber' : 'mint']; })(),
     ['Not ours', S.not.length, S.not.reduce((a, x) => a + (x.qty || 0), 0).toLocaleString('en-IN') + ' qty (cables, panels, CTs…)', 'rose'] ]
     .map(([k, v, s, c]) => `<div class="kpi ${c}"><div class="k">${k}</div><div class="v">${v}</div><div class="s">${s}</div></div>`).join('');
   // basket bars
@@ -1240,7 +1261,7 @@ function table() {
       const model = o ? `<select class="msel" data-i="${i}" title="Switch to another of our models">${alts.map(a => `<option value="${esc(a.catcode)}"${a.catcode === g.code ? ' selected' : ''}>${esc(mlabel(a))}${a.catcode === g.code ? '' : ' · ₹' + inr(a.mrp)}</option>`).join('')}<option value="__find">Other item…</option></select>`
                       : `<input class="find" list="dlItems" data-i="${i}" placeholder="Type model / cat code to pick">`;
       const from = (g.from || []).map(f => `<div>${esc((f.w || '—').length > 90 ? f.w.slice(0, 88) + '…' : f.w || '—')} <b>× ${f.q}</b></div>`).join('');
-      html += `<tr class="it"><td>${n}</td><td>${model}</td><td class="code">${o ? esc(o.catcode) : '—'}</td><td class="desc">${o ? esc(o.desc) : '<b style="color:#d64545">No match in our range</b>'}<span class="need">asked: ${esc(g.need)}</span>${g.why && g.conf !== 'Manual' ? `<span class="need" style="color:#0f7a55">why: ${esc(g.why)}</span>` : ''}</td>
+      html += `<tr class="it"><td>${n}</td><td>${model}</td><td class="code">${o ? esc(o.catcode) : '—'}</td><td class="desc">${o ? esc(o.desc) + '<br>' + remBadge(o) : '<b style="color:#d64545">No match in our range</b>'}<span class="need">asked: ${esc(g.need)}</span>${g.why && g.conf !== 'Manual' ? `<span class="need" style="color:#0f7a55">why: ${esc(g.why)}</span>` : ''}</td>
         <td class="num"><input class="qin" type="number" min="0" step="1" data-i="${i}" value="${g.qty}"></td><td>${esc(g.unit)}</td><td class="num">${o ? (o.web && !o.mrp ? '<span title="Listed on elmeasure.com, not in the price book" style="color:#ffd27a">On request</span>' : inr(o.mrp)) : '—'}</td><td class="num"><b>${o ? inr(amt(g)) : '—'}</b></td>
         <td><span class="badge b-${g.conf}">${g.conf === 'Not' ? 'Not found' : g.conf === 'Manual' ? 'Picked' : g.conf}</span></td>
         <td><span class="src">${(g.from || []).length} place${(g.from || []).length === 1 ? '' : 's'}<span class="pop">${from}</span></span></td>
@@ -1282,7 +1303,7 @@ $('q').oninput = e => { S.q = e.target.value; table(); };
 function quoteRows() {
   const rows = []; let n = 0;
   [...S.groups].filter(g => g.code).map(g => ({ g, o:itemOf(g) })).sort((a, b) => a.o.basket.localeCompare(b.o.basket) || amt(b.g) - amt(a.g))
-    .forEach(({ g, o }) => rows.push({ 'S.No':++n, Basket:o.basket, Series:o.series, Model:mlabel(o), 'Cat code':o.catcode, Description:o.desc, Qty:g.qty, Unit:g.unit, 'MRP (Rs)':o.mrp, 'Amount (Rs)':o.mrp * g.qty, Match:g.conf === 'Manual' ? 'Picked' : g.conf, 'Asked in enquiry':g.need }));
+    .forEach(({ g, o }) => rows.push({ 'S.No':++n, Basket:o.basket, Series:o.series, Model:mlabel(o), 'Cat code':o.catcode, Description:o.desc, Qty:g.qty, Unit:g.unit, 'MRP (Rs)':o.mrp, 'Amount (Rs)':o.mrp * g.qty, 'Price book remark':remOf(o).t, Category:remOf(o).c, Match:g.conf === 'Manual' ? 'Picked' : g.conf, 'Asked in enquiry':g.need }));
   return rows;
 }
 const baseName = () => (($('sname').value || $('sproj').value || S.file.replace(/\.[^.]+$/, '') || 'Enquiry').replace(/[^\w\- ]+/g, '').trim().slice(0, 40) || 'Enquiry');
@@ -1294,7 +1315,7 @@ function breakupBlob() {
   const wb = XLSX.utils.book_new(), R = quoteRows(), tot = R.reduce((a, r) => a + r['Amount (Rs)'], 0);
   const head = [['Elmeasure: enquiry break-up'], ['Sender type', S.type], ['Sender', $('sname').value], ['Project', $('sproj').value], ['Reference', $('sref').value], ['File', S.file], ['Date', new Date().toLocaleDateString('en-IN')], []];
   const ws = XLSX.utils.aoa_to_sheet(head); XLSX.utils.sheet_add_json(ws, R, { origin:-1 }); XLSX.utils.sheet_add_aoa(ws, [['', '', '', '', '', 'Total', R.reduce((a, r) => a + r.Qty, 0), '', '', tot]], { origin:-1 });
-  ws['!cols'] = [6, 14, 16, 18, 18, 52, 8, 7, 11, 13, 10, 40].map(w => ({ wch:w }));
+  ws['!cols'] = [6, 14, 16, 18, 18, 52, 8, 7, 11, 13, 30, 9, 10, 40].map(w => ({ wch:w }));
   XLSX.utils.book_append_sheet(wb, ws, 'Quote list');
   const chk = S.groups.filter(g => !g.code).map(g => ({ 'Asked in enquiry':g.need, Qty:g.qty, Unit:g.unit })).concat(S.unk.map(u => ({ 'Asked in enquiry':u.label, Qty:u.qty, Unit:u.unit })));
   if (chk.length) XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(chk), 'To check');
@@ -1321,7 +1342,7 @@ function addCells(e) {
   if (!e) return null;
   const one = e.picks.length === 1, j = (f) => e.picks.map(f).join('\n');
   return [j(p => p.o.catcode), j(p => mlabel(p.o)), j(p => p.o.desc), one ? (e.picks[0].o.web && !e.picks[0].o.mrp ? 'On request' : e.picks[0].o.mrp) : j(p => p.o.web && !p.o.mrp ? 'On request' : inr(p.o.mrp)), one ? e.picks[0].q : j(p => p.q),
-          e.picks.reduce((a, p) => a + (p.o.mrp || 0) * p.q, 0) || '', e.picks.map(p => p.conf + (p.o.web ? ' · website item, price on request' : '')).concat(e.notes).join('\n')];
+          e.picks.reduce((a, p) => a + (p.o.mrp || 0) * p.q, 0) || '', e.picks.map(p => p.conf + ' · ' + remOf(p.o).t).concat(e.notes).join('\n')];
 }
 
 // file 1: the customer's file exactly as sent (sheet 1 untouched) + a copy of each sheet with our columns beside every line
@@ -1600,7 +1621,7 @@ $('askForm').onsubmit = async e => {
       if (/^(ACB|MCCB|CONTACTOR)$/.test(c.dev)) parent = { dev:c.dev, item:b || null, cont:c.dev === 'CONTACTOR' };
       if (b) tot += (b.mrp || 0) * (c.q || 1);
       const alts = m ? (m.alts || []).filter(o => o !== b).slice(0, 3) : [];
-      return `<div class="it"><span class="c">${i + 1}. ${b ? esc(b.catcode) : '—'}</span><span><b>${esc(c.label)}</b>${b ? ' → ' + esc(mlabel(b)) + ' · ' + esc(b.desc) : ' · not found in our range'}` +
+      return `<div class="it"><span class="c">${i + 1}. ${b ? esc(b.catcode) : '—'}</span><span><b>${esc(c.label)}</b>${b ? ' → ' + esc(mlabel(b)) + ' · ' + esc(b.desc) + ' ' + remBadge(b) : ' · not found in our range'}` +
         `<div class="m">${m ? esc(m.conf) + (m.why ? ' · ' + esc(m.why) : '') + (alts.length ? ' · also: ' + alts.map(o => esc(o.catcode) + ' (' + prc(o) + ')').join(', ') : '') : ''}</div></span><span class="p">${b ? prc(b) : ''}</span></div>`; }).join('');
     $('askOut').innerHTML = `<div class="ans"><div class="q">You asked: ${esc(q)}</div><div class="a">${many.length} items in your question, each listed separately${tot ? ` · total at MRP <b>₹ ${inr(tot)}</b>` : ''}:</div>${rowsH}</div>`;
     const wb = webBlock(q, []); if (wb) $('askOut').firstElementChild.insertAdjacentHTML('beforeend', wb);
@@ -1612,7 +1633,7 @@ $('askForm').onsubmit = async e => {
   if (wbHas) a = `Not in the price book — here is what elmeasure.com lists for this:`;
   else if (!R.length) a = `I couldn't find this in our product list. Try a rating (“63A 4P MCCB 25kA”), a model (“LG 6435S”), a cat code, or a competitor model.`;
   else { const b = R[0].o;
-    a = (comp ? `Our nearest match is <b>${esc(mlabel(b))}</b> (${esc(b.catcode)})` : `<b>${esc(mlabel(b))}</b> · cat code <b>${esc(b.catcode)}</b>`) + ` · ${esc(b.desc)}` +
+    a = (comp ? `Our nearest match is <b>${esc(mlabel(b))}</b> (${esc(b.catcode)})` : `<b>${esc(mlabel(b))}</b> · cat code <b>${esc(b.catcode)}</b>`) + ` · ${esc(b.desc)} ` + remBadge(b) +
         (b.mrp ? ` · MRP <b>₹ ${inr(b.mrp)}</b>` : b.web ? ' · <b style="color:#ffd27a">listed on elmeasure.com, not in the price book — price on request</b>' : '') + ` <span style="color:#9fd0ff">(${esc(b.basket)} › ${esc(b.series)})</span>.` +
         (R[0].conf !== 'High' && R[0].conf !== 'Learned' ? ' <span style="color:#ffd27a">Please confirm the rating before quoting.</span>' : '') +
         (R[0].why2 ? `<div class="m" style="margin-top:4px;color:#8ff0b2">Why: ${esc(R[0].why2)}</div>` : '') +
@@ -1624,9 +1645,9 @@ $('askForm').onsubmit = async e => {
     AD.map(x => { const its = x.mem.map(c => BYCODE.get(c)).filter(Boolean).sort((p, r) => p.mrp - r.mrp);
       return `<div class="it"><span class="c">${esc(x.col)}</span><span>${x.n} of ${x.of} parameters${x.n === x.of ? ' · <b style="color:#8ff0b2">full match</b>' : ''}<div class="m">${esc(x.fam)}${its[0] ? ' · e.g. ' + esc(its[0].catcode) + ' ' + esc(its[0].desc) : ''}</div></span><span class="p">${its[0] ? '₹ ' + inr(its[0].mrp) : ''}</span></div>`; }).join('') : '';
   $('askOut').innerHTML = AD ? `<div class="ans"><div class="q">You asked: ${esc(q)}</div>${adv}<div class="q" style="margin-top:10px">Closest items by description</div><div class="a">${a}</div>` +
-    R.slice(1, 4).map(x => `<div class="it"><span class="c">${esc(x.o.catcode)}</span><span>${esc(mlabel(x.o))} · ${esc(x.o.desc)}<div class="m">${esc(x.o.basket)} › ${esc(x.o.series)}</div></span><span class="p">${prc(x.o)}</span></div>`).join('') + `</div>` :
+    R.slice(1, 4).map(x => `<div class="it"><span class="c">${esc(x.o.catcode)}</span><span>${esc(mlabel(x.o))} · ${esc(x.o.desc)} ${remBadge(x.o)}<div class="m">${esc(x.o.basket)} › ${esc(x.o.series)}</div></span><span class="p">${prc(x.o)}</span></div>`).join('') + `</div>` :
     `<div class="ans"><div class="q">You asked: ${esc(q)}</div><div class="a">${a}</div>` +
-    R.slice(1, 6).map(x => `<div class="it"><span class="c">${esc(x.o.catcode)}</span><span>${esc(mlabel(x.o))} · ${esc(x.o.desc)}<div class="m">${esc(x.o.basket)} › ${esc(x.o.series)}</div></span><span class="p">${prc(x.o)}</span></div>`).join('') + `</div>`;
+    R.slice(1, 6).map(x => `<div class="it"><span class="c">${esc(x.o.catcode)}</span><span>${esc(mlabel(x.o))} · ${esc(x.o.desc)} ${remBadge(x.o)}<div class="m">${esc(x.o.basket)} › ${esc(x.o.series)}</div></span><span class="p">${prc(x.o)}</span></div>`).join('') + `</div>`;
   if (!DOCS && DOC_Q.test(q)) { try { const r = await fetch('/enquiry-docs.json', { cache:'no-cache' }); if (r.ok) DOCS = await r.json(); } catch (e) {} }
   const wb = webBlock(q, R); if (wb) $('askOut').firstElementChild.insertAdjacentHTML('beforeend', wb);
   else if (!R.length && !AD) $('askOut').firstElementChild.insertAdjacentHTML('beforeend', '');

@@ -84,7 +84,7 @@ td .src{display:block;font-size:11px;color:var(--mut);margin-top:2px}
 .lead{border-left:4px solid var(--win);background:#fff;padding:10px 12px;border-radius:10px;margin-bottom:8px}
 .cols{display:grid;grid-template-columns:1fr 1fr;gap:14px}@media(max-width:900px){.cols{grid-template-columns:1fr}}
 .h2{font-size:16px;font-weight:800;margin:0 0 10px;color:var(--ink)}
-.note{font-size:12.5px;color:var(--mut)}.mods{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.mod{border:1px solid var(--line);border-radius:10px;padding:5px 9px;background:#fff;display:inline-flex;flex-direction:column;font-size:12.5px;color:var(--ink2)}.mod small{color:var(--mut);font-size:11px}
+.note{font-size:12.5px;color:var(--mut)}.mods{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.mod{border:1px solid var(--line);border-radius:10px;padding:5px 9px;background:#fff;display:inline-flex;flex-direction:column;align-items:flex-start;font-size:12.5px;color:var(--ink2);cursor:pointer;text-align:left;font-family:inherit}.mod.on{border-color:#0b6fb8;box-shadow:0 0 0 2px rgba(11,111,184,.18)}.rk{font-style:normal;display:inline-block;border-radius:6px;padding:1px 6px;margin:2px 4px 0 0;font-size:10.5px;font-weight:800}.rk-pb{background:#e3f6ec;color:#0f7a55}.rk-por{background:#fff1d6;color:#9a5b00}.rk-npb{background:#ffe3d6;color:#b5420e}.rk-na{background:#eceff3;color:#5b6b7c}.mod small{color:var(--mut);font-size:11px}
 .verdict{font-size:15px;line-height:1.5;background:#fff;border-radius:12px;padding:12px 14px;border:1px solid var(--line)}
 .prio{display:inline-block;border-radius:6px;padding:1px 7px;font-size:11.5px;font-weight:800;margin-right:6px}
 .pr-h{background:#fde8e8;color:var(--lose)}.pr-m{background:#fff5d9;color:var(--unk)}.pr-l{background:#eef2f6;color:var(--par)}
@@ -182,8 +182,15 @@ function renderControls() {
 function FL() { return D.families.map((f, i) => i).filter(i => { const f = D.families[i]; return (!S.fb.size || S.fb.has(f.basket)) && (!S.fs.size || S.fs.has(f.series)); }); }
 function modelsCard() {
   const m = fam().models || []; if (!m.length) return '';
-  return `<div class="card"><p class="h2">Our price-list models in this family (${m.length})</p><p class="note">Every Elmeasure model in the price list that this comparison covers; codes = number of catalogue numbers, price = MRP range.</p><div class="mods">` +
-    m.map(([n, c, p]) => `<span class="mod"><b>${esc(n)}</b><small>${c} code${c > 1 ? 's' : ''}${p ? ' · ' + esc(p) : ''}</small></span>`).join('') + `</div></div>`;
+  const rk = r => /request/.test(r) ? 'por' : /Non-/.test(r) ? 'npb' : /^Pricebook/.test(r) ? 'pb' : 'na';
+  const cnt = it => { const c = { pb:0, por:0, npb:0, na:0 }; it.forEach(x => c[rk(x[3])]++); return c; };
+  const all = cnt(m.flatMap(x => x[3] || []));
+  const tag = c => [c.pb ? `<i class="rk rk-pb">${c.pb} pricebook</i>` : '', c.por ? `<i class="rk rk-por">${c.por} price on request</i>` : '', c.npb ? `<i class="rk rk-npb">${c.npb} non-pricebook</i>` : '', c.na ? `<i class="rk rk-na">${c.na} not listed</i>` : ''].join('');
+  const sel = m.find(x => x[0] === S.mod);
+  return `<div class="card"><p class="h2">Our price-list models in this family (${m.length})</p><p class="note">Click a model for its cat codes, descriptions, MRP and price-book remark. Codes = catalogue numbers, price = MRP range.</p><div class="mods" style="margin-top:4px">${tag(all)}</div><div class="mods">` +
+    m.map(([n, c, p, it]) => { const k = cnt(it || []); return `<button class="mod${S.mod === n ? ' on' : ''}" data-mod="${esc(n)}"><b>${esc(n)}</b><small>${c} code${c > 1 ? 's' : ''}${p ? ' · ' + esc(p) : ''}</small><small>${k.por ? '<i class="rk rk-por">POR ' + k.por + '</i>' : ''}${k.npb ? '<i class="rk rk-npb">non-PB ' + k.npb + '</i>' : ''}${k.pb ? '<i class="rk rk-pb">PB ' + k.pb + '</i>' : ''}</small></button>`; }).join('') + `</div>` +
+    (sel ? `<div class="tw" style="margin-top:12px;max-height:420px"><table class="gtab"><thead><tr><th>Cat code</th><th>Description</th><th>MRP (₹)</th><th>Price-book remark</th><th>Category</th></tr></thead><tbody>` +
+      (sel[3] || []).map(([cc, d, mrp, r, cat]) => `<tr><td style="white-space:nowrap">${esc(cc || '—')}</td><td>${esc(d)}</td><td style="text-align:right;white-space:nowrap">${mrp ? Number(mrp).toLocaleString('en-IN') : '—'}</td><td><i class="rk rk-${rk(r)}">${esc(r)}</i></td><td>${esc(cat || '')}</td></tr>`).join('') + `</tbody></table></div>` : '') + `</div>`;
 }
 function guideCard() {
   const g = fam().guide; if (!g) return '';
@@ -340,6 +347,7 @@ document.addEventListener('click', e => {
   if (!e.target.closest('.ms')) document.querySelectorAll('.ms.open').forEach(x => x.classList.remove('open'));
   const v = e.target.closest('[data-v]'); if (v) { S.view = v.dataset.v; render(); return; }
   const f = e.target.closest('[data-f]'); if (f) { S.fam = +f.dataset.f; pickDefault(); render(); return; }
+  const md = e.target.closest('[data-mod]'); if (md) { S.mod = S.mod === md.dataset.mod ? null : md.dataset.mod; render(); return; }
   const c = e.target.closest('[data-c]'); if (c) { const id = c.dataset.c; S.sel.has(id) ? S.sel.delete(id) : S.sel.add(id); render(); return; }
 });
 document.addEventListener('change', e => {
