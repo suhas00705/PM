@@ -33,7 +33,7 @@ button{font-family:inherit;cursor:pointer}a{color:var(--ocean)}
 .ms.open .pan{display:block}.ms .pan label{display:flex;gap:8px;align-items:center;padding:6px 8px;border-radius:8px;font-weight:700;font-size:13px;cursor:pointer}.ms .pan label:hover{background:#eef6fd}
 .ms .pan .all{border-bottom:1px solid var(--line);margin-bottom:4px;color:var(--ocean)}
 .fsel{min-width:320px;appearance:auto}.fsel option{color:#0b2942}.fcount{color:#dff4ff;font-size:12.5px;font-weight:700;padding-bottom:9px}
-.gtab td.y{color:var(--win);font-weight:800;text-align:center}.gtab td.o2{color:var(--unk);font-weight:800;text-align:center}.gtab th{text-align:center}.gtab th:first-child,.gtab td:first-child{text-align:left}
+.gtab td.y{color:var(--win);font-weight:800;text-align:center}.gtab td.o2{color:var(--unk);font-weight:800;text-align:center}.gtab th{text-align:center}.gtab th:first-child,.gtab td:first-child{text-align:left}.gtab td.hl{background:rgba(16,150,110,.10)}.gtab th.hl{background:#14507f}
 details.df{background:#fff;border:1px solid var(--line);border-radius:12px;padding:8px 12px;margin-top:10px}details.df summary{font-weight:800;cursor:pointer}
 .fam{border:1px solid rgba(255,255,255,.45);background:rgba(255,255,255,.12);color:#fff;border-radius:999px;padding:7px 14px;font-weight:800;font-size:13px}
 .fam.on{background:var(--mint);color:#03243a;border-color:transparent}
@@ -84,7 +84,7 @@ td .src{display:block;font-size:11px;color:var(--mut);margin-top:2px}
 .lead{border-left:4px solid var(--win);background:#fff;padding:10px 12px;border-radius:10px;margin-bottom:8px}
 .cols{display:grid;grid-template-columns:1fr 1fr;gap:14px}@media(max-width:900px){.cols{grid-template-columns:1fr}}
 .h2{font-size:16px;font-weight:800;margin:0 0 10px;color:var(--ink)}
-.note{font-size:12.5px;color:var(--mut)}
+.note{font-size:12.5px;color:var(--mut)}.mods{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.mod{border:1px solid var(--line);border-radius:10px;padding:5px 9px;background:#fff;display:inline-flex;flex-direction:column;font-size:12.5px;color:var(--ink2)}.mod small{color:var(--mut);font-size:11px}
 .verdict{font-size:15px;line-height:1.5;background:#fff;border-radius:12px;padding:12px 14px;border:1px solid var(--line)}
 .prio{display:inline-block;border-radius:6px;padding:1px 7px;font-size:11.5px;font-weight:800;margin-right:6px}
 .pr-h{background:#fde8e8;color:var(--lose)}.pr-m{background:#fff5d9;color:var(--unk)}.pr-l{background:#eef2f6;color:var(--par)}
@@ -180,12 +180,18 @@ function renderControls() {
   $('mask').checked = S.mask;
 }
 function FL() { return D.families.map((f, i) => i).filter(i => { const f = D.families[i]; return (!S.fb.size || S.fb.has(f.basket)) && (!S.fs.size || S.fs.has(f.series)); }); }
+function modelsCard() {
+  const m = fam().models || []; if (!m.length) return '';
+  return `<div class="card"><p class="h2">Our price-list models in this family (${m.length})</p><p class="note">Every Elmeasure model in the price list that this comparison covers; codes = number of catalogue numbers, price = MRP range.</p><div class="mods">` +
+    m.map(([n, c, p]) => `<span class="mod"><b>${esc(n)}</b><small>${c} code${c > 1 ? 's' : ''}${p ? ' · ' + esc(p) : ''}</small></span>`).join('') + `</div></div>`;
+}
 function guideCard() {
   const g = fam().guide; if (!g) return '';
-  const mk = v => !v ? '<td></td>' : String(v).toLowerCase() === 'o' ? '<td class="o2">Option</td>' : '<td class="y">✓</td>';
-  return `<div class="card"><p class="h2">Our parameter coverage – Product Finder (${esc(g.f)})</p><p class="note">From the portal's Product Finder parameter lists. ✓ = standard, Option = available on order. Use it to answer "does it measure …?" during a pitch.</p>` +
-    `<div class="tw" style="max-height:420px"><table class="gtab"><thead><tr><th>Parameter</th>${g.cols.map(c => `<th>${esc(c)}</th>`).join('')}</tr></thead><tbody>` +
-    g.rows.map(r => `<tr><td>${esc(String(r[0]).replace(' · ', ' – '))}</td>${r.slice(1).map(mk).join('')}</tr>`).join('') + `</tbody></table></div></div>`;
+  const H = g.cols.map(c => !g.hl || g.hl.length === g.cols.length ? '' : g.hl.includes(c) ? ' hl' : '');
+  const mk = (v, i) => !v ? `<td class="${H[i]}"></td>` : String(v).toLowerCase() === 'o' ? `<td class="o2${H[i]}">Option</td>` : `<td class="y${H[i]}">✓</td>`;
+  return `<div class="card"><p class="h2">Our parameter coverage – Product Finder (${esc(g.f)})</p><p class="note">From the portal's Product Finder parameter lists. ✓ = standard, Option = available on order. Use it to answer "does it measure …?" during a pitch.${H.some(Boolean) ? ' ★ = models in this family.' : ''}</p>` +
+    `<div class="tw" style="max-height:420px"><table class="gtab"><thead><tr><th>Parameter</th>${g.cols.map((c, i) => `<th class="${H[i]}">${esc(c)}${H[i] ? ' ★' : ''}</th>`).join('')}</tr></thead><tbody>` +
+    g.rows.map(r => `<tr><td>${esc(String(r[0]).replace(' · ', ' – '))}</td>${r.slice(1).map((v, i) => mk(v, i)).join('')}</tr>`).join('') + `</tbody></table></div></div>`;
 }
 function productStrip(rs) {
   const o = ours();
@@ -227,7 +233,7 @@ function render() {
   if (S.view === 'pitch') {
     const cards = LG.lead.slice(0, 6).map(x => `<div class="wc"><b>${esc(x.p[1])}</b><span>Elmeasure: ${esc(x.ov.t)}<br>vs ${x.W.map(([r, c]) => esc(bname(r)) + ': ' + esc(c ? c.t : 'not available')).join(' · ')}</span></div>`).join('');
     h += `<div class="card"><p class="h2">Why Elmeasure ${esc(o.name.split(' (')[0])}${lbl() ? ' – ' + esc(lbl()) : ''}</p>${cards ? `<div class="why">${cards}</div>` : '<p class="note">Pick one or more brands to compare.</p>'}</div>`;
-    h += `<div class="card"><p class="h2">Side-by-side</p>${rs.length ? table(rs, true) : `<p class="note">${fam().ranges.length > 1 ? 'Pick brands above.' : 'Competitor datasheets for this family are still being collected – our specification is shown below.'}</p>` + (fam().ranges.length > 1 ? '' : table([], true))}</div>` + guideCard();
+    h += `<div class="card"><p class="h2">Side-by-side</p>${rs.length ? table(rs, true) : `<p class="note">${fam().ranges.length > 1 ? 'Pick brands above.' : 'No comparable competitor product found in the ranges checked (Schneider, L&K, Rishabh, Selec, Multispan, Krykard, Secure, Janitza) – our specification is shown below.'}</p>` + (fam().ranges.length > 1 ? '' : table([], true))}</div>` + guideCard() + modelsCard();
   } else if (S.view === 'real') {
     const tot = rs.reduce((a, r) => { const s = scoreOf(r); a.w += s.w; a.l += s.l; a.u += s.u; a.p += s.p; return a; }, { w:0, l:0, u:0, p:0 });
     const vt = !rs.length ? 'Pick brands to compare.' : tot.l === 0 ? `On published data we lead on ${tot.w} points and trail on none. Watch the ${tot.u} items competitors do not publish.` :
@@ -235,7 +241,7 @@ function render() {
     h += `<div class="card"><p class="h2">Real verdict${lbl() ? ' – ' + esc(lbl()) : ''} <span class="note">(internal – not for customers)</span></p><div class="verdict">${vt}</div>
       <div class="cols" style="margin-top:12px"><div><p class="h2" style="font-size:14px">Where we lead</p>${LG.lead.slice(0, 8).map(x => `<div class="lead"><b>${esc(x.p[1])}: </b><span>${esc(x.ov.t)} — beats ${x.W.map(([r]) => esc(bname(r))).join(', ')}</span></div>`).join('') || '<p class="note">—</p>'}</div>
       <div><p class="h2" style="font-size:14px">Where we are behind</p>${LG.gap.slice(0, 8).map(x => `<div class="gap"><b>${esc(x.p[1])}: </b><span>Ours: ${esc(x.ov ? x.ov.t : 'not published')} · ${x.L.map(([r, c]) => esc(bname(r)) + ': ' + esc(c ? c.t : '')).join(' · ')}</span>${D.action[x.p[0]] ? `<span style="display:block;margin-top:4px;color:#0b3d66">➜ ${esc(D.action[x.p[0]])}</span>` : ''}</div>`).join('') || '<p class="note">No gaps on published data.</p>'}</div></div></div>`;
-    h += `<div class="card"><p class="h2">Full comparison (all parameters, with sources)</p>${rs.length ? table(rs, false) : table([], false)}</div>` + guideCard();
+    h += `<div class="card"><p class="h2">Full comparison (all parameters, with sources)</p>${rs.length ? table(rs, false) : table([], false)}</div>` + guideCard() + modelsCard();
     const notes = (o.notes || []); if (notes.length) h += `<div class="card"><p class="h2">Known internal notes</p>${notes.map(n => `<div class="gap"><span>${esc(n)}</span></div>`).join('')}</div>`;
   } else {
     h += designInput();
