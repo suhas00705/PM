@@ -16,9 +16,9 @@ button{font-family:inherit;cursor:pointer}a{color:var(--ocean)}
 @keyframes rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
 @keyframes orb{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(-26px,18px) scale(1.15)}}
 @keyframes pulse{0%,100%{opacity:.5}50%{opacity:1}}
-.hero{position:relative;overflow:hidden;background:linear-gradient(110deg,#062a4a,#005fa8 55%,#0089b8);border-radius:18px;padding:18px 22px;color:#fff;box-shadow:0 12px 30px rgba(0,95,168,.25)}
-.hero:after{content:'';position:absolute;width:240px;height:240px;right:5%;top:-100px;border-radius:50%;background:radial-gradient(circle,rgba(0,255,220,.45),transparent 70%);animation:orb 7s ease-in-out infinite;pointer-events:none}
-.hero:before{content:'';position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.06) 1px,transparent 1px);background-size:22px 22px;pointer-events:none}
+.hero{position:relative;overflow:visible;z-index:5;background:linear-gradient(110deg,#062a4a,#005fa8 55%,#0089b8);border-radius:18px;padding:18px 22px;color:#fff;box-shadow:0 12px 30px rgba(0,95,168,.25)}
+.hero:after{content:'';position:absolute;width:150px;height:150px;right:5%;top:0;border-radius:50%;background:radial-gradient(circle,rgba(0,255,220,.45),transparent 70%);animation:orb 7s ease-in-out infinite;pointer-events:none}
+.hero:before{content:'';position:absolute;inset:0;border-radius:18px;background-image:linear-gradient(rgba(255,255,255,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.06) 1px,transparent 1px);background-size:22px 22px;pointer-events:none}
 .hero>*{position:relative;z-index:1}
 .top{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
 .logo{width:46px;height:46px;border-radius:14px;background:rgba(255,255,255,.16);display:grid;place-items:center;border:1px solid rgba(255,255,255,.35);font-size:24px}
@@ -26,7 +26,15 @@ button{font-family:inherit;cursor:pointer}a{color:var(--ocean)}
 .views{margin-left:auto;display:flex;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.35);border-radius:14px;padding:4px;gap:4px;flex-wrap:wrap}
 .views button{border:0;background:transparent;color:#dff4ff;font-weight:800;padding:9px 14px;border-radius:10px;font-size:13.5px}
 .views button.on{background:#fff;color:var(--ocean);box-shadow:0 4px 14px rgba(0,0,0,.18)}
-.fams{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.fams{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px;align-items:flex-end}
+.ms{position:relative}.ms>button,.fsel{border:1px solid rgba(255,255,255,.45);background:rgba(255,255,255,.14);color:#fff;border-radius:12px;padding:8px 12px;font-weight:800;font-size:13px;min-width:190px;text-align:left}
+.ms>button:after{content:' ▾';opacity:.8}.flab{display:block;font-size:10.5px;letter-spacing:.6px;text-transform:uppercase;color:#bfe6ff;font-weight:800;margin:0 0 4px 2px}
+.ms .pan{display:none;position:absolute;z-index:30;top:calc(100% + 6px);left:0;background:#fff;color:var(--ink);border-radius:12px;box-shadow:0 14px 34px rgba(0,0,0,.25);padding:8px;min-width:260px;max-height:340px;overflow:auto}
+.ms.open .pan{display:block}.ms .pan label{display:flex;gap:8px;align-items:center;padding:6px 8px;border-radius:8px;font-weight:700;font-size:13px;cursor:pointer}.ms .pan label:hover{background:#eef6fd}
+.ms .pan .all{border-bottom:1px solid var(--line);margin-bottom:4px;color:var(--ocean)}
+.fsel{min-width:320px;appearance:auto}.fsel option{color:#0b2942}.fcount{color:#dff4ff;font-size:12.5px;font-weight:700;padding-bottom:9px}
+.gtab td.y{color:var(--win);font-weight:800;text-align:center}.gtab td.o2{color:var(--unk);font-weight:800;text-align:center}.gtab th{text-align:center}.gtab th:first-child,.gtab td:first-child{text-align:left}
+details.df{background:#fff;border:1px solid var(--line);border-radius:12px;padding:8px 12px;margin-top:10px}details.df summary{font-weight:800;cursor:pointer}
 .fam{border:1px solid rgba(255,255,255,.45);background:rgba(255,255,255,.12);color:#fff;border-radius:999px;padding:7px 14px;font-weight:800;font-size:13px}
 .fam.on{background:var(--mint);color:#03243a;border-color:transparent}
 .card{background:var(--glass);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.95);border-radius:16px;box-shadow:0 8px 24px rgba(11,41,66,.08);margin-top:14px;padding:14px 16px;animation:rise .45s both}
@@ -86,7 +94,7 @@ td .src{display:block;font-size:11px;color:var(--mut);margin-top:2px}
 <div class="hero">
   <div class="top">
     <div class="logo">⚔️</div>
-    <div><h1>Competitor Analysis</h1><p class="sub">Transfer switches &amp; ACCL · every value sourced from datasheets, price lists and our comparison sheets</p></div>
+    <div><h1>Competitor Analysis</h1><p class="sub">Transfer switches · ACCL · Panel meters — every value sourced from datasheets, price lists and our comparison sheets</p></div>
     <div class="views" id="views">
       <button data-v="pitch">🎯 Customer pitch</button><button data-v="real">🔍 Reality check</button><button data-v="design">🛠 Design input</button>
     </div>
@@ -115,11 +123,14 @@ const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
 const toast = m => { const t = $('toast'); t.textContent = m; t.classList.add('on'); clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove('on'), 2400); };
 let D = null; const IMG = {};
-const S = { view:'pitch', fam:0, A:null, sel:new Set(), mask:false };
+const S = { view:'pitch', fam:0, A:null, sel:new Set(), mask:false, fb:new Set(), fs:new Set() };
 const MASKED = { 'Socomec':'Brand S', 'Lauritz Knudsen':'Brand L', 'Schneider Electric':'Brand E', 'ABB':'Brand A', 'Siemens':'Brand M', 'Hager':'Brand H', 'Havells':'Brand V', 'C&S Electric':'Brand C', 'Prok':'Brand P', 'L&K':'Brand L', 'Electron':'Brand T', 'Polycab':'Brand Y', 'HPL':'Brand Q' };
 const bname = r => r.ours ? 'Elmeasure' : S.mask ? (MASKED[r.brand] || 'Brand X') : r.brand;
 const rname = r => r.ours ? r.name : S.mask ? (MASKED[r.brand] || 'Brand X') + ' – ' + r.name.replace(/^(ATyS|TruONE|TransferPacT|SENTRON|EasyPact|C-Line|OT_C|IHCNFO|E-CSCS|3KC\w*|HI4xx|L&K)\b.*$/i, 'comparable range') : r.name;
 const fam = () => D.families[S.fam];
+const isA = () => fam().unit === 'A';
+const vlab = () => { const v = (ours().variants || []).find(x => +x[0] === +S.A); return v ? v[1] : ''; };
+const lbl = () => fam().byRating ? (isA() ? S.A + ' A' : vlab()) : '';
 const ours = () => fam().ranges.find(r => r.ours);
 const covers = (r, A) => !fam().byRating || A == null || (A >= (r.min || 0) && A <= (r.max || 1e9));
 // value of one parameter for one range at the chosen rating
@@ -153,7 +164,14 @@ const srcOf = v => v && v.s && D.src[v.s] ? D.src[v.s] : null;
 
 /* ---------- layout ---------- */
 function renderControls() {
-  $('fams').innerHTML = D.families.map((f, i) => `<button class="fam${i === S.fam ? ' on' : ''}" data-f="${i}">${esc(f.name)}</button>`).join('');
+  const bk = [...new Set(D.families.map(f => f.basket))], fl = FL(), open = id => (document.getElementById(id) || {}).classList?.contains('open') ? ' open' : '';
+  const sr = [...new Set(D.families.filter(f => !S.fb.size || S.fb.has(f.basket)).map(f => f.series))];
+  const ms = (id, title, all, set, kind) => `<div><span class="flab">${title}</span><div class="ms${open(id)}" id="${id}"><button type="button" data-ms="${id}">${set.size ? [...set].slice(0, 2).map(esc).join(', ') + (set.size > 2 ? ' +' + (set.size - 2) : '') : 'All'}</button><div class="pan">` +
+    `<label class="all"><input type="checkbox" data-k="${kind}" value="*"${set.size ? '' : ' checked'}> All</label>` +
+    all.map(x => `<label><input type="checkbox" data-k="${kind}" value="${esc(x)}"${set.has(x) ? ' checked' : ''}> ${esc(x)} <small style="color:var(--mut);margin-left:auto">${D.families.filter(f => (kind === 'b' ? f.basket : f.series) === x).length}</small></label>`).join('') + `</div></div></div>`;
+  $('fams').innerHTML = ms('msB', 'Product basket', bk, S.fb, 'b') + ms('msS', 'Series', sr, S.fs, 's') +
+    `<div><span class="flab">Product family</span><select class="fsel" id="famSel">${fl.map(i => `<option value="${i}"${i === S.fam ? ' selected' : ''}>${esc(D.families[i].name)}</option>`).join('')}</select></div>` +
+    `<div class="fcount">${fl.length} of ${D.families.length} families</div>`;
   [...$('views').children].forEach(b => b.classList.toggle('on', b.dataset.v === S.view));
   const o = ours();
   $('var').innerHTML = (o.variants || [[0, o.name]]).map(([a, l]) => `<option value="${a}"${+a === S.A ? ' selected' : ''}>${esc(o.name.split(' (')[0])} · ${esc(l)}</option>`).join('');
@@ -161,14 +179,22 @@ function renderControls() {
   $('cmp').innerHTML = fam().ranges.filter(r => !r.ours).map(r => `<button class="chip${S.sel.has(r.id) ? ' on' : ''}${covers(r, S.A) ? '' : ' off'}" data-c="${r.id}">${esc(bname(r))} <small>${esc(rname(r).replace(bname(r) + ' – ', ''))}</small></button>`).join('');
   $('mask').checked = S.mask;
 }
+function FL() { return D.families.map((f, i) => i).filter(i => { const f = D.families[i]; return (!S.fb.size || S.fb.has(f.basket)) && (!S.fs.size || S.fs.has(f.series)); }); }
+function guideCard() {
+  const g = fam().guide; if (!g) return '';
+  const mk = v => !v ? '<td></td>' : String(v).toLowerCase() === 'o' ? '<td class="o2">Option</td>' : '<td class="y">✓</td>';
+  return `<div class="card"><p class="h2">Our parameter coverage – Product Finder (${esc(g.f)})</p><p class="note">From the portal's Product Finder parameter lists. ✓ = standard, Option = available on order. Use it to answer "does it measure …?" during a pitch.</p>` +
+    `<div class="tw" style="max-height:420px"><table class="gtab"><thead><tr><th>Parameter</th>${g.cols.map(c => `<th>${esc(c)}</th>`).join('')}</tr></thead><tbody>` +
+    g.rows.map(r => `<tr><td>${esc(String(r[0]).replace(' · ', ' – '))}</td>${r.slice(1).map(mk).join('')}</tr>`).join('') + `</tbody></table></div></div>`;
+}
 function productStrip(rs) {
   const o = ours();
   return `<div class="strip">` + [o].concat(rs).map(r => { const sc = r.ours ? null : scoreOf(r), img = IMG[r.img];
     return `<div class="pc${r.ours ? ' ours' : ''}">${img ? `<img src="${img}" alt="">` : `<div class="ico">${r.ours ? '⚡' : '🔲'}</div>`}<b>${esc(bname(r))}</b><span>${esc(rname(r))}</span>` +
-      (sc ? `<div class="score">${S.view === 'pitch' ? (sc.w ? `<span class="pill p-win">Elmeasure leads on ${sc.w}</span>` : '') : `<span class="pill p-win">${sc.w} lead</span><span class="pill p-par">${sc.p} par</span><span class="pill p-lose">${sc.l} behind</span><span class="pill p-unk">${sc.u} unknown</span>`}</div>` + (covers(r, S.A) ? '' : `<div class="note">Not offered at ${S.A} A</div>`) : `<div class="score"><span class="pill p-win">${fam().byRating && S.A ? S.A + ' A' : 'Selected'}</span></div>`) + `</div>`; }).join('') + `</div>`;
+      (sc ? `<div class="score">${S.view === 'pitch' ? (sc.w ? `<span class="pill p-win">Elmeasure leads on ${sc.w}</span>` : '') : `<span class="pill p-win">${sc.w} lead</span><span class="pill p-par">${sc.p} par</span><span class="pill p-lose">${sc.l} behind</span><span class="pill p-unk">${sc.u} unknown</span>`}</div>` + (covers(r, S.A) ? '' : `<div class="note">${isA() ? 'Not offered at ' + S.A + ' A' : 'Not offered in this variant'}</div>`) : `<div class="score"><span class="pill p-win">${esc(lbl() || 'Selected')}</span></div>`) + `</div>`; }).join('') + `</div>`;
 }
 function table(rs, pitchOnly) {
-  const o = ours(); let h = `<div class="tw"><table><thead><tr><th>Parameter</th><th class="ours">Elmeasure<br><small>${esc(o.name.split(' (')[0])}${fam().byRating ? ' · ' + S.A + ' A' : ''}</small></th>` + rs.map(r => `<th>${esc(bname(r))}<br><small>${esc(rname(r).replace(bname(r) + ' – ', ''))}</small></th>`).join('') + `</tr></thead><tbody>`;
+  const o = ours(); let h = `<div class="tw"><table><thead><tr><th>Parameter</th><th class="ours">Elmeasure<br><small>${esc(o.name.split(' (')[0])}${lbl() ? ' · ' + esc(lbl()) : ''}</small></th>` + rs.map(r => `<th>${esc(bname(r))}<br><small>${esc(rname(r).replace(bname(r) + ' – ', ''))}</small></th>`).join('') + `</tr></thead><tbody>`;
   let g = '', shown = 0;
   fam().params.forEach(p => {
     const ov = val(o, p[0]), cv = rs.map(r => covers(r, S.A) ? val(r, p[0]) : undefined), vs = cv.map(c => c === undefined ? null : verdict(p, ov, c));
@@ -177,7 +203,7 @@ function table(rs, pitchOnly) {
     if (p[2] !== g) { g = p[2]; h += `<tr class="g"><td colspan="${rs.length + 2}">${esc(g)}</td></tr>`; }
     const sO = srcOf(ov); shown++;
     h += `<tr><td class="k">${esc(p[1])}</td><td class="o">${ov ? esc(ov.t) + (S.view !== 'pitch' && ov.note ? `<span class="src">⚠ ${esc(ov.note)}</span>` : '') : '<span class="np">Not published</span>'}${S.view !== 'pitch' && sO ? `<span class="src">${esc(sO.t)}</span>` : ''}</td>` +
-      cv.map((c, i) => { if (c === undefined) return `<td><span class="np">Not offered at ${S.A} A</span></td>`; const v = vs[i], s = srcOf(c);
+      cv.map((c, i) => { if (c === undefined) return `<td><span class="np">${isA() ? 'Not offered at ' + S.A + ' A' : 'Not offered in this variant'}</span></td>`; const v = vs[i], s = srcOf(c);
         const chip = v && (S.view !== 'pitch' || v === 'w') ? `<span class="v ${VCHIP[v][0]}">${VCHIP[v][1]}</span>` : '';
         return `<td>${c ? esc(c.t) : '<span class="np">Not published</span>'}${chip}${S.view !== 'pitch' && s ? `<span class="src"><a href="${esc(s.u)}" target="_blank" rel="noopener">${esc(s.t.slice(0, 60))}</a>${c && c.note ? ' · ⚠ ' + esc(c.note) : ''}</span>` : ''}</td>`; }).join('') + `</tr>`;
   });
@@ -200,19 +226,27 @@ function render() {
   let h = `<div class="card">${productStrip(rs)}</div>`;
   if (S.view === 'pitch') {
     const cards = LG.lead.slice(0, 6).map(x => `<div class="wc"><b>${esc(x.p[1])}</b><span>Elmeasure: ${esc(x.ov.t)}<br>vs ${x.W.map(([r, c]) => esc(bname(r)) + ': ' + esc(c ? c.t : 'not available')).join(' · ')}</span></div>`).join('');
-    h += `<div class="card"><p class="h2">Why Elmeasure ${esc(o.name.split(' (')[0])}${fam().byRating ? ' – ' + S.A + ' A' : ''}</p>${cards ? `<div class="why">${cards}</div>` : '<p class="note">Pick one or more brands to compare.</p>'}</div>`;
-    h += `<div class="card"><p class="h2">Side-by-side</p>${rs.length ? table(rs, true) : '<p class="note">Pick brands above.</p>'}</div>`;
+    h += `<div class="card"><p class="h2">Why Elmeasure ${esc(o.name.split(' (')[0])}${lbl() ? ' – ' + esc(lbl()) : ''}</p>${cards ? `<div class="why">${cards}</div>` : '<p class="note">Pick one or more brands to compare.</p>'}</div>`;
+    h += `<div class="card"><p class="h2">Side-by-side</p>${rs.length ? table(rs, true) : `<p class="note">${fam().ranges.length > 1 ? 'Pick brands above.' : 'Competitor datasheets for this family are still being collected – our specification is shown below.'}</p>` + (fam().ranges.length > 1 ? '' : table([], true))}</div>` + guideCard();
   } else if (S.view === 'real') {
     const tot = rs.reduce((a, r) => { const s = scoreOf(r); a.w += s.w; a.l += s.l; a.u += s.u; a.p += s.p; return a; }, { w:0, l:0, u:0, p:0 });
     const vt = !rs.length ? 'Pick brands to compare.' : tot.l === 0 ? `On published data we lead on ${tot.w} points and trail on none. Watch the ${tot.u} items competitors do not publish.` :
       `We lead on ${tot.w} points, match on ${tot.p} and trail on ${tot.l}. Biggest gaps: ${LG.gap.slice(0, 3).map(x => esc(x.p[1])).join(', ')}.`;
-    h += `<div class="card"><p class="h2">Real verdict${fam().byRating ? ' at ' + S.A + ' A' : ''} <span class="note">(internal – not for customers)</span></p><div class="verdict">${vt}</div>
+    h += `<div class="card"><p class="h2">Real verdict${lbl() ? ' – ' + esc(lbl()) : ''} <span class="note">(internal – not for customers)</span></p><div class="verdict">${vt}</div>
       <div class="cols" style="margin-top:12px"><div><p class="h2" style="font-size:14px">Where we lead</p>${LG.lead.slice(0, 8).map(x => `<div class="lead"><b>${esc(x.p[1])}: </b><span>${esc(x.ov.t)} — beats ${x.W.map(([r]) => esc(bname(r))).join(', ')}</span></div>`).join('') || '<p class="note">—</p>'}</div>
       <div><p class="h2" style="font-size:14px">Where we are behind</p>${LG.gap.slice(0, 8).map(x => `<div class="gap"><b>${esc(x.p[1])}: </b><span>Ours: ${esc(x.ov ? x.ov.t : 'not published')} · ${x.L.map(([r, c]) => esc(bname(r)) + ': ' + esc(c ? c.t : '')).join(' · ')}</span>${D.action[x.p[0]] ? `<span style="display:block;margin-top:4px;color:#0b3d66">➜ ${esc(D.action[x.p[0]])}</span>` : ''}</div>`).join('') || '<p class="note">No gaps on published data.</p>'}</div></div></div>`;
-    h += `<div class="card"><p class="h2">Full comparison (all parameters, with sources)</p>${rs.length ? table(rs, false) : ''}</div>`;
+    h += `<div class="card"><p class="h2">Full comparison (all parameters, with sources)</p>${rs.length ? table(rs, false) : table([], false)}</div>` + guideCard();
     const notes = (o.notes || []); if (notes.length) h += `<div class="card"><p class="h2">Known internal notes</p>${notes.map(n => `<div class="gap"><span>${esc(n)}</span></div>`).join('')}</div>`;
   } else {
     h += designInput();
+    const keep = S.fam, keepA = S.A, others = FL().filter(i => i !== keep);
+    if (others.length) {
+      let more = '';
+      others.forEach(i => { S.fam = i; const o2 = ours(); S.A = fam().byRating ? +((o2.variants || [])[0] || [null])[0] : null; const n = designRows().length;
+        more += `<details class="df"><summary>${esc(fam().name)} · ${n ? n + ' gap' + (n > 1 ? 's' : '') : 'no gaps on published data'}</summary>${n ? designInput() : ''}</details>`; });
+      S.fam = keep; S.A = keepA;
+      h += `<div class="card"><p class="h2">Other families in your filter (${others.length})</p><p class="note">Open a family to see its gaps. The CSV export includes every family in the filter.</p>${more}</div>`;
+    }
   }
   $('out').innerHTML = h;
 }
@@ -223,7 +257,7 @@ function designRows() {
   ratings.forEach(A => { S.A = A; fam().ranges.filter(r => !r.ours).forEach(r => { if (!covers(r, A)) return;
     fam().params.forEach(p => { const ov = val(o, p[0]), c = val(r, p[0]), v = verdict(p, ov, c); if (v !== 'l' && v !== 'l?') return;
       const k = p[0], e = rows.get(k) || { p, who:new Map(), ours:new Map() };
-      e.who.set(r.brand + ' ' + r.name, (e.who.get(r.brand + ' ' + r.name) || []).concat([(A ? A + ' A: ' : '') + (c ? c.t : '')])); e.ours.set(ov ? ov.t : 'not published', 1); rows.set(k, e); }); }); });
+      e.who.set(r.brand + ' ' + r.name, (e.who.get(r.brand + ' ' + r.name) || []).concat([(A ? (isA() ? A + ' A: ' : ((o.variants || []).find(x => +x[0] === A) || [0, ''])[1] + ': ') : '') + (c ? c.t : '')])); e.ours.set(ov ? ov.t : 'not published', 1); rows.set(k, e); }); }); });
   S.A = keepA; S.sel = keepSel;
   return [...rows.values()].sort((a, b) => b.p[4] * b.who.size - a.p[4] * a.who.size);
 }
@@ -248,7 +282,7 @@ function pdfBuild(kind) {
   const { jsPDF } = window.jspdf, doc = new jsPDF({ orientation:'landscape', unit:'mm', format:'a4' }), W = 297, o = ours(), pitch = kind === 'pitch';
   const title = pitch ? `Why Elmeasure ${o.name.split(' (')[0]}` : `Competitor reality check - ${o.name.split(' (')[0]}`;
   doc.setFillColor(0, 95, 168); doc.rect(0, 0, W, 26, 'F'); doc.setTextColor(255); doc.setFontSize(18); doc.text(rs4pdf(title), 12, 12);
-  doc.setFontSize(10.5); doc.text(rs4pdf(`${fam().name}${fam().byRating ? ' | ' + S.A + ' A' : ''} | ${new Date().toLocaleDateString('en-IN')}${pitch ? '' : ' | INTERNAL - NOT FOR CUSTOMERS'}`), 12, 20);
+  doc.setFontSize(10.5); doc.text(rs4pdf(`${fam().name}${lbl() ? ' | ' + lbl() : ''} | ${new Date().toLocaleDateString('en-IN')}${pitch ? '' : ' | INTERNAL - NOT FOR CUSTOMERS'}`), 12, 20);
   // product strip with images
   let x = 12; const y = 31, cw = Math.min(62, (W - 24) / (rs.length + 1) - 4);
   [o].concat(rs).forEach(r => { doc.setDrawColor(r.ours ? 46 : 200, r.ours ? 200 : 215, r.ours ? 160 : 230); doc.setFillColor(r.ours ? 233 : 248, r.ours ? 251 : 250, r.ours ? 246 : 252); doc.roundedRect(x, y, cw, 40, 3, 3, 'FD');
@@ -281,13 +315,14 @@ function pdfBuild(kind) {
   doc.setFontSize(7); [...used].forEach(k => { if (pitch && /^EL_(CMP|ACCL|PL)$/.test(k)) return; const s = D.src[k]; if (!s) return; sy += 4; if (sy > 200) { doc.addPage(); sy = 14; }
     doc.text(rs4pdf('- ' + s.t + (s.u ? ' - ' + s.u : '')).slice(0, 230), 12, sy); });
   const pages = doc.getNumberOfPages(); for (let i = 1; i <= pages; i++) { doc.setPage(i); doc.setFontSize(7.5); doc.setTextColor(140); doc.text(rs4pdf(pitch ? 'Elmeasure India | elmeasure.com' : 'Elmeasure internal | competitor analysis | do not share'), 12, 205); doc.text(i + ' / ' + pages, W - 12, 205, { align:'right' }); }
-  doc.save(`${pitch ? 'Elmeasure pitch' : 'Internal reality'} - ${o.name.split(' (')[0]}${fam().byRating ? ' ' + S.A + 'A' : ''}.pdf`);
+  doc.save(`${pitch ? 'Elmeasure pitch' : 'Internal reality'} - ${o.name.split(' (')[0]}${lbl() ? ' ' + lbl().replace(/[^\w .-]/g, '') : ''}.pdf`);
 }
 function csv() {
-  const R = designRows(), lines = [['Family', 'Parameter', 'Priority', 'Ours', 'Competitor ahead', 'Their value(s)', 'Suggested action']];
-  R.forEach(e => e.who.forEach((a, w) => lines.push([fam().name, e.p[1], e.p[4] >= 3 ? 'High' : e.p[4] === 2 ? 'Medium' : 'Low', [...e.ours.keys()].join(' / '), w, grp(a).join(' | '), D.action[e.p[0]] || ''])));
+  const lines = [['Basket', 'Series', 'Family', 'Parameter', 'Priority', 'Ours', 'Competitor ahead', 'Their value(s)', 'Suggested action']], keep = S.fam, keepA = S.A;
+  FL().forEach(i => { S.fam = i; const R = designRows(); R.forEach(e => e.who.forEach((a, w) => lines.push([fam().basket || '', fam().series || '', fam().name, e.p[1], e.p[4] >= 3 ? 'High' : e.p[4] === 2 ? 'Medium' : 'Low', [...e.ours.keys()].join(' / '), w, grp(a).join(' | '), D.action[e.p[0]] || '']))); });
+  S.fam = keep; S.A = keepA;
   const b = new Blob(['﻿' + lines.map(r => r.map(x => '"' + String(x).replace(/"/g, '""') + '"').join(',')).join('\r\n')], { type:'text/csv' });
-  const u = URL.createObjectURL(b), a = document.createElement('a'); a.href = u; a.download = 'Design input - ' + fam().name + '.csv'; a.click(); setTimeout(() => URL.revokeObjectURL(u), 2000);
+  const u = URL.createObjectURL(b), a = document.createElement('a'); a.href = u; a.download = 'Design input - ' + (FL().length > 1 ? FL().length + ' families' : fam().name) + '.csv'; a.click(); setTimeout(() => URL.revokeObjectURL(u), 2000);
 }
 
 /* ---------- events ---------- */
@@ -295,9 +330,18 @@ function pickDefault() { const o = ours(); S.A = fam().byRating ? +((o.variants 
   autoSel(); }
 function autoSel() { const seen = new Set(); S.sel = new Set(fam().ranges.filter(r => !r.ours && covers(r, S.A) && !seen.has(r.brand) && seen.add(r.brand)).slice(0, 5).map(r => r.id)); }
 document.addEventListener('click', e => {
+  const m = e.target.closest('[data-ms]'); if (m) { const box = document.getElementById(m.dataset.ms); const was = box.classList.contains('open'); document.querySelectorAll('.ms.open').forEach(x => x.classList.remove('open')); if (!was) box.classList.add('open'); return; }
+  if (!e.target.closest('.ms')) document.querySelectorAll('.ms.open').forEach(x => x.classList.remove('open'));
   const v = e.target.closest('[data-v]'); if (v) { S.view = v.dataset.v; render(); return; }
   const f = e.target.closest('[data-f]'); if (f) { S.fam = +f.dataset.f; pickDefault(); render(); return; }
   const c = e.target.closest('[data-c]'); if (c) { const id = c.dataset.c; S.sel.has(id) ? S.sel.delete(id) : S.sel.add(id); render(); return; }
+});
+document.addEventListener('change', e => {
+  const c = e.target.closest('input[data-k]'); if (c) { const set = c.dataset.k === 'b' ? S.fb : S.fs;
+    if (c.value === '*') set.clear(); else c.checked ? set.add(c.value) : set.delete(c.value);
+    if (c.dataset.k === 'b') { const ok = new Set(D.families.filter(f => !S.fb.size || S.fb.has(f.basket)).map(f => f.series)); [...S.fs].forEach(x => ok.has(x) || S.fs.delete(x)); }
+    const fl = FL(); if (fl.length && !fl.includes(S.fam)) { S.fam = fl[0]; pickDefault(); } render(); return; }
+  if (e.target.id === 'famSel') { S.fam = +e.target.value; pickDefault(); render(); }
 });
 $('var').onchange = () => { S.A = +$('var').value; autoSel(); render(); };
 $('mask').onchange = () => { S.mask = $('mask').checked; render(); };

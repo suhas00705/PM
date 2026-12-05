@@ -292,7 +292,7 @@ tfoot td{position:sticky;bottom:0;background:#0b2942;color:#fff;font-weight:800;
   /* ---------------- product master ---------------- */
   function indexItems(master, comp) {
     const cols = master.cols, all = master.items.map(r => { const o = {}; cols.forEach((c, i) => o[c] = r[i]); o.mrp = +o.mrp || 0; return o; });
-    const P = { all, mccb: [], acb: [], mcb: [], rccb: [], iso: [], db: [], spd: [], ats: [], cont: [], ev: [], olr: [], addon: [], acc: [], comp: [] };
+    const P = { all, mccb: [], acb: [], mcb: [], rccb: [], iso: [], db: [], spd: [], ats: [], mts: [], cont: [], ev: [], olr: [], addon: [], acc: [], comp: [] };
     all.forEach(o => {
       const d = o.desc || '';
       let m;
@@ -303,6 +303,7 @@ tfoot td{position:sticky;bottom:0;background:#0b2942;color:#fff;font-weight:800;
       else if ((m = d.match(/^(\d+)A\s+(SP|DP|TP|FP)\s+MCB Isolator/i))) P.iso.push({ o, a:+m[1], p:poleOf(m[2]) });
       else if ((m = d.match(/^(VTPN|HTPN|SPN|TPN)\s+(\d+)\s*WAY/i))) P.db.push({ o, kind:m[1].toUpperCase(), ways:+m[2] });
       else if (o.series === 'SPD' && (m = d.match(/(1P\+N|3P\+N)/i))) P.spd.push({ o, p:m[1] === '3P+N' ? 4 : 2, t12:/Type 1\+2/i.test(d), rs:/Remote/i.test(d) });
+      else if (/Transfer Switch/i.test(o.basket) && (m = d.match(/(\d+)A\s+4\s*Pole\s+Manual Transfer Switch/i))) P.mts.push({ o, a:+m[1] });
       else if (/Transfer Switch/i.test(o.basket) && (m = d.match(/(\d+)A\s+Automatic Transfer Switch\s+4P/i))) P.ats.push({ o, a:+m[1], gen2:/Gen 2/i.test(o.series) });
       else if ((m = d.match(/^Contactor,\s*(\d)\s*pole,\s*(\d+)A/i))) P.cont.push({ o, p:+m[1], a:+m[2] });
       if (o.basket === 'EV Charger') P.ev.push({ o });
@@ -536,8 +537,8 @@ tfoot td{position:sticky;bottom:0;background:#0b2942;color:#fff;font-weight:800;
       || r(/transducer/i, 'TR') || r(/(signal\s*)?isolator/i, isItem || /signal|\bmA\b|transducer|\bmV\b|4\s*-\s*20/i.test(t) ? 'ISO' : null)
       || r(/\bRPM\b|tacho/i, 'RPM') || r(/solar\s*RMS|\bRMS\s*300/i, 'RMS') || r(/demand\s*controller|\bDMC\b/i, 'DMC')
       || r(/DC\s*energy|energy.*\bDC\b|\bEDC\b/i, 'DCEM')
-      || r(/VDC\s*I\/P|input\s*VDC|\bV\s*DC\s*(i\/p|input)|(input|i\/p|signal)[^|;]{0,25}?\b\d+(\.\d+)?\s*(to|-)\s*\d+(\.\d+)?\s*V\s*(DC)?\b|\b\d+\s*(to|-)\s*(10|5)\s*V\s*DC\b/i, 'PROCV')
-      || r(/input\s*20\s*mA|20\s*mA\s*(i\/p|input)|(input|i\/p|signal)[^|;]{0,25}?\b[04]\s*(to|-)\s*20\s*mA|\b[04]\s*(to|-)\s*20\s*mA\b[^|;]{0,30}(meter|indicator|display)|(meter|indicator|display)[^|;]{0,40}\b[04]\s*(to|-)\s*20\s*mA/i, 'PROCMA')
+      || r(/VDC\s*I\/P|input\s*VDC|\bV\s*DC\s*(i\/p|input)|(input|i\/p|signal)[^|;]{0,25}?\b\d+(\.\d+)?\s*(to|-)\s*\d+(\.\d+)?\s*V\s*(DC)?\b|\b\d+\s*(to|-)\s*(10|5)\s*V\s*DC\b|(input|i\/p|signal)\s*[^|;a-z]{0,20}?\d+(\.\d+)?\s*V\s*DC\b/i, 'PROCV')
+      || r(/(input|i\/p|signal)\s*[^|;a-z]{0,20}?\b20\s*mA\b|input\s*20\s*mA|20\s*mA\s*(i\/p|input)|(input|i\/p|signal)[^|;]{0,25}?\b[04]\s*(to|-)\s*20\s*mA|\b[04]\s*(to|-)\s*20\s*mA\b[^|;]{0,30}(meter|indicator|display)|(meter|indicator|display)[^|;]{0,40}\b[04]\s*(to|-)\s*20\s*mA/i, 'PROCMA')
       || r(/DC\s*amm?eter|amm?eter.*\bDC\b|\bADC\b/i, 'ADC') || r(/DC\s*volt\s*meter|DC\s*voltmeter|voltmeter.*\bDC\b|\bVDC\b/i, 'VDC')
       || r(/\bVAF\b|V\s*A\s*F\s*meter|volt\s*amp\s*freq/i, 'VAF') || r(/amm?eter\s*(cum|\+|&|and|\/)\s*volt|volt\w*\s*(cum|\+|&|and|\/)\s*amm?eter|\bAV\s*meter|volts?\s*\/\s*amps?\s*meter/i, 'AV')
       || r(/frequency\s*meter|\bHz\s*meter|\bfreq\w*\s*meter/i, 'HZ') || r(/\bp\.?f\.?\s*meter|power\s*factor\s*meter/i, 'PF')
@@ -573,6 +574,10 @@ tfoot td{position:sticky;bottom:0;background:#0b2942;color:#fff;font-weight:800;
     else if (/60\s*-\s*300|80\s*-\s*300|universal/i.test(aux + ' ' + (isItem ? t : ''))) S.aux = 'AC';
     else if (/(110|220|230|240|415)\s*V\s*(AC)?|\bAC\b/i.test(aux)) S.aux = 'AC';
     if (isItem && !S.aux) S.aux = /self\s*powered/i.test(t) ? 'self' : 'AC';
+    if (!isItem && /^(PROCV|PROCMA)$/.test(S.meas || '')) {
+      const sc = t.match(/(scale|range|display|reading|indicat\w*)[^;]{0,40}?(-?\d+(?:\.\d+)?)\s*(?:to|-|~)\s*\|?\s*(\d+(?:\.\d+)?)\s*(k?amps?|a\b|ka\b|k?v\b|volts?|kw|mw|bar|°?c\b|deg\w*|%|rpm|hz|lpm|m3\/h|kg|mm|m\b)/i);
+      if (sc) { const u = sc[4].toLowerCase(); S.dsp = { lo:+sc[2], hi:+sc[3], u: /^k?amps?$|^a$|^ka$/.test(u) ? (u.startsWith('k') ? 'kA' : 'A') : /^k?v$|^volts?$/.test(u) ? (u === 'kv' ? 'kV' : 'V') : sc[4] }; }
+    }
     const c = CLS(t); if (c) S.cl = c;
     // communication
     const comm = [];
@@ -599,12 +604,13 @@ tfoot td{position:sticky;bottom:0;background:#0b2942;color:#fff;font-weight:800;
     if (/3\s*row/i.test(T + ' ' + (series || ''))) S.rows = 3; else if (/1\s*row|single\s*row/i.test(T + ' ' + (series || ''))) S.rows = 1;
     // features
     const f = new Set();
-    if (/\bTHD\b|harmonic|\bhar\b|ind\.?\s*har/i.test(t)) f.add('THD'); if (/ind\w*\.?\s*har|individual\s*harmonic|\d{2,3}(st|nd|rd|th)\s*(harmonic|order)/i.test(t)) f.add('IndHar');
-    if (/\bDM\b|demand|max\w*\s*demand|\bMD\b/i.test(t)) f.add('DM'); if (/dual\s*source|\bDS\b|\bEB\s*[&\/]\s*DG|DG\s*[&\/]\s*EB|mains\s*[&\/]\s*(dg|genset)/i.test(t)) f.add('DS');
+    if (/\bTHD\b|harmonic|\bhar\b|ind\.?\s*har/i.test(t)) f.add('THD'); if (/ind\w*\.?\s*har|individual\s*harmonic|\d{2,3}(st|nd|rd|th)\s*(harmonic|order)|harmonic\w*\s*(up\s*to|upto|till|to)\s*\d{2,3}(st|nd|rd|th)?/i.test(t)) f.add('IndHar');
+    if (/\bDM\b|demand|max\w*\s*demand|\bMD\b/i.test(t)) f.add('DM'); if (/dual\s*-?\s*source|tri\s*-?\s*source|triple\s*source|\bDS\b|\bEB\s*([&\/]|and)\s*DG|DG\s*([&\/]|and)\s*EB|mains\s*([&\/]|and)\s*(dg|genset)/i.test(t)) f.add('DS');
     if (/\bTOD\b|time\s*of\s*day/i.test(t)) f.add('TOD'); if (/\bRTC\b|real\s*time\s*clock/i.test(t)) f.add('RTC'); if (/data\s*-?\s*log|\bDL\b|\d+\s*(MB|GB|KB)\b/i.test(t)) f.add('DL');
     if (/neutral\s*current|\+\s*neutral/i.test(t)) f.add('N'); if (/export|bi\s*-?\s*directional|import\s*[&\/]\s*export/i.test(t)) f.add('EXP'); if (/kvarh|reactive\s*energy/i.test(t)) f.add('KVARH');
-    if (/tamper/i.test(t)) f.add('TAMPER'); if (/\bAMF\b/i.test(t)) f.add('AMF'); if (/counter/i.test(t)) f.add('COUNTER'); if (/\bDMC\b|demand\s*control/i.test(t)) f.add('DMC');
+    if (/tamper/i.test(t)) f.add('TAMPER'); if (/\bAMF\b/i.test(t)) f.add('AMF'); if (/counter/i.test(t)) f.add('COUNTER'); if (/\bDMC\b|demand\s*control/i.test(t)) { f.add('DMC'); f.add('DM'); }
     if (/class\s*A\b(?!\s*\d)|\bIEC\s*61000-4-30\b/i.test(t)) f.add('CLA');
+    if (/^(VAF|AV|V|A)$/.test(S.meas || '') && /\+\s*PF|\bPF\b|power\s*factor/i.test(t)) f.add('PF');
     if (f.size) S.f = f;
     const st = t.match(/(\d+)\s*(?:stage|step)/i); if (st) S.stages = +st[1];
     const cb = t.match(/CBCT\s*(\d{2,3}(?:\s*x\s*\d{2,3})?)\s*mm|(\d{2,3}(?:\s*x\s*\d{2,3})?)\s*mm\s*(?:ID|CBCT|window)/i); if (cb) S.cbct = (cb[1] || cb[2]).replace(/\s+/g, '').toLowerCase();
@@ -619,7 +625,7 @@ tfoot td{position:sticky;bottom:0;background:#0b2942;color:#fff;font-weight:800;
     (guides || []).forEach(g => g.cols.forEach((col, ci) => { const feats = new Set();
       g.rows.forEach(r => { const mk = r[ci + 1]; if (!mk || /^(no|x|✗|-|0|false)$/i.test(String(mk).trim())) return; GUIDE_F.forEach(([re, k]) => { if (re.test(r[0])) feats.add(k); }); });
       (g.mem[ci] || []).forEach(code => cap.set(String(code).split('|')[0].replace(/\s+/g, '').toUpperCase(), { feats, fam:col })); }));
-    const items = P.all.filter(o => PM_BASKETS.test(o.basket) || /Transducer|Isolator|CBCT|APFC|iELR|EFR/i.test(o.series || '')).map(o => {
+    const items = P.all.filter(o => PM_BASKETS.test(o.basket) || /Transducer|Isolators|CBCT|APFC|iELR|EFR/.test(o.series || '')).filter(o => !/^accessor/i.test(o.model || '') && !/parts\s*&\s*accessor/i.test(o.desc || '') && !(/^(Prepaid|Smart Meters)$/.test(o.basket) && (!/meter/i.test(o.desc || '') || /remote\s*display|server|gateway|injector|mobile\s*app|software/i.test(o.desc || '')))).map(o => {
       const s = specOf(o.desc, o.model, o.series, true), c = cap.get(String(o.catcode || '').replace(/\s+/g, '').toUpperCase()) || cap.get(String(o.model || '').replace(/\s+/g, '').toUpperCase());
       if (c) { s.f = s.f || new Set(); c.feats.forEach(k => { if (!/^(THD|KVARH|EXP|N)$/.test(k)) return; s.f.add(k); }); s.fam = c.fam; }   // family abilities; options (DS, TOD, comms, logging) must be in the item itself
       if (/ACCL|current\s*limiter/i.test(o.desc + ' ' + o.model)) s.meas = 'ACCL';
@@ -639,7 +645,7 @@ tfoot td{position:sticky;bottom:0;background:#0b2942;color:#fff;font-weight:800;
     items.forEach(x => { if (!x.s.ph) { const v = ph.get(normM(x.o.model)); if (v) x.s.ph = v; } });
     P.pm = { g:guides, items }; return P.pm;
   }
-  const isPMLine = t => /meter|amm?eter|volt\s*meter|indicator|transducer|\bMFM\b|\bkwh\b|trivector|analy[sz]er|\bDPM\b|\bVAF\b|\bAPFC\b|power\s*factor\s*(controller|relay|correction)|earth\s*(leakage|fault)\s*relay|\bE\.?L\.?R\b|\bE\.?F\.?R\b|\bCBCT\b|core\s*balance|load\s*manager|prepaid|smart\s*meter|demand\s*controller|ground\s*monitor|isolator[^|;]*(\bmA\b|signal|\bmV\b|4\s*-\s*20)|(signal|mA)[^|;]*isolator|nano\s*vip/i.test(t)
+  const isPMLine = t => ((/(input|i\/p|signal)[^|;]{0,30}\d\s*(V\s*DC|VDC|mA)\b/i.test(t) && /scale|range|display|indicat/i.test(t)) || /meter|amm?eter|volt\s*meter|indicator|transducer|\bMFM\b|\bkwh\b|trivector|analy[sz]er|\bDPM\b|\bVAF\b|\bAPFC\b|power\s*factor\s*(controller|relay|correction)|earth\s*(leakage|fault)\s*relay|\bE\.?L\.?R\b|\bE\.?F\.?R\b|\bCBCT\b|core\s*balance|load\s*manager|prepaid|smart\s*meter|demand\s*controller|ground\s*monitor|isolator[^|;]*(\bmA\b|signal|\bmV\b|4\s*-\s*20)|(signal|mA)[^|;]*isolator|nano\s*vip/i.test(t))
     && !/\b\d+(\.\d+)?\s*(r\.?\s*m|rm|mtrs?|meters?|metres?)\b(?![a-z])\s*(long|length|of|cable)?/i.test(t.replace(/(energy|kwh|power|smart|digital|multi\s*function)\s*meters?/gi, '').replace(/\b[A-Za-zµ]{1,4}\s*-?\s*\d{3,4}[A-Za-z]?\b/g, ' '));
   function pmReq(t) {
     const s = specOf(t, '', '', false);
@@ -651,7 +657,8 @@ tfoot td{position:sticky;bottom:0;background:#0b2942;color:#fff;font-weight:800;
   function pmLabel(s) {
     const b = [MEAS_NAME[s.meas] || s.meas];
     if (s.ph) b.push(s.ph === 3 ? '3-ph' : '1-ph');
-    if (s.inp) b.push({ shunt:'75 mV shunt', hall:'Hall CT', '333mV':'333 mV CT', vdc:'V DC input', ma:'mA input', direct:'direct ' + (s.inpA || '') + 'A', hang:(s.inpA || '') + 'A hanging CT', ct1:'/1A CT', ct5:'/5A CT' }[s.inp].replace(/\s+/g, ' ').trim());
+    if (s.dsp) b.push('shows ' + s.dsp.lo + '–' + s.dsp.hi + ' ' + s.dsp.u + (s.dsp.u === 'A' || s.dsp.u === 'kA' ? ' (ammeter display)' : s.dsp.u === 'V' || s.dsp.u === 'kV' ? ' (voltmeter display)' : ''));
+    if (s.inp && !(/^PROC/.test(s.meas) && /^(vdc|ma)$/.test(s.inp))) b.push({ shunt:'75 mV shunt', hall:'Hall CT', '333mV':'333 mV CT', vdc:'V DC input', ma:'mA input', direct:'direct ' + (s.inpA || '') + 'A', hang:(s.inpA || '') + 'A hanging CT', ct1:'/1A CT', ct5:'/5A CT' }[s.inp].replace(/\s+/g, ' ').trim());
     if (s.cl) b.push('Cl ' + s.cl.v + (s.cl.s ? 'S' : '')); if (s.comm && s.comm.length) b.push(s.comm.join('+')); if (s.aux && s.aux !== 'AC') b.push('aux ' + s.aux);
     if (s.io) b.push(Object.entries(s.io).map(([k, v]) => v + k).join('+')); if (s.f) b.push([...s.f].join(', ')); if (s.size) b.push(s.size); if (s.stages) b.push(s.stages + ' stage'); if (s.cbct) b.push(s.cbct + ' mm');
     return b.join(', ');
@@ -661,6 +668,7 @@ tfoot td{position:sticky;bottom:0;background:#0b2942;color:#fff;font-weight:800;
     const fit = r.meas === 'ANY' ? (models && models.length ? 10 : 0) : (MEAS_FIT[r.meas] || {})[s.meas] || (r.meas === s.meas ? 10 : 0);
     if (!fit) return null;
     let sc = fit * 3; if (r.meas !== 'ANY') why.push((fit === 10 ? '✓ ' : '≈ ') + (MEAS_NAME[s.meas] || s.meas));
+    if (r.dsp && /^(PROCV|PROCMA)$/.test(s.meas)) why.push('✓ full scale programmable → reads ' + r.dsp.lo + '–' + r.dsp.hi + ' ' + r.dsp.u);
     if (models && models.length) { if (models.some(k => k === normM(o.model) || normM(o.model).startsWith(k))) { sc += 25; why.push('✓ model'); } else sc -= 25; }
     if (r.ph) { if (s.ph && s.ph !== r.ph) { if (!/^(A|V|AV|HZ|PF)$/.test(r.meas) || s.ph === 1) return null; sc -= 4; why.push('≈ ' + s.ph + '-phase'); } else if (s.ph === r.ph) { sc += 3; why.push('✓ ' + r.ph + '-phase'); } }
     else if (s.ph === 3 && /^(A|V)$/.test(r.meas)) sc -= 1.5;
@@ -686,10 +694,11 @@ tfoot td{position:sticky;bottom:0;background:#0b2942;color:#fff;font-weight:800;
     else if (s.disp === 'none' && /^(MFM|EM|A|V|VAF)$/.test(r.meas)) sc -= 2;
     if (r.rows) { if (s.rows === r.rows) { sc += 1; why.push('✓ ' + r.rows + ' row'); } }
     if (r.stages) { if (s.stages === r.stages) { sc += 4; why.push('✓ ' + r.stages + ' stage'); } else if (s.stages > r.stages) { sc += 1; why.push('≈ ' + s.stages + ' stage'); } else if (s.stages) { sc -= 6; why.push('✗ ' + s.stages + ' stage'); } }
-    if (r.cbct) { if (s.cbct === r.cbct) { sc += 5; why.push('✓ ' + r.cbct + ' mm'); } else sc -= 4; }
+    if (r.cbct) { const a = parseInt(r.cbct), b = parseInt(s.cbct || '0'); if (s.cbct === r.cbct) { sc += 5; why.push('✓ ' + r.cbct + ' mm'); } else if (a && b > a && !/x/.test(s.cbct)) { sc += 3 - (b - a) / 100; why.push('≈ ' + s.cbct + ' mm (no ' + r.cbct + ' mm – next size up)'); } else sc -= 6; }
     if (r.ch) { if (s.ch === r.ch) { sc += 3; why.push('✓ ' + r.ch + ' ch'); } else if (s.ch) sc -= 3; }
     if (!o.catcode) sc -= 2;
     if (/^(PREPAID|POSTPAID)$/.test(r.meas) && /post\s*-?\s*paid/i.test(o.desc) !== (r.meas === 'POSTPAID')) sc -= 4;
+    if (r.meas === 'PREPAID' && !/pre\s*-?\s*paid/i.test(o.desc)) sc -= 2;   // say-so in the description beats a basket guess
     return { sc, why, fit };
   }
   const normM = s => String(s || '').toUpperCase().replace(/[^A-Z0-9µ]/g, '');
@@ -701,12 +710,44 @@ tfoot td{position:sticky;bottom:0;background:#0b2942;color:#fff;font-weight:800;
     const sc = I.map(x => { const v = pmScore(r, x, models); return v ? { x, ...v } : null; }).filter(Boolean)
       .sort((a, b) => Math.round(b.sc) - Math.round(a.sc) || (!!b.x.o.catcode - !!a.x.o.catcode) || (a.x.o.mrp || 9e9) - (b.x.o.mrp || 9e9) || b.sc - a.sc);   // within a point, the cheaper item
     if (!sc.length) return null;
+    if (!d.ctRetry && /^(direct|hang)$/.test(r.inp || '') && r.inpA > 5 && sc[0].why.some(w => /^✗ (input|\d+A)$/.test(w))) {
+      const m2 = pmMatch(Object.assign({}, d, { ctRetry:true, req:Object.assign({}, r, { inp:'ct5' }) }), P);
+      if (m2) { m2.why += ' · no direct ' + r.inpA + ' A version → needs CT ' + r.inpA + '/5 A'; if (m2.conf === 'High') m2.conf = 'Medium'; return m2; } }
     const top = sc[0], bad = top.why.filter(w => w[0] === '✗').length, asked = Object.keys(r).filter(k => k !== 'meas').length;
     let conf = top.fit === 10 && !bad ? 'High' : top.fit >= 8 && bad <= 1 ? 'Medium' : 'Suggested';
     if (!top.x.o.catcode && conf === 'High') conf = 'Medium';   // no cat code in the price list: needs one before quoting
     void asked;
     const best = top.x.o;
     return { best, alts:sc.slice(0, 8).map(y => y.x.o), conf, why:top.why.join(' · '), spec:pmLabel(r) };
+  }
+
+  // 05-Dec-2026: plain-language enquiries ("need something to show current of DG panel", "display for voltage of incomer").
+  // Reads what the customer wants to DO (measure / show / indicate / monitor / protect) and WHAT quantity, and adds the
+  // device name it describes. Lines that already name a device are left alone.
+  function intentOf(t) {
+    if (/\b(MCB|MCCB|ACB|RCCB|RCBO|ELCB|contactor|busbar|cable|SPD|TVSS|ACCL|limiter|EVSE|breaker|starter|capacitor)\b|EV\s*charg|charging\s*(station|point|socket)/i.test(t)) return t;
+    const q = re => re.test(t);
+    const leak = q(/earth\s*(leakage|fault)|leakage\s*current|residual\s*current/i), pit = q(/earth\s*(pit|electrode)\s*(resistance)?|earth(ing)?\s*resistance|ground(ing)?\s*(resistance|pit)/i);
+    const known = measOf(t, '', '', false);
+    if (known && !(known === 'CT' && leak)) return t;
+    if (!q(/measur|show|display|indicat|monitor|read|record|meter|instrument|device|unit|protect|track|log|check|panel/i) && !leak && !pit) return t;
+    const I = q(/\bcurrents?\b|\bamps?\b|\bamperes?\b/i), V = q(/\bvoltages?\b|\bvolts?\b/i), F = q(/\bfrequency\b|\bHz\b/i), PF = q(/power\s*factor|\bP\.?F\.?\b/i),
+      E = q(/\benergy\b|\bkwh\b|consumption|units?\s*consumed|\bbilling\b/i), H = q(/harmonic|\bTHD\b|power\s*quality/i), DC = q(/\bDC\b|battery|shunt|solar\s*string/i);
+    let add = null;
+    if (pit) add = 'ground monitoring device';
+    else if (leak) add = q(/earth\s*fault/i) && !q(/leakage/i) ? 'earth fault relay' : 'earth leakage relay';
+    else if (DC && (I || q(/shunt/i)) && !V) add = 'DC ammeter';
+    else if (DC && V && !I) add = 'DC voltmeter';
+    else if (DC && V && I) return [t + ' | DC voltmeter', t + ' | DC ammeter'];   // two meters asked in one line
+    else if (H) add = 'multifunction meter';
+    else if (E) add = 'energy meter';
+    else if (I && V && F) add = 'VAF meter' + (PF ? ' +PF' : '');
+    else if (I && V) add = 'ammeter cum voltmeter';
+    else if (F && !I && !V) add = 'frequency meter';
+    else if (PF && !I && !V) add = 'power factor meter';
+    else if (V) add = 'voltmeter';
+    else if (I) add = 'ammeter';
+    return add ? t + ' | ' + add : t;
   }
 
   function extract(seg, idx) {
@@ -716,7 +757,7 @@ tfoot td{position:sticky;bottom:0;background:#0b2942;color:#fff;font-weight:800;
     if (!t) return [];
     if (/^(supply|installation)?\s*(of|and|&)?\s*(installation\s*of\s*)?pedestal/i.test(t) && !/with\s+EVSE/i.test(t)) return [{ dev:'not', label:'EV charger pedestal', q:inlineQty(t) }];
     if (/\bshall\b|^note\b|^\d\)\s|^(supply|installation)$|^total\b|^metering\s*:?$|^outgoings?\s*:?$/i.test(t)) return [];
-    t = decodeCompetitor(t);
+    t = intentOf(decodeCompetitor(t)); if (Array.isArray(t)) return t.flatMap(x => extract(x, idx));
     const out = [], q = inlineQty(t);
     // our own cat code written in the line
     if (idx && idx.byCode) { const tk = t.split(/[\s,;|()]+/).map(norm).filter(x => x.length >= 6); const hit = tk.map(x => idx.byCode.get(x)).find(Boolean);
@@ -761,13 +802,17 @@ tfoot td{position:sticky;bottom:0;background:#0b2942;color:#fff;font-weight:800;
     else if (has(/capaci\w*\s*duty/i) || (has(/contactor/i) && has(/kvar/i))) { const kv = (t.match(/(\d+(?:\.\d+)?)\s*kvar/i) || [])[1]; out.push({ dev:'CAPC', kvar:kv ? +kv : null, label:`Capacitor duty contactor ${kv ? kv + ' kVAr' : ''}`.trim(), q }); }
     else if (has(/aux\w*\.?\s*contactor/i)) { const c = t.match(/(\d)\s*NO\s*\+?\s*(\d)\s*NC/i); out.push({ dev:'AUXC', no:c ? +c[1] : 2, nc:c ? +c[2] : 2, label:`Auxiliary contactor ${c ? c[1] + 'NO+' + c[2] + 'NC' : ''}`.trim(), q }); }
     else if (has(/contactor/i) || has(/\b(?:MNX|MO|LC1\s*-?\s*D|E3MX)\s*-?\s*\d{1,3}\b/i)) { const mm = t.match(/\b(?:MNX|MX|MO|LC1D|LC1F|3TF|3RT|CN|AF|E3MX)\s*-?\s*(\d{1,3})\b/i); out.push(devOf('CONTACTOR', a || (mm ? +mm[1] : null), p || 3, null, false, q)); }
-    else if (!has(/manual\s*-?\s*(change\s*-?\s*over|transfer)|\bMCS\b/i) && has(/\bATS\b|\bATeS\b|automatic\s*transfer|auto\s*change\s*over|changeover\s*switch/i)) out.push(devOf('ATS', a, 4, null, false, q));
+    // changeover: the word 'manual' anywhere in the line decides manual vs automatic
+    else if (!has(/\bACCL\b|current\s*limiter|\bmeter\b/i) && has(/\bMTS\b|\bMCS\b/) || (has(/\bmanual\b|hand\s*operated/i) && has(/change\s*-?\s*over|transfer\s*switch/i) && !has(/\bACCL\b|current\s*limiter|\bmeter\b/i))) out.push(devOf('MTS', a, 4, null, false, q, `Manual transfer switch ${a ? a + 'A ' : ''}4P`));
+    else if (!has(/\bACCL\b|current\s*limiter|\bmeter\b/i) && has(/\bATS\b|\bATeS\b|automatic\s*transfer|auto(matic)?\s*change\s*-?\s*over|change\s*-?\s*over\s*switch|change\s*-?\s*over\s*between\s*(EB|mains|grid|DG)/i)) out.push(devOf('ATS', a, 4, null, false, q));
     else if (has(/\bEVSE\b|EV\s*charg|electric vehicle|charging\s*(station|point|socket)/i)) {
       const kw = (t.match(/(\d+(?:\.\d+)?)\s*kW/i) || [])[1];
       out.push({ dev:'EV', kw:kw ? +kw : null, dc:/\bDC\b/i.test(t), three:/three\s*phase|3\s*ph|3-ph/i.test(t), bike:/bike|2\s*wheeler|two\s*wheeler/i.test(t), label:`EV charger ${kw ? kw + ' kW ' : ''}${/\bDC\b/i.test(t) ? 'DC' : 'AC'}`, q });
     }
     // 04-Dec-2026: panel meters, relays, transducers, isolators, APFC, prepaid/smart meters: read the specification and match on it
-    else if (isPMLine(t) && pmReq(t)) { const r = pmReq(t); out.push({ dev:'PM', req:r, label:pmLabel(r), raw:t, q }); if (/selector\s*switch/i.test(t)) out.push({ dev:'not', label:'Selector switch (with meter)', q }); }
+    else if (isPMLine(t) && pmReq(t)) { const r = pmReq(t);
+      if (/^(ELR|EFR)$/.test(r.meas) && r.cbct) { const c = { meas:'CT', cbct:r.cbct }; delete r.cbct; out.push({ dev:'PM', req:r, label:pmLabel(r), raw:t, q }); out.push({ dev:'PM', req:c, label:pmLabel(c), raw:'CBCT ' + c.cbct + 'mm', q }); }
+      else out.push({ dev:'PM', req:r, label:pmLabel(r), raw:t, q }); if (/selector\s*switch/i.test(t)) out.push({ dev:'not', label:'Selector switch (with meter)', q }); }
     else if (has(/\bAPFC\b|power\s*factor\s*(controller|relay)|pf\s*controller/i)) out.push({ dev:'APFC', stages:+((t.match(/(\d+)\s*(?:stage|step)/i) || [])[1] || 0), label:'APFC controller', q });
     else if (has(/prepaid/i)) out.push({ dev:'PREPAID', three:!/single\s*phase|1\s*ph/i.test(t), label:'Prepaid meter', q });
     else if (has(/smart\s*meter/i)) out.push({ dev:'SMART', three:!/single\s*phase|1\s*ph/i.test(t), label:'Smart meter', q });
@@ -829,6 +874,7 @@ tfoot td{position:sticky;bottom:0;background:#0b2942;color:#fff;font-weight:800;
       case 'db': { const k = d.kind === 'SPN' || d.kind === 'SPDB' ? 'SPN' : d.kind === 'HTPN' ? 'HTPN' : 'VTPN';
         return pick(P.db, x => x.kind === k && x.ways === d.ways, x => x.kind === k && x.ways >= d.ways); }
       case 'SPD': return pick(P.spd, x => x.p === (d.p === 2 || d.p === 1 ? 2 : 4) && !x.t12 && !x.rs, x => x.p === (d.p === 2 || d.p === 1 ? 2 : 4));
+      case 'MTS': return pick(P.mts, x => x.a === d.a, x => x.a >= (d.a || 0));
       case 'ATS': return pick(P.ats, x => x.a === d.a && x.gen2, x => x.a >= (d.a || 0));
       case 'CONTACTOR': return pick(P.cont, x => x.a === d.a && x.p === d.p && /240VAC/.test(x.o.desc), x => x.a === d.a && x.p === d.p) || (() => { const L = P.cont.filter(x => x.p === d.p && /240VAC/.test(x.o.desc) && d.a && Math.abs(x.a - d.a) / d.a <= 0.1).sort((x, y) => Math.abs(x.a - d.a) - Math.abs(y.a - d.a)); return L.length ? { best:L[0].o, alts:L.slice(0, 8).map(x => x.o), conf:'Medium' } : null; })() || pick(P.cont, x => x.a >= (d.a || 0) && x.p === d.p && /240VAC/.test(x.o.desc)) || pick(P.cont, () => false, x => x.a >= (d.a || 0) && /240VAC/.test(x.o.desc));
       case 'EV': {
