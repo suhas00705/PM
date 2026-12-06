@@ -22,7 +22,7 @@
   .seg button{border:0;background:none;padding:6px 12px;border-radius:8px;font-weight:700;color:#3b5384;font-size:13px;cursor:pointer;font-family:inherit}
   .seg button.on{background:linear-gradient(110deg,#005fa8,#0089b8 55%,#00a3a3);color:#fff}
   .seg button.fut{color:#aab7cc}
-  .hero{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-bottom:14px}
+  .hero{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:14px}
   .fut td{color:#a8b6cc}.kc{background:linear-gradient(150deg,#06416e,#0a6a8f);color:#e6f6ff;border-radius:14px;padding:14px 16px}.kc.ck{cursor:pointer}.kc.ck:hover{box-shadow:0 0 0 2px #5ff5dc}.kc.nl{opacity:.6}
   .kh{display:flex;justify-content:space-between;align-items:center}.kh .l{font-size:10.5px;text-transform:uppercase;letter-spacing:.06em;color:#9fd8ff;font-weight:700}
   .st{font-size:10px;font-weight:800;border-radius:999px;padding:2px 9px;background:rgba(255,255,255,.14);color:#cfe6ff}.st-BEHIND{color:#ffb3b3}.st-ONTRACK{color:#ffd88a}.st-DONE{color:#5ff5dc}
@@ -91,6 +91,20 @@
   .dn td:first-child{font-weight:700;color:#1f3557}.dn td i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:7px}
   .dn td small{display:block;font-weight:400;color:#8a93a8;font-size:10.5px;margin-left:17px}
   .dn tr.tt td{font-weight:800;color:#0a3d6b;border-top:2px solid #d6e3f5}
+  /* medium KPI cards (4 in a row) */
+  .hero .kc{padding:11px 13px;border-radius:12px}.hero .kv{font-size:20px;margin-top:3px}.hero .kv small{font-size:11px}.hero .kp{font-size:10.5px}
+  .hero .kb{height:8px;margin:8px 0 5px}.hero .kl{font-size:10.5px;gap:10px}.hero .kg{padding:7px 9px;margin-top:8px;gap:6px}.hero .kg span{font-size:10px}.hero .kg b{font-size:13.5px}
+  .hero .kf{font-size:11px;margin-top:8px;padding-top:6px;line-height:1.5}.hero .kh .l{font-size:10px}.hero .st{font-size:9.5px;padding:2px 7px}
+  .kg.k4{grid-template-columns:repeat(2,1fr)}.kg .go{cursor:pointer;border-radius:8px;padding:3px 5px;margin:-3px -5px;transition:background .15s}.kg .go:hover{background:rgba(255,255,255,.12)}
+  .kg .go b{display:flex;align-items:center;gap:5px}.kg .go b:after{content:'›';font-size:13px;opacity:.6}
+  @media(max-width:1250px){.hero{grid-template-columns:repeat(2,minmax(0,1fr))}}
+  /* minimise any module */
+  .card-h{min-height:42px}.card-h>b,.card-h>span{min-width:0}
+  .mz{flex:none;margin-left:6px;width:26px;height:26px;border-radius:8px;border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.14);color:#fff;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;font-size:14px;line-height:1;transition:transform .2s,background .15s}
+  .mz:hover{background:rgba(255,255,255,.28)}
+  .card.min{box-shadow:0 1px 3px rgba(11,41,66,.08)}.card.min>:not(.card-h){display:none!important}
+  .card.min>.card-h{border-radius:13px}.card.min>.card-h>span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:.75}.card.min .mz{transform:rotate(-90deg)}
+  .rowb>.card.min,.grid>.card.min{align-self:start}.card.min>.card-h>b{white-space:nowrap;flex:none}.card.min>.card-h{min-height:44px}
   /* ---------- theme picker (only this tab; saved per browser) ---------- */
   .thp{position:relative}.thp .tb{display:flex;align-items:center;gap:6px}.thp .tb i{width:12px;height:12px;border-radius:50%;background:var(--sw,#00a3a3);border:2px solid #fff}
   .thm{position:absolute;right:0;top:calc(100% + 6px);background:#fff;border-radius:12px;box-shadow:0 12px 30px rgba(0,0,0,.25);padding:8px;z-index:50;display:none;min-width:220px}.thm.on{display:block}
@@ -192,7 +206,7 @@
 <body>
 <div class="wrap">
   <div class="gmh"><div><h1 id="h1">Sales Review</h1><div class="s" id="sub"></div></div>
-    <div class="r"><span class="s" id="asof"></span><button class="btnw" id="refreshBtn">↻ Refresh</button><div class="thp"><button class="btnw tb" id="thBtn" title="Change the colour theme of this tab"><i id="thSw"></i>Theme ▾</button><div class="thm" id="thMenu"></div></div></div></div>
+    <div class="r"><span class="s" id="asof"></span><button class="btnw" id="mzAll" title="Minimise or expand every module">⊟ Minimise all</button><button class="btnw" id="refreshBtn">↻ Refresh</button><div class="thp"><button class="btnw tb" id="thBtn" title="Change the colour theme of this tab"><i id="thSw"></i>Theme ▾</button><div class="thm" id="thMenu"></div></div></div></div>
   <div class="err" id="errBox"></div>
   <div class="fl">
     <span class="lb">VIEW</span><div class="seg" id="docSeg"><button data-d="OB" class="on">Order booking</button><button data-d="INV">Invoicing</button></div>
@@ -211,6 +225,10 @@
     <div class="card"><div class="card-h"><b id="seT">Sales engineer achievement</b><span>₹ L · click any figure for the list with Zoho links</span></div>
     <div class="tw sew"><table id="seTab"></table></div>
     <div class="sec">Target = SE target for the selected months (Vantage SE sheet, 20/25/25/30 by quarter). Ach % = OB ÷ target. Open potentials = deals not Won / Lost / Hold closing in the selected months. Open leads = leads created in the selected months, not junk / lost / not qualified.</div></div>
+    <div class="card" id="cpCard"><div class="card-h"><b id="cpT">Channel partner performance</b><span id="cpS">CP targets from Vantage (198 partners) · account type = Channel Partners · this FY vs same months last FY</span></div>
+    <div id="cpK" class="bk" style="grid-template-columns:repeat(5,minmax(0,1fr))"></div>
+    <div class="grid cpg" style="grid-template-columns:1fr;margin-top:12px"><div class="tw"><table id="cpTab"></table></div><div class="tw"><table id="cpBk"></table></div></div>
+    <div class="sec">From SAP sales lines (same data as Channel Partner Analytics → Partners Performance). OB and billed use the selected months; last year = same months of the previous FY. OEM, Data Centre and Other regions have no SAP region of their own, so Head Office shows no partner figures.</div></div>
     </div>
     <div style="display:grid;gap:16px;align-content:start">
       <div class="card"><div class="card-h"><b id="bkT">Product baskets</b><span id="bkS">achieved / target</span></div><div id="bk"></div>
@@ -222,7 +240,7 @@
     </div>
   </div>
   <div class="grid rowb" style="grid-template-columns:1.25fr 1fr;margin-top:16px">
-    <div class="card acx"><div class="card-h"><b id="acT">SE activity</b><span id="acS">visits · leads · quotes</span></div>
+    <div class="card acx" id="acCard"><div class="card-h"><b id="acT">SE activity</b><span id="acS">visits · leads · quotes</span></div>
     <div class="aw"><table id="acTab"></table></div>
     <div class="sec">Visits = Zoho Meetings by start date in the selected months (scheduled meetings later in the month count, as in Vantage) · Leads = leads created · Quotes = distinct quote numbers created (revisions not counted twice).</div>
 </div>
@@ -231,14 +249,10 @@
       <div class="lg" style="padding-top:8px;flex-wrap:wrap"><span><i class="b0"></i>no deal</span><span><i class="b1"></i>same day</span><span><i class="b2"></i>1–7 days</span><span><i class="b3"></i>8–30</span><span><i class="b4"></i>31–90</span><span><i class="b5"></i>90+ days</span></div>
       <div class="sec" id="proS"></div></div>
   </div>
-  <div class="card" style="margin-top:16px"><div class="card-h"><b id="awT">Visits by sales engineer · per week</b><span>Fri → Thu weeks, last 8 weeks · dashed line = team average for that week · top 12 SEs by visits</span></div>
+  <div class="card" id="awCard" style="margin-top:16px"><div class="card-h"><b id="awT">Visits by sales engineer · per week</b><span>Fri → Thu weeks, last 8 weeks · dashed line = team average for that week · top 12 SEs by visits</span></div>
     <div id="awC" style="padding:12px 14px 0"></div><div id="awL" class="awl"></div></div>
   <div class="card" style="margin-top:16px"><div class="card-h">Region snapshot<span>click a region to filter the tab</span></div><div class="rc rcw" id="rc"></div>
       <div class="sec">YTD ach = order booking Apr → latest month ÷ plan for the same months. Collections and overdue (SAP) will be added once linked.</div></div>
-  <div class="card" style="margin-top:16px"><div class="card-h"><b id="cpT">Channel partner performance</b><span id="cpS">CP targets from Vantage (198 partners) · account type = Channel Partners · this FY vs same months last FY</span></div>
-    <div id="cpK" class="bk" style="grid-template-columns:repeat(5,minmax(0,1fr))"></div>
-    <div class="grid" style="grid-template-columns:1.3fr 1fr;margin-top:12px"><div class="tw"><table id="cpTab"></table></div><div class="tw"><table id="cpBk"></table></div></div>
-    <div class="sec">From SAP sales lines (same data as Channel Partner Analytics → Partners Performance). OB and billed use the selected months; last year = same months of the previous FY. OEM, Data Centre and Other regions have no SAP region of their own, so Head Office shows no partner figures.</div></div>
 </div>
 <div class="ov" id="ov"><div class="box"><div class="hd"><div><h3 id="ovT"></h3><div class="s" id="ovS"></div></div><button class="x" id="ovX">✕</button></div><div class="bd" id="ovB"></div></div></div>
 <div class="loading" id="loading">Loading sales review… (about 15 seconds)</div>
@@ -400,7 +414,7 @@ function render(){
       <div class="kv">— <small>overdue &gt;60 days</small></div>
       <div class="kb"><i class="pl" style="width:0"></i></div>
       <div class="kg"><div><span>Balance due</span><b>—</b></div><div><span>Collected ${perLabel()}</span><b>—</b></div><div><span>Collected last week</span><b>—</b></div></div>
-      <div class="kf">SAP receivables and collections will show here once linked.</div></div>`;
+      <div class="kf">SAP receivables and collections will show here once linked.</div></div>` + `<div class="kc" id="kAct"></div>`;
   // month chart + table
   $('chT').textContent = `${D === 'OB' ? 'Order booking' : 'Invoicing'} — month wise · ${rgs.length === GM.regions.length ? GM.name : rgs[0]}`;
   // 06-Dec-2026: revised target = plan + shortfall carried from earlier months (per region, excess not carried)
@@ -510,9 +524,19 @@ function seRegionMap(){
   const V = {}; S.d.sales.forEach(a => { if (a[0] !== 'OB') return; const k = AKEY(a[3]); (V[k] = V[k] || {})[a[2]] = (V[k][a[2]] || 0) + +a[5]; });
   Object.entries(V).forEach(([k, o]) => { if (!M.has(k)) M.set(k, Object.entries(o).sort((x, y) => y[1] - x[1])[0][0]); });
   return M; }
+function renderActKpi(t){
+  const el = $('kAct'); if (!el) return;
+  const go = (id, lab, val, cls) => `<div class="go" data-go="${id}"><span>${lab}</span><b class="${cls || ''}">${val}</b></div>`;
+  if (!t) { el.innerHTML = `<div class="kh"><span class="l">${perLabel()} · SE activity</span><span class="st">ZOHO</span></div><div class="kv">— <small>${S.act && !S.act.ok ? 'needs SQL PART 9 + first sync' : 'loading…'}</small></div>`; return; }
+  const avg = t.n ? t.v / t.n : 0;
+  el.innerHTML = `<div class="kh"><span class="l">${perLabel()} · SE activity</span><span class="st">ZOHO</span></div>
+    <div class="kv">${t.v.toLocaleString('en-IN')} <small>visits · ${t.n} engineers</small><span class="kp">${avg.toFixed(1)}/eng</span></div>
+    <div class="kg k4">${go('acCard', 'Leads created', t.l.toLocaleString('en-IN'), 'am')}${go('acCard', 'Quotes created', t.q.toLocaleString('en-IN'), 'mi')}${go('awCard', 'Visits', t.v.toLocaleString('en-IN'))}${go('awCard', 'Avg visits / engineer', avg.toFixed(1))}</div>
+    <div class="kf">${t.none} engineer${t.none === 1 ? '' : 's'} with no activity · click a figure to open its block</div>`; }
+
 function renderAct(rgs, sm){
-  if (!S.act) { $('acTab').innerHTML = '<tbody><tr><td class="sec">Loading activity…</td></tr></tbody>'; return; }
-  if (!S.act.ok) { $('acTab').innerHTML = '<tbody><tr><td class="sec">SE activity needs SQL PART 9 (supabase/asm_activity.sql) and the first Zoho Meetings / Quotes sync.</td></tr></tbody>'; $('awC').innerHTML = ''; $('awL').innerHTML = ''; return; }
+  if (!S.act) { $('acTab').innerHTML = '<tbody><tr><td class="sec">Loading activity…</td></tr></tbody>'; renderActKpi(null); return; }
+  if (!S.act.ok) { renderActKpi(null); $('acTab').innerHTML = '<tbody><tr><td class="sec">SE activity needs SQL PART 9 (supabase/asm_activity.sql) and the first Zoho Meetings / Quotes sync.</td></tr></tbody>'; $('awC').innerHTML = ''; $('awL').innerHTML = ''; return; }
   const A = S.act.d, RM = seRegionMap(), rgOf = n => RM.get(AKEY(n)) || 'Other regions';
   const P = new Map(), get = n => { const k = AKEY(n); if (!P.has(k)) P.set(k, { name:n, rg:rgOf(n), v:0, l:0, q:0 }); return P.get(k); };
   S.d.se_t.forEach(a => { if (rgs.includes(a[0])) get(a[1]); });
@@ -523,6 +547,7 @@ function renderAct(rgs, sm){
   const mv = Math.max(1, ...L.map(o => o.v)), ml = Math.max(1, ...L.map(o => o.l)), mq = Math.max(1, ...L.map(o => o.q));
   const bar = (n, m, c) => `<div class="ab"><b>${n}</b>${n ? `<i style="width:${Math.max(3, n / m * 110)}px;background:${c}"></i>` : ''}</div>`;
   const T = L.reduce((t, o) => ({ v:t.v + o.v, l:t.l + o.l, q:t.q + o.q }), { v:0, l:0, q:0 }), none = L.filter(o => !o.v && !o.l && !o.q).length;
+  renderActKpi({ v:T.v, l:T.l, q:T.q, n:L.length, none });
   $('acT').textContent = `Visits · Leads · Quotes per sales engineer`;
   $('acS').textContent = `${perLabel()} FY ${S.fy}-${String(S.fy + 1).slice(2)} · counts${S.act.d.last_sync ? ' · Zoho sync ' + new Date(S.act.d.last_sync).toLocaleString('en-IN', { day:'2-digit', month:'short', hour:'2-digit', minute:'2-digit' }) : ''}`;
   $('acTab').innerHTML = `<thead><tr><th>Sales engineer</th><th>Region</th><th style="text-align:left">Visits</th><th style="text-align:left">Leads created</th><th style="text-align:left">Quotes created</th></tr></thead><tbody>` +
@@ -606,6 +631,7 @@ async function openList(kind, se, months){
   } catch (e) { $('ovB').innerHTML = `<div class="sec" style="color:#b42323">Could not load — ${esc(e.message)}</div>`; }
 }
 document.addEventListener('click', e => {
+  const g = e.target.closest('[data-go]'); if (g) { goCard(g.dataset.go); return; }
   const a = e.target.closest('a.dd[data-k]'); if (a) { e.preventDefault(); openList(a.dataset.k, a.dataset.se || null, a.dataset.m ? [+a.dataset.m] : null); return; }
   const k = e.target.closest('.ck2[data-k], .deep.ck[data-k], .kc.ck[data-k]'); if (k) { openList(k.dataset.k, null, k.dataset.k === 'INV' && k.querySelector('.l').textContent.startsWith('YTD') ? MONTHS.slice(0, latestIdx() + 1) : null); return; }
   const r = e.target.closest('.deep.ck[data-r]'); if (r) { S.rg = S.rg === r.dataset.r ? null : r.dataset.r; render(); return; }
@@ -653,6 +679,20 @@ $('thBtn').onclick = e => { e.stopPropagation(); $('thMenu').classList.toggle('o
 $('thMenu').onclick = e => { const b = e.target.closest('button[data-k]'); if (!b) return; setTheme(b.dataset.k, true); $('thMenu').classList.remove('on'); };
 document.addEventListener('click', e => { if (!e.target.closest('.thp')) $('thMenu').classList.remove('on'); });
 (() => { let k = 'aurora'; try { k = localStorage.getItem('sr-theme') || 'aurora'; } catch (e) {} setTheme(k, false); })();
+/* ---------- minimise / expand any module (remembered in this browser) ---------- */
+function cardKey(c, i){ return c.id || (c.querySelector('.card-h b[id]') || {}).id || 'c' + i; }
+let MINS = {}; try { MINS = JSON.parse(localStorage.getItem('sr-min') || '{}'); } catch (e) {}
+function saveMins(){ try { localStorage.setItem('sr-min', JSON.stringify(MINS)); } catch (e) {} }
+function setMin(c, on){ c.classList.toggle('min', on); const b = c.querySelector(':scope>.card-h>.mz'); if (b) b.title = on ? 'Expand' : 'Minimise'; }
+document.querySelectorAll('.card').forEach((c, i) => { const h = c.querySelector(':scope>.card-h'); if (!h) return; const k = cardKey(c, i); c.dataset.mk = k;
+  const b = document.createElement('button'); b.className = 'mz'; b.type = 'button'; b.innerHTML = '&#9662;'; h.appendChild(b);
+  b.onclick = e => { e.stopPropagation(); const on = !c.classList.contains('min'); setMin(c, on); if (on) MINS[k] = 1; else delete MINS[k]; saveMins(); };
+  h.addEventListener('dblclick', () => b.click());
+  if (MINS[k]) setMin(c, true); });
+function goCard(id){ const c = $(id); if (!c) return; if (c.classList.contains('min')) { setMin(c, false); delete MINS[c.dataset.mk]; saveMins(); }
+  c.scrollIntoView({ behavior:'smooth', block:'start' }); c.animate([{ boxShadow:'0 0 0 3px #5ff5dc' }, { boxShadow:'0 0 0 0 transparent' }], { duration:1400 }); }
+$('mzAll').onclick = () => { const cs = [...document.querySelectorAll('.card[data-mk]')], anyOpen = cs.some(c => !c.classList.contains('min'));
+  cs.forEach(c => { setMin(c, anyOpen); if (anyOpen) MINS[c.dataset.mk] = 1; else delete MINS[c.dataset.mk]; }); saveMins(); $('mzAll').textContent = anyOpen ? '⊞ Expand all' : '⊟ Minimise all'; };
 $('refreshBtn').onclick = () => load();
 let rzT; window.addEventListener('resize', () => { clearTimeout(rzT); rzT = setTimeout(() => { if (S.d) render(); }, 250); });
 window.addEventListener('message', e => { if (e.data && e.data.type === 'pm-tab-shown' && Date.now() - S.loadedAt > 10 * 60 * 1000) load(true); });
