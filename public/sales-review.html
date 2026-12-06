@@ -114,6 +114,30 @@
   .ft .f .cp{font-size:9.5px;padding:1px 6px;margin-top:3px}
   .ft .f .rk{font-size:30px;bottom:-7px;right:2px}
   @media(max-width:1250px){.ft{grid-template-columns:repeat(3,minmax(0,1fr))}}
+  /* channel partner block (Vantage style) */
+  .cpsum{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;padding:10px 16px 4px;font-size:13px;color:#3b5384}.cpsum b{color:#0a3d6b}
+  .cpsum .chip{background:#e3efff;color:#0a5fb4;border-radius:8px;padding:3px 10px;font-weight:800;font-size:12px}
+  .cpbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:8px 16px 10px}.cpbar .seg button{padding:5px 11px;font-size:12.5px}
+  .cpw{max-height:440px;overflow:auto;border-top:1px solid #e6edf6}
+  .cpw thead th{position:sticky;top:0;z-index:2;background:linear-gradient(110deg,#005fa8,#0089b8 55%,#00a3a3)!important;font-size:11.5px}html[data-th] .cpw thead th{background:inherit!important}
+  #cpTab td{padding:7px 9px;font-size:12.5px;vertical-align:middle}#cpTab td.nm{white-space:normal;min-width:190px}
+  #cpTab td.nm b{display:block;color:#13294b;font-size:12.5px;cursor:pointer}#cpTab td.nm b:before{content:'▸';display:inline-block;width:13px;color:#7c93b8;font-size:10px;transition:transform .15s}
+  #cpTab tr.op td.nm b:before{transform:rotate(90deg)}#cpTab td.nm small{display:block;color:#7c93b8;font-size:11px;margin-left:13px}
+  #cpTab td.ob{color:#0a5fb4;font-weight:800}#cpTab td.df{font-weight:800}.dpos{color:#1a8a4a}.dneg{color:#c62828}
+  #cpTab tr.cpx td{background:#f6f9fd;font-size:12px;color:#3b5384;white-space:normal;text-align:left;padding:8px 12px 10px 30px}#cpTab tr.cpx b{color:#0a3d6b}
+  html[data-th=midnight] .cpsum{color:#9fb6d9}html[data-th=midnight] .cpsum b,html[data-th=midnight] #cpTab td.nm b{color:#e6efff}html[data-th=midnight] .cpsum .chip{background:#1d2a44;color:#5ee7fb}
+  html[data-th=midnight] #cpTab tr.cpx td{background:#18233a;color:#9fb6d9}html[data-th=midnight] .cpw{border-top-color:#24324c}
+  /* basket tiles: one subtle colour per theme, dark readable text */
+  :root{--hs:#0079b3;--tbg:#eaf4fb;--tbd:#cfe3f3;--tac:#0a6fa8;--ttx:#13294b;--tmu:#5b6f93;--tch:#d3e9f7}
+  html[data-th=emerald]{--hs:#0f8c6c;--tbg:#e8f6f0;--tbd:#c8e8da;--tac:#0b7d5c;--ttx:#123a2e;--tmu:#4f7366;--tch:#cdeedf}
+  html[data-th=indigo]{--hs:#4c35c8;--tbg:#efedfc;--tbd:#dcd7f6;--tac:#5b3bd6;--ttx:#2a2558;--tmu:#6b679a;--tch:#e0dafb}
+  html[data-th=sunset]{--hs:#d4501a;--tbg:#fdf0e8;--tbd:#f5d9c8;--tac:#c2410c;--ttx:#4a2a1f;--tmu:#8a6555;--tch:#fbdcc8}
+  html[data-th=classic]{--hs:#2b3442;--tbg:#f3f4f6;--tbd:#e2e5ea;--tac:#1d4ed8;--ttx:#1f2937;--tmu:#6b7280;--tch:#e0e7ff}
+  html[data-th=midnight]{--hs:#172540;--tbg:#17233a;--tbd:#26385a;--tac:#5ee7fb;--ttx:#e6efff;--tmu:#8ea3c4;--tch:#1d3350}
+  .sew thead th,.aw thead th,.prw thead th,.cpw thead th,html[data-th] .sew thead th,html[data-th] .aw thead th,html[data-th] .prw thead th,html[data-th] .cpw thead th{background:var(--hs)!important}
+  .ft .f{background:var(--tbg)!important;border:1px solid var(--tbd);border-left:4px solid var(--tac);color:var(--ttx)}
+  .ft .f .n{color:var(--tmu);opacity:1}.ft .f .v{color:var(--tac)}.ft .f .rw{color:var(--tmu);opacity:1}
+  .ft .f .cp{background:var(--tch);color:var(--tac)}.ft .f .rk{color:var(--tac);opacity:.12}
   /* ---------- theme picker (only this tab; saved per browser) ---------- */
   .thp{position:relative}.thp .tb{display:flex;align-items:center;gap:6px}.thp .tb i{width:12px;height:12px;border-radius:50%;background:var(--sw,#00a3a3);border:2px solid #fff}
   .thm{position:absolute;right:0;top:calc(100% + 6px);background:#fff;border-radius:12px;box-shadow:0 12px 30px rgba(0,0,0,.25);padding:8px;z-index:50;display:none;min-width:220px}.thm.on{display:block}
@@ -234,10 +258,11 @@
     <div class="card"><div class="card-h"><b id="seT">Sales engineer achievement</b><span>₹ L · click any figure for the list with Zoho links</span></div>
     <div class="tw sew"><table id="seTab"></table></div>
     <div class="sec">Target = SE target for the selected months (Vantage SE sheet, 20/25/25/30 by quarter). Ach % = OB ÷ target. Open potentials = deals not Won / Lost / Hold closing in the selected months. Open leads = leads created in the selected months, not junk / lost / not qualified.</div></div>
-    <div class="card" id="cpCard"><div class="card-h"><b id="cpT">Channel partner performance</b><span id="cpS">CP targets from Vantage (198 partners) · account type = Channel Partners · this FY vs same months last FY</span></div>
-    <div id="cpK" class="bk" style="grid-template-columns:repeat(5,minmax(0,1fr))"></div>
-    <div class="grid cpg" style="grid-template-columns:1fr;margin-top:12px"><div class="tw"><table id="cpTab"></table></div><div class="tw"><table id="cpBk"></table></div></div>
-    <div class="sec">From SAP sales lines (same data as Channel Partner Analytics → Partners Performance). OB and billed use the selected months; last year = same months of the previous FY. OEM, Data Centre and Other regions have no SAP region of their own, so Head Office shows no partner figures.</div></div>
+    <div class="card" id="cpCard"><div class="card-h"><b id="cpT">Channel partner performance</b><span id="cpS">CP targets from Vantage · account type = Channel Partners</span></div>
+      <div class="cpsum" id="cpSum"></div>
+      <div class="cpbar"><div class="seg" id="cpMode"><button data-c="month">Month</button><button data-c="quarter">Quarter</button><button data-c="ytd">YTD</button></div><div class="seg" id="cpMon"></div><span class="q" id="cpPer"></span></div>
+      <div class="tw cpw"><table id="cpTab"></table></div>
+      <div class="sec" id="cpFoot"></div></div>
     </div>
     <div style="display:grid;gap:16px;align-content:start">
       <div class="card"><div class="card-h"><b id="bkT">Product baskets</b><span id="bkS">achieved / target</span></div><div id="bk"></div>
@@ -287,38 +312,48 @@ let CPK = '', CPD = null, CPT = null;
 const rk = t => String(t || '').toUpperCase().replace(/\s+/g, ' ').trim();
 async function loadCPT(){ try { const r = await fetch(`${SUPA}/asm_cp_target?fy=eq.${S.fy}&select=card,code,region,se,yearly`, { headers:{ apikey:KEY, Authorization:'Bearer ' + KEY } }); CPT = r.ok ? await r.json() : []; } catch (e) { CPT = []; } drawCP(); }
 const share = months => months.reduce((a, m) => a + QSHARE[Math.floor(IDX(m) / 3)] / 3, 0);
+function cpMonths(){
+  const li = latestIdx(); let m = S.cpM || S.months[S.months.length - 1] || MONTHS[li]; if (IDX(m) > li) m = MONTHS[li]; S.cpM = m;
+  const i = IDX(m), mode = S.cpMode || 'month';
+  if (mode === 'ytd') return MONTHS.slice(0, i + 1);
+  if (mode === 'quarter') return MONTHS.slice(Math.floor(i / 3) * 3, i + 1);
+  return [m]; }
+function cpPerLabel(ms){ const a = MN[ms[0]], b = MN[ms[ms.length - 1]], y = m => (m <= 3 ? S.fy + 1 : S.fy); return ms.length === 1 ? `${a} ${y(ms[0])}` : `${a} – ${b} ${y(ms[ms.length - 1])}`; }
 async function loadCP(rgs){
-  const reg = rgs.flatMap(SAPRG), key = JSON.stringify([S.fy, reg, S.months]);
-  if (key === CPK) return; CPK = key; CPD = null; drawCP();
+  const ms = cpMonths(), reg = rgs.flatMap(SAPRG), key = JSON.stringify([S.fy, reg, ms]);
+  if (key === CPK) { drawCP(); return; } CPK = key; CPD = null; drawCP();
   if (!reg.length) { CPD = { none:true }; drawCP(); return; }
-  const a = { p_cy:S.fy, p_base:S.fy - 1, p_acct:['Channel Partners'], p_basket:[], p_series:[], p_region:reg, p_months:S.months };
-  try { const [ob, inv] = await Promise.all([rpc('cp_performance', { ...a, p_doc:'OB' }), rpc('cp_performance', { ...a, p_doc:'INV' })]); if (key === CPK) { CPD = { ob, inv }; drawCP(); } }
+  const a = { p_cy:S.fy, p_base:S.fy - 1, p_acct:['Channel Partners'], p_basket:[], p_series:[], p_region:reg, p_months:ms };
+  try { const [ob, inv] = await Promise.all([rpc('cp_performance', { ...a, p_doc:'OB' }), rpc('cp_performance', { ...a, p_doc:'INV' })]); if (key === CPK) { CPD = { ob, inv, ms }; drawCP(); } }
   catch (e) { if (key === CPK) { CPD = { err:e.message }; drawCP(); } }
 }
+const titleRg = r => String(r || '').toLowerCase().replace(/\b[a-z]/g, c => c.toUpperCase()).replace(/\bAnd\b/g, 'and').replace(/\bNcr\b/, 'NCR').replace(/\bUp\b/, 'UP').replace(/\bMp\b/, 'MP').replace(/\bCg\b/, 'CG');
 function drawCP(){
-  const k = $('cpK'); if (!k) return;
-  if (!CPD) { k.innerHTML = '<div class="sec">Loading channel partners…</div>'; $('cpTab').innerHTML = ''; $('cpBk').innerHTML = ''; return; }
-  if (CPD.none || CPD.err) { k.innerHTML = `<div class="sec">${CPD.err ? 'Could not load: ' + esc(CPD.err) : 'No SAP region for this selection.'}</div>`; $('cpTab').innerHTML = ''; $('cpBk').innerHTML = ''; return; }
-  const L = v => (+v || 0) / 100000, cy = S.fy, tot = (d, fy) => L((d.totals || []).find(x => x.fy === fy)?.v);
-  const ob = tot(CPD.ob, cy), obb = tot(CPD.ob, cy - 1), inv = tot(CPD.inv, cy), P = (CPD.ob.partners || []).filter(x => +x.v_cy > 0);
-  const g = obb > 0 ? (ob / obb - 1) * 100 : null;
-  const rset = new Set(rgsSel().flatMap(SAPRG).map(rk)), sh = share(S.months), TG = new Map();
-  (CPT || []).filter(t => rset.has(rk(t.region))).forEach(t => TG.set(rk(t.card), (TG.get(rk(t.card)) || 0) + t.yearly * sh));
-  const tgt = [...TG.values()].reduce((a, b) => a + b, 0), obBy = new Map(P.map(x => [rk(x.card), x]));
-  const pt = pc(ob, tgt);
-  k.innerHTML = [['CP target · ' + perLabel(), '₹' + f1(tgt) + ' L', TG.size + ' partners with a target · ach ' + pcs(pt)], ['Partners ordering', P.length.toLocaleString('en-IN'), 'with OB in ' + perLabel()], ['CP order booking', '₹' + f1(ob) + ' L', 'last year ₹' + f1(obb) + ' L'], ['Growth', g == null ? '—' : (g >= 0 ? '+' : '') + g.toFixed(1) + '%', 'vs same months last FY'], ['CP billed', '₹' + f1(inv) + ' L', 'invoices in ' + perLabel()]]
-    .map(([t, v, s2]) => `<div class="bkc"><div class="n">${t}</div><div class="v">${v}</div><div class="t">${s2}</div></div>`).join('');
-  // every partner with a target (even with no OB yet) plus every partner that ordered
-  const keys = new Set([...TG.keys(), ...obBy.keys()]);
-  const all = [...keys].map(k2 => { const x = obBy.get(k2), t = (CPT || []).find(c => rk(c.card) === k2); return { card:x ? x.card : t.card, region:x ? x.region : t.region, t:TG.get(k2) || 0, v:x ? L(x.v_cy) : 0, b:x ? L(x.v_base) : 0 }; })
-    .sort((a, b) => b.t - a.t || b.v - a.v);
-  S.cpAll = S.cpAll || false; const show = S.cpAll ? all : all.slice(0, 15);
-  $('cpTab').innerHTML = '<thead><tr><th>Partner</th><th>Region</th><th class="num">Target ₹L</th><th class="num">OB ₹L</th><th class="num">Ach</th><th class="num">Last yr ₹L</th><th class="num">Growth</th></tr></thead><tbody>' + show.map(x => { const gg = x.b > 0 ? (x.v / x.b - 1) * 100 : null, a = pc(x.v, x.t);
-    return `<tr><td>${esc(x.card)}</td><td>${esc(x.region)}</td><td class="num">${x.t ? f1(x.t) : '—'}</td><td class="num">${f1(x.v)}</td><td class="num"><span class="pill ${cls(a)}">${pcs(a)}</span></td><td class="num">${f1(x.b)}</td><td class="num"><span class="pill ${gg == null ? 'pb' : gg >= 0 ? 'pg' : 'pr'}">${gg == null ? (x.v ? 'new' : '—') : (gg >= 0 ? '+' : '') + gg.toFixed(0) + '%'}</span></td></tr>`; }).join('') +
-    (all.length > 15 ? `<tr><td colspan="7"><button class="btnw" id="cpMore" style="color:#005fa8;border-color:#bcd">${S.cpAll ? 'Show top 15' : 'Show all ' + all.length + ' partners'}</button></td></tr>` : '');
-  const mb = $('cpMore'); if (mb) mb.onclick = () => { S.cpAll = !S.cpAll; drawCP(); };
-  const bk = {}; (CPD.ob.baskets || []).forEach(x => { const o = bk[x.basket] || (bk[x.basket] = { c:0, b:0 }); if (x.fy === cy) o.c += L(x.v); else o.b += L(x.v); });
-  $('cpBk').innerHTML = '<thead><tr><th>Basket</th><th class="num">OB ₹L</th><th class="num">Last yr ₹L</th></tr></thead>' + Object.entries(bk).filter(([, o]) => o.c || o.b).sort((a, b) => b[1].c - a[1].c).map(([n, o]) => `<tr><td>${esc(n)}</td><td class="num">${f1(o.c)}</td><td class="num">${f1(o.b)}</td></tr>`).join('');
+  if (!$('cpTab')) return;
+  const ms = cpMonths(), li = latestIdx(), mode = S.cpMode || 'month';
+  document.querySelectorAll('#cpMode button').forEach(b => b.classList.toggle('on', b.dataset.c === mode));
+  $('cpMon').innerHTML = MONTHS.map((m, i) => `<button data-m="${m}" class="${m === S.cpM ? 'on' : ''} ${i > li ? 'fut' : ''}" ${i > li ? 'disabled' : ''}>${MN[m]}</button>`).join('');
+  $('cpPer').textContent = cpPerLabel(ms);
+  if (!CPD) { $('cpSum').innerHTML = '<span class="q">Loading channel partners…</span>'; $('cpTab').innerHTML = ''; $('cpFoot').textContent = ''; return; }
+  if (CPD.none || CPD.err) { $('cpSum').innerHTML = `<span class="q">${CPD.err ? 'Could not load: ' + esc(CPD.err) : 'No SAP region for this selection (OEM, Data Centre and Other regions have no partner figures).'}</span>`; $('cpTab').innerHTML = ''; $('cpFoot').textContent = ''; return; }
+  const L = v => (+v || 0) / 100000, rset = new Set(rgsSel().flatMap(SAPRG).map(rk)), sh = share(ms);
+  const T = new Map(); (CPT || []).filter(t => rset.has(rk(t.region))).forEach(t => { const k = rk(t.card), o = T.get(k) || { t:0, y:0, code:t.code, region:t.region, se:t.se, card:t.card }; o.t += t.yearly * sh; o.y += +t.yearly; T.set(k, o); });
+  const OB = new Map((CPD.ob.partners || []).map(x => [rk(x.card), x])), IV = new Map((CPD.inv.partners || []).map(x => [rk(x.card), x]));
+  const keys = new Set([...T.keys(), ...[...OB].filter(([, x]) => +x.v_cy > 0).map(([k]) => k), ...[...IV].filter(([, x]) => +x.v_cy > 0).map(([k]) => k)]);
+  const rows = [...keys].map(k => { const t = T.get(k), o = OB.get(k), v = IV.get(k);
+    return { k, card:(o || v || t).card, code:t ? t.code : '', region:titleRg((t || o || v).region), se:t ? t.se : '', t:t ? t.t : 0, y:t ? t.y : 0, ob:o ? L(o.v_cy) : 0, obb:o ? L(o.v_base) : 0, bl:v ? L(v.v_cy) : 0 }; })
+    .sort((a, b) => b.ob - a.ob || b.bl - a.bl || b.t - a.t);
+  const tT = rows.reduce((s, r) => s + r.t, 0), tO = rows.reduce((s, r) => s + r.ob, 0), tB = rows.reduce((s, r) => s + r.bl, 0);
+  const f2 = v => (Math.round(v * 100) / 100).toLocaleString('en-IN', { minimumFractionDigits:2, maximumFractionDigits:2 });
+  const pill = p => `<span class="pill ${cls(p)}">${p == null ? '—' : Math.round(p) + '%'}</span>`;
+  const dif = d => `<span class="${d >= 0 ? 'dpos' : 'dneg'}">${d >= 0 ? '+' : '−'}${f2(Math.abs(d))}</span>`;
+  $('cpSum').innerHTML = `<span class="chip">${cpPerLabel(ms)}</span><span><b>${rows.length}</b> partners</span><span>Target <b>${f2(tT)}</b></span><span>OB <b>${f2(tO)}</b> ${pill(pc(tO, tT))}</span><span>Billed <b>${f2(tB)}</b> ${pill(pc(tB, tT))}</span>`;
+  S.cpOpen = S.cpOpen || new Set();
+  $('cpTab').innerHTML = `<thead><tr><th>Channel partner</th><th>Target</th><th>OB</th><th>Billed</th><th>OB Ach%</th><th>Billed Ach%</th><th>Diff</th></tr></thead><tbody>` +
+    rows.map(r => { const op = S.cpOpen.has(r.k), g = r.obb > 0 ? (r.ob / r.obb - 1) * 100 : null;
+      return `<tr data-cp="${esc(r.k)}" class="${op ? 'op' : ''}"><td class="nm"><b>${esc(r.card)}</b><small>${esc([r.code, r.region].filter(Boolean).join(' · '))}</small></td><td>${r.t ? f2(r.t) : '—'}</td><td class="ob">${f2(r.ob)}</td><td>${f2(r.bl)}</td><td>${r.t ? pill(pc(r.ob, r.t)) : '—'}</td><td>${r.t ? pill(pc(r.bl, r.t)) : '—'}</td><td class="df">${r.t || r.ob ? dif(r.ob - r.t) : '—'}</td></tr>` +
+        (op ? `<tr class="cpx"><td colspan="7">SE <b>${esc(r.se || '—')}</b> · yearly target <b>₹${f2(r.y)} L</b> · same period last FY OB <b>₹${f2(r.obb)} L</b>${g == null ? (r.ob ? ' · <b>new this year</b>' : '') : ` · growth <b class="${g >= 0 ? 'dpos' : 'dneg'}">${g >= 0 ? '+' : ''}${g.toFixed(0)}%</b>`}</td></tr>` : ''); }).join('') + '</tbody>';
+  $('cpFoot').innerHTML = `<b>Total · ${rows.length} partners</b>: Target ${f2(tT)} · OB ${f2(tO)} (${pcs(pc(tO, tT))}) · Billed ${f2(tB)} (${pcs(pc(tB, tT))}) · Diff <b class="${tO - tT >= 0 ? 'dpos' : 'dneg'}">${tO - tT >= 0 ? '+' : '−'}${f2(Math.abs(tO - tT))}</b>. All figures ₹ Lakhs, ${cpPerLabel(ms)}. OB = approved orders by OA date, Billed = invoices to the partner by invoice date (SAP, gross). OB Ach% and Billed Ach% are both on the partner's target (Vantage, phased 20/25/25/30 by quarter, ÷3 by month). Diff = OB − Target. Follows the GM / Region chips; click a partner for SE, yearly target and last-year growth.`;
 }
 const QSHARE = [0.20, 0.25, 0.25, 0.30];
 const MONTHS = [4,5,6,7,8,9,10,11,12,1,2,3], MN = ['','Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
@@ -500,7 +535,7 @@ function renderMix(D, rgs, sm, docN){
   $('bkS').textContent = `${perLabel()} · ₹ L · bar = achieved · | = target`;
   const Qb = {}; if (mix) mix.forEach(a => { if (a[0] === D && rgs.includes(a[2]) && sm.has(a[1])) { const k = bkName(a[3]); Qb[k] = (Qb[k] || 0) + +a[5]; } });
   $('bk').innerHTML = `<div class="ft">` + live.map((k, i) => { const v = A[k] || 0, t = T[k] || 0, p = t ? pc(v, t) : null, c = C[k];
-    return `<div class="f" style="background:linear-gradient(135deg,${c},${c}bb)"><div class="n">${esc(k)}</div><div class="v">₹${f1(v)} L</div><div class="rw"><span>${t ? 'Target ' + f1(t) : 'No target'}</span><span>${mix ? 'Qty ' + fq(Qb[k] || 0) : ''}</span></div><span class="cp">${t ? Math.round(p) + '% achieved' : (tot ? Math.round(v / tot * 100) : 0) + '% of mix'}</span><div class="rk">${i + 1}</div></div>`; }).join('') +
+    return `<div class="f"><div class="n">${esc(k)}</div><div class="v">₹${f1(v)} L</div><div class="rw"><span>${t ? 'Target ' + f1(t) : 'No target'}</span><span>${mix ? 'Qty ' + fq(Qb[k] || 0) : ''}</span></div><span class="cp">${t ? Math.round(p) + '% achieved' : (tot ? Math.round(v / tot * 100) : 0) + '% of mix'}</span><div class="rk">${i + 1}</div></div>`; }).join('') +
     (zero.length ? `<div class="zl">No ${docN === 'OB' ? 'orders' : 'billing'}: ${zero.map(esc).join(' · ')}</div>` : '') +
     (live.length ? '' : '<div class="zl">Nothing in this period.</div>') + `</div>`;
   $('bkS').textContent = `${perLabel()} · ₹ L · total ₹${f1(tot)} L`;
@@ -702,6 +737,9 @@ function goCard(id){ const c = $(id); if (!c) return; if (c.classList.contains('
   c.scrollIntoView({ behavior:'smooth', block:'start' }); c.animate([{ boxShadow:'0 0 0 3px #5ff5dc' }, { boxShadow:'0 0 0 0 transparent' }], { duration:1400 }); }
 $('mzAll').onclick = () => { const cs = [...document.querySelectorAll('.card[data-mk]')], anyOpen = cs.some(c => !c.classList.contains('min'));
   cs.forEach(c => { setMin(c, anyOpen); if (anyOpen) MINS[c.dataset.mk] = 1; else delete MINS[c.dataset.mk]; }); saveMins(); $('mzAll').textContent = anyOpen ? '⊞ Expand all' : '⊟ Minimise all'; };
+$('cpMode').onclick = e => { const b = e.target.closest('button'); if (!b) return; S.cpMode = b.dataset.c; loadCP(rgsSel()); };
+$('cpMon').onclick = e => { const b = e.target.closest('button[data-m]'); if (!b || b.disabled) return; S.cpM = +b.dataset.m; loadCP(rgsSel()); };
+$('cpTab').onclick = e => { const tr = e.target.closest('tr[data-cp]'); if (!tr) return; const k = tr.dataset.cp; S.cpOpen = S.cpOpen || new Set(); S.cpOpen.has(k) ? S.cpOpen.delete(k) : S.cpOpen.add(k); drawCP(); };
 $('refreshBtn').onclick = () => load();
 let rzT; window.addEventListener('resize', () => { clearTimeout(rzT); rzT = setTimeout(() => { if (S.d) render(); }, 250); });
 window.addEventListener('message', e => { if (e.data && e.data.type === 'pm-tab-shown' && Date.now() - S.loadedAt > 10 * 60 * 1000) load(true); });
