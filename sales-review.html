@@ -61,6 +61,10 @@
   .up{background:rgba(255,255,255,.12)}
   .lg{display:flex;gap:14px;font-size:11.5px;color:#5b6f93;padding:0 16px 8px}.lg i{display:inline-block;width:12px;height:8px;border-radius:2px;margin-right:4px}
   .aw{max-height:430px;overflow:auto}
+  .rowb{align-items:stretch}.rowb>.card{display:flex;flex-direction:column}.rowb .aw,.rowb .prw{flex:1;max-height:520px;overflow:auto}
+  .prw thead th{position:sticky;top:0;z-index:2;background:linear-gradient(110deg,#005fa8,#0089b8 55%,#00a3a3)!important}html[data-th] .prw thead th{background:inherit!important}
+  #proT td,#proT th{padding:7px 8px;font-size:12.5px}
+  .rcw{grid-template-columns:repeat(auto-fill,minmax(210px,1fr))!important}.rcw .deep{padding:10px 12px}.rcw .deep .v{font-size:21px}
   .sew{max-height:560px;overflow:auto}.sew table{font-size:12.5px}.sew td,.sew th{padding:7px 8px}.sew td:first-child{white-space:normal;min-width:150px}
   .sew thead th,.aw thead th{position:sticky;top:0;z-index:2;background:linear-gradient(110deg,#005fa8,#0089b8 55%,#00a3a3)!important}
   html[data-th] .sew thead th,html[data-th] .aw thead th{background:inherit!important}html[data-th] .sew thead,html[data-th] .aw thead{position:relative}
@@ -215,25 +219,22 @@
         <div class="sec">Panel meters = Panel Meters basket without GMD, Load Disconnector (LD DIN) and PQ series. High End MFM = High End MFM basket (all its series). GMD, LD and PQ are picked by series from any Panel Meters family basket. Nano VIP stays as its own basket tile.</div></div>
       <div class="card"><div class="card-h"><b>Transfer switch breakdown</b><span id="tsS">qty · ₹ L</span></div><div id="tsB"></div>
         <div class="sec">Transfer Switch basket split by product series. ATES motorised = Gen 1.0 + Gen 2.0 + ATeS Motorised.</div></div>
-</div>
     </div>
   </div>
-  <div class="grid" style="grid-template-columns:1.25fr 1fr;margin-top:16px;align-items:start">
+  <div class="grid rowb" style="grid-template-columns:1.25fr 1fr;margin-top:16px">
     <div class="card acx"><div class="card-h"><b id="acT">SE activity</b><span id="acS">visits · leads · quotes</span></div>
     <div class="aw"><table id="acTab"></table></div>
     <div class="sec">Visits = Zoho Meetings by start date in the selected months (scheduled meetings later in the month count, as in Vantage) · Leads = leads created · Quotes = distinct quote numbers created (revisions not counted twice).</div>
 </div>
-    <div style="display:grid;gap:16px;align-content:start">
-    <div class="card"><div class="card-h">Lead proactiveness · Apr → now<span>how early orders entered Zoho</span></div>
-      <div class="tw"><table id="proT"></table></div>
+    <div class="card prx"><div class="card-h">Lead proactiveness · Apr → now<span>how early orders entered Zoho</span></div>
+      <div class="tw prw"><table id="proT"></table></div>
       <div class="lg" style="padding-top:8px;flex-wrap:wrap"><span><i class="b0"></i>no deal</span><span><i class="b1"></i>same day</span><span><i class="b2"></i>1–7 days</span><span><i class="b3"></i>8–30</span><span><i class="b4"></i>31–90</span><span><i class="b5"></i>90+ days</span></div>
       <div class="sec" id="proS"></div></div>
-    <div class="card"><div class="card-h">Region snapshot<span>click a region to filter the tab</span></div><div class="rc" id="rc"></div>
-      <div class="sec">YTD ach = order booking Apr → latest month ÷ plan for the same months. Collections and overdue (SAP) will be added once linked.</div></div>
-    </div>
   </div>
   <div class="card" style="margin-top:16px"><div class="card-h"><b id="awT">Visits by sales engineer · per week</b><span>Fri → Thu weeks, last 8 weeks · dashed line = team average for that week · top 12 SEs by visits</span></div>
     <div id="awC" style="padding:12px 14px 0"></div><div id="awL" class="awl"></div></div>
+  <div class="card" style="margin-top:16px"><div class="card-h">Region snapshot<span>click a region to filter the tab</span></div><div class="rc rcw" id="rc"></div>
+      <div class="sec">YTD ach = order booking Apr → latest month ÷ plan for the same months. Collections and overdue (SAP) will be added once linked.</div></div>
   <div class="card" style="margin-top:16px"><div class="card-h"><b id="cpT">Channel partner performance</b><span id="cpS">CP targets from Vantage (198 partners) · account type = Channel Partners · this FY vs same months last FY</span></div>
     <div id="cpK" class="bk" style="grid-template-columns:repeat(5,minmax(0,1fr))"></div>
     <div class="grid" style="grid-template-columns:1.3fr 1fr;margin-top:12px"><div class="tw"><table id="cpTab"></table></div><div class="tw"><table id="cpBk"></table></div></div>
@@ -534,7 +535,7 @@ function renderAct(rgs, sm){
   const tot = {}; wks.forEach(w => Object.entries(W[w]).forEach(([k, o]) => { (tot[k] = tot[k] || { n:o.n, v:0 }).v += o.v; }));
   const top = Object.entries(tot).sort((x, y) => y[1].v - x[1].v).slice(0, 12), K = top.map(x => x[0]);
   const days = Math.max(1, wks.length * 7 - Math.max(0, 6 - ((new Date().getDay() + 2) % 7)));
-  const Wd = 1100, H = 230, pad = 26, gw = (Wd - pad) / wks.length, bw = Math.max(4, (gw - 14) / K.length - 2);
+  const Wd = Math.max(600, ($('awC').clientWidth || 1100) - 28), H = 250, pad = 26, gw = (Wd - pad) / wks.length, bw = Math.min(22, Math.max(4, (gw - 14) / K.length - 2));
   const mx = Math.max(1, ...wks.map(w => Math.max(...K.map(k => (W[w][k] || {}).v || 0))));
   const y = v => 18 + (H - 64) * (1 - v / mx);
   let g = '';
@@ -545,7 +546,7 @@ function renderAct(rgs, sm){
     const sum = all.reduce((s, o) => s + o.v, 0), d = new Date(w);
     g += `<text x="${x0}" y="${H - 28}" font-size="11" font-weight="700" fill="#0a3d6b">${d.getDate()} ${MN[d.getMonth() + 1]}</text><text x="${x0}" y="${H - 14}" font-size="9.5" fill="#7c93b8">${sum} · ${(sum / 7 / Math.max(1, all.length)).toFixed(2)}/SE/day</text>`; });
   g += `<line x1="${pad}" x2="${Wd}" y1="${H - 46}" y2="${H - 46}" stroke="#d6e3f5"/>`;
-  $('awC').innerHTML = `<svg viewBox="0 0 ${Wd} ${H}" style="width:100%;height:auto;display:block">${g}</svg>`;
+  $('awC').innerHTML = `<svg width="${Wd}" height="${H}" viewBox="0 0 ${Wd} ${H}" style="display:block;max-width:100%">${g}</svg>`;
   $('awL').innerHTML = `<span><i style="background:none;border-top:2px dashed #e04848;height:0;border-radius:0"></i>Team average / SE</span>` +
     top.map(([k, o], i) => `<span><i style="background:${ACOL[i]}"></i>${esc(o.n)} <b>${o.v}</b> <small>${(o.v / days).toFixed(2)}/day</small></span>`).join('');
 }
@@ -653,6 +654,7 @@ $('thMenu').onclick = e => { const b = e.target.closest('button[data-k]'); if (!
 document.addEventListener('click', e => { if (!e.target.closest('.thp')) $('thMenu').classList.remove('on'); });
 (() => { let k = 'aurora'; try { k = localStorage.getItem('sr-theme') || 'aurora'; } catch (e) {} setTheme(k, false); })();
 $('refreshBtn').onclick = () => load();
+let rzT; window.addEventListener('resize', () => { clearTimeout(rzT); rzT = setTimeout(() => { if (S.d) render(); }, 250); });
 window.addEventListener('message', e => { if (e.data && e.data.type === 'pm-tab-shown' && Date.now() - S.loadedAt > 10 * 60 * 1000) load(true); });
 (() => { const n = new Date(); S.fy = n.getMonth() + 1 >= 4 ? n.getFullYear() : n.getFullYear() - 1; load(); })();
 </script>
