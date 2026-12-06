@@ -105,6 +105,15 @@
   .card.min{box-shadow:0 1px 3px rgba(11,41,66,.08)}.card.min>:not(.card-h){display:none!important}
   .card.min>.card-h{border-radius:13px}.card.min>.card-h>span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:.75}.card.min .mz{transform:rotate(-90deg)}
   .rowb>.card.min,.grid>.card.min{align-self:start}.card.min>.card-h>b{white-space:nowrap;flex:none}.card.min>.card-h{min-height:44px}
+  /* compact basket tiles */
+  .ft{grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;padding:10px 12px}
+  .ft .f{border-radius:10px;padding:7px 9px 6px;min-height:0}
+  .ft .f .n{font-size:9.5px;letter-spacing:.3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .ft .f .v{font-size:16px;margin:2px 0 1px}
+  .ft .f .rw{font-size:10px}
+  .ft .f .cp{font-size:9.5px;padding:1px 6px;margin-top:3px}
+  .ft .f .rk{font-size:30px;bottom:-7px;right:2px}
+  @media(max-width:1250px){.ft{grid-template-columns:repeat(3,minmax(0,1fr))}}
   /* ---------- theme picker (only this tab; saved per browser) ---------- */
   .thp{position:relative}.thp .tb{display:flex;align-items:center;gap:6px}.thp .tb i{width:12px;height:12px;border-radius:50%;background:var(--sw,#00a3a3);border:2px solid #fff}
   .thm{position:absolute;right:0;top:calc(100% + 6px);background:#fff;border-radius:12px;box-shadow:0 12px 30px rgba(0,0,0,.25);padding:8px;z-index:50;display:none;min-width:220px}.thm.on{display:block}
