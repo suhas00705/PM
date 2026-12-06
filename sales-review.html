@@ -61,6 +61,10 @@
   .up{background:rgba(255,255,255,.12)}
   .lg{display:flex;gap:14px;font-size:11.5px;color:#5b6f93;padding:0 16px 8px}.lg i{display:inline-block;width:12px;height:8px;border-radius:2px;margin-right:4px}
   .aw{max-height:430px;overflow:auto}
+  .sew{max-height:560px;overflow:auto}.sew table{font-size:12.5px}.sew td,.sew th{padding:7px 8px}.sew td:first-child{white-space:normal;min-width:150px}
+  .sew thead th,.aw thead th{position:sticky;top:0;z-index:2;background:linear-gradient(110deg,#005fa8,#0089b8 55%,#00a3a3)!important}
+  html[data-th] .sew thead th,html[data-th] .aw thead th{background:inherit!important}html[data-th] .sew thead,html[data-th] .aw thead{position:relative}
+  .acx .aw{max-height:520px}#acTab td .ab i{max-width:110px}#acTab td,#acTab th{padding:7px 8px;font-size:12.5px}
   #acTab td .ab{display:flex;align-items:center;gap:8px}#acTab td .ab b{display:inline-block;min-width:26px;text-align:right;font-weight:600}
   #acTab td .ab i{display:block;height:9px;border-radius:5px;min-width:0}
   #acTab td.rg{color:#6b84b8;font-size:12px}#acTab tr.na td{color:#9aa9c0}
@@ -83,6 +87,42 @@
   .dn td:first-child{font-weight:700;color:#1f3557}.dn td i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:7px}
   .dn td small{display:block;font-weight:400;color:#8a93a8;font-size:10.5px;margin-left:17px}
   .dn tr.tt td{font-weight:800;color:#0a3d6b;border-top:2px solid #d6e3f5}
+  /* ---------- theme picker (only this tab; saved per browser) ---------- */
+  .thp{position:relative}.thp .tb{display:flex;align-items:center;gap:6px}.thp .tb i{width:12px;height:12px;border-radius:50%;background:var(--sw,#00a3a3);border:2px solid #fff}
+  .thm{position:absolute;right:0;top:calc(100% + 6px);background:#fff;border-radius:12px;box-shadow:0 12px 30px rgba(0,0,0,.25);padding:8px;z-index:50;display:none;min-width:220px}.thm.on{display:block}
+  .thm button{display:flex;align-items:center;gap:10px;width:100%;border:0;background:none;padding:7px 9px;border-radius:8px;cursor:pointer;font-family:inherit;font-size:13px;font-weight:700;color:#1f3557;text-align:left}
+  .thm button:hover{background:#f1f5fb}.thm button.on{background:#e8f1fb}.thm button i{width:34px;height:18px;border-radius:6px;flex:none}.thm button small{display:block;font-weight:400;color:#7c93b8;font-size:11px}
+  html[data-th=emerald] body{background:#eef5f2}
+  html[data-th=emerald] .gmh,html[data-th=emerald] .seg button.on,html[data-th=emerald] .card-h,html[data-th=emerald] thead{background:linear-gradient(110deg,#0b6b4f,#0f8f6c 55%,#16b8a0)}html[data-th=emerald] .gmh{box-shadow:0 10px 26px rgba(11,107,79,.22)}
+  html[data-th=emerald] .kc,html[data-th=emerald] .deep,html[data-th=emerald] .nch{background:linear-gradient(150deg,#0a4d3b,#0b6b4f)}html[data-th=emerald] .kh .l,html[data-th=emerald] .deep .l,html[data-th=emerald] .kg span{color:#a8f0d6}html[data-th=emerald] .kb .a{background:#5ef0c0}html[data-th=emerald] .kc.ck:hover,html[data-th=emerald] .deep.ck:hover{box-shadow:0 0 0 2px #5ef0c0}html[data-th=emerald] .deep .s b{color:#5ef0c0}
+  html[data-th=emerald] .nch .sb{fill:#46e3b5}html[data-th=emerald] .nch path[stroke="#ffb37a"],html[data-th=emerald] .nch circle[stroke="#ffb37a"]{stroke:#ffcf7a}html[data-th=emerald] .nch path[stroke="#7fb6e0"]{stroke:#b8f0dc}html[data-th=emerald] .lg i[style*="#3fe0c5"]{background:#46e3b5!important}html[data-th=emerald] .lg i[style*="#ffb37a"]{background:#ffcf7a!important}
+  html[data-th=emerald] a.dd{color:#0b7d5c}html[data-th=emerald] .card,html[data-th=emerald] .fl{border-color:#dcebe5}html[data-th=emerald] .g1{background:#5ef0c0}
+  html[data-th=indigo] body{background:#f1f0fb}
+  html[data-th=indigo] .gmh,html[data-th=indigo] .seg button.on,html[data-th=indigo] .card-h,html[data-th=indigo] thead{background:linear-gradient(110deg,#3730a3,#5b3bd6 55%,#7c3aed)}html[data-th=indigo] .gmh{box-shadow:0 10px 26px rgba(67,56,202,.22)}
+  html[data-th=indigo] .kc,html[data-th=indigo] .deep,html[data-th=indigo] .nch{background:linear-gradient(150deg,#1e1b4b,#3b2a7a)}html[data-th=indigo] .kh .l,html[data-th=indigo] .deep .l,html[data-th=indigo] .kg span{color:#d8ccff}html[data-th=indigo] .kb .a{background:#f0abfc}html[data-th=indigo] .kc.ck:hover,html[data-th=indigo] .deep.ck:hover{box-shadow:0 0 0 2px #f0abfc}html[data-th=indigo] .deep .s b{color:#f0abfc}
+  html[data-th=indigo] .nch .sb{fill:#a78bfa}html[data-th=indigo] .nch path[stroke="#ffb37a"],html[data-th=indigo] .nch circle[stroke="#ffb37a"]{stroke:#f9a8d4}html[data-th=indigo] .nch path[stroke="#7fb6e0"]{stroke:#c4b5fd}html[data-th=indigo] .lg i[style*="#3fe0c5"]{background:#a78bfa!important}html[data-th=indigo] .lg i[style*="#ffb37a"]{background:#f9a8d4!important}
+  html[data-th=indigo] a.dd{color:#4338ca}html[data-th=indigo] .card,html[data-th=indigo] .fl{border-color:#e3e1f5}html[data-th=indigo] .g1{background:#f0abfc}
+  html[data-th=sunset] body{background:#fbf3ee}
+  html[data-th=sunset] .gmh,html[data-th=sunset] .seg button.on,html[data-th=sunset] .card-h,html[data-th=sunset] thead{background:linear-gradient(110deg,#c2410c,#ea580c 50%,#e11d48)}html[data-th=sunset] .gmh{box-shadow:0 10px 26px rgba(194,65,12,.22)}
+  html[data-th=sunset] .kc,html[data-th=sunset] .deep,html[data-th=sunset] .nch{background:linear-gradient(150deg,#431407,#7c2d12)}html[data-th=sunset] .kh .l,html[data-th=sunset] .deep .l,html[data-th=sunset] .kg span{color:#fed7aa}html[data-th=sunset] .kb .a{background:#fde68a}html[data-th=sunset] .kc.ck:hover,html[data-th=sunset] .deep.ck:hover{box-shadow:0 0 0 2px #fde68a}html[data-th=sunset] .deep .s b{color:#fde68a}
+  html[data-th=sunset] .nch .sb{fill:#fb923c}html[data-th=sunset] .nch path[stroke="#ffb37a"],html[data-th=sunset] .nch circle[stroke="#ffb37a"]{stroke:#fde68a}html[data-th=sunset] .nch path[stroke="#7fb6e0"]{stroke:#fdba74}html[data-th=sunset] .lg i[style*="#3fe0c5"]{background:#fb923c!important}html[data-th=sunset] .lg i[style*="#ffb37a"]{background:#fde68a!important}
+  html[data-th=sunset] a.dd{color:#c2410c}html[data-th=sunset] .card,html[data-th=sunset] .fl{border-color:#f2e0d6}html[data-th=sunset] .g1{background:#fde68a}
+  html[data-th=classic] body{background:#f6f7f9}
+  html[data-th=classic] .gmh,html[data-th=classic] .seg button.on,html[data-th=classic] .card-h,html[data-th=classic] thead{background:linear-gradient(110deg,#1f2937,#374151)}html[data-th=classic] .gmh{box-shadow:0 10px 26px rgba(31,41,55,.18)}
+  html[data-th=classic] .kc,html[data-th=classic] .deep,html[data-th=classic] .nch{background:linear-gradient(150deg,#1f2937,#334155)}html[data-th=classic] .kh .l,html[data-th=classic] .deep .l,html[data-th=classic] .kg span{color:#cbd5e1}html[data-th=classic] .kb .a{background:#60a5fa}html[data-th=classic] .kc.ck:hover,html[data-th=classic] .deep.ck:hover{box-shadow:0 0 0 2px #60a5fa}html[data-th=classic] .deep .s b{color:#60a5fa}
+  html[data-th=classic] .nch .sb{fill:#3b82f6}html[data-th=classic] .nch path[stroke="#ffb37a"],html[data-th=classic] .nch circle[stroke="#ffb37a"]{stroke:#f59e0b}html[data-th=classic] .nch path[stroke="#7fb6e0"]{stroke:#93c5fd}html[data-th=classic] .lg i[style*="#3fe0c5"]{background:#3b82f6!important}html[data-th=classic] .lg i[style*="#ffb37a"]{background:#f59e0b!important}
+  html[data-th=classic] a.dd{color:#1d4ed8}html[data-th=classic] .card,html[data-th=classic] .fl{border-color:#e5e7eb}html[data-th=classic] .g1{background:#60a5fa}
+  html[data-th=midnight] body{background:#0d1422}
+  html[data-th=midnight] .gmh,html[data-th=midnight] .seg button.on,html[data-th=midnight] .card-h,html[data-th=midnight] thead{background:linear-gradient(110deg,#16213a,#13324a)}html[data-th=midnight] .gmh{box-shadow:0 10px 26px rgba(0,0,0,.4)}
+  html[data-th=midnight] .kc,html[data-th=midnight] .deep,html[data-th=midnight] .nch{background:linear-gradient(150deg,#0f1a2c,#16243c)}html[data-th=midnight] .kh .l,html[data-th=midnight] .deep .l,html[data-th=midnight] .kg span{color:#8fb3e8}html[data-th=midnight] .kb .a{background:#22d3ee}html[data-th=midnight] .kc.ck:hover,html[data-th=midnight] .deep.ck:hover{box-shadow:0 0 0 2px #22d3ee}html[data-th=midnight] .deep .s b{color:#22d3ee}
+  html[data-th=midnight] .nch .sb{fill:#22d3ee}html[data-th=midnight] .nch path[stroke="#ffb37a"],html[data-th=midnight] .nch circle[stroke="#ffb37a"]{stroke:#f0abfc}html[data-th=midnight] .nch path[stroke="#7fb6e0"]{stroke:#818cf8}html[data-th=midnight] .lg i[style*="#3fe0c5"]{background:#22d3ee!important}html[data-th=midnight] .lg i[style*="#ffb37a"]{background:#f0abfc!important}
+  html[data-th=midnight] a.dd{color:#5ee7fb}html[data-th=midnight] .card,html[data-th=midnight] .fl{border-color:#24324c}html[data-th=midnight] .g1{background:#22d3ee}
+  html[data-th=midnight] body{color:#d6e2f5}html[data-th=midnight] .card,html[data-th=midnight] .fl,html[data-th=midnight] .seg{background:#141e31;border-color:#24324c}html[data-th=midnight] td{border-bottom-color:#22304a;color:#d6e2f5}html[data-th=midnight] tr.tot td,html[data-th=midnight] #acTab tfoot td{background:#18233a}html[data-th=midnight] .fut td{color:#5d6f8e}
+  html[data-th=midnight] .seg button{color:#9fb6d9}html[data-th=midnight] .fl .lb,html[data-th=midnight] .sec,html[data-th=midnight] .q,html[data-th=midnight] .lg,html[data-th=midnight] .ach,html[data-th=midnight] .awl,html[data-th=midnight] .awl small,html[data-th=midnight] .ft .zl{color:#8ea3c4}html[data-th=midnight] .ach b,html[data-th=midnight] .dn tr.tt td,html[data-th=midnight] .dn td:first-child{color:#e6efff}html[data-th=midnight] .dn td{border-top-color:#22304a}html[data-th=midnight] .dn thead th{color:#8ea3c4}
+  html[data-th=midnight] .pg{background:rgba(46,230,201,.15);color:#5ef0d2}html[data-th=midnight] .pa{background:rgba(245,166,35,.15);color:#ffd27a}html[data-th=midnight] .pr{background:rgba(255,99,99,.15);color:#ff9b9b}html[data-th=midnight] .pb{background:rgba(34,211,238,.15);color:#5ee7fb}
+  html[data-th=midnight] [style*="background:#f2fffc"]{background:#16273a!important}html[data-th=midnight] #acTab td.rg{color:#7fa0d6}html[data-th=midnight] #acTab tr.na td{color:#56688a}html[data-th=midnight] .awC text,html[data-th=midnight] #awC text[fill="#0a3d6b"]{fill:#e6efff}html[data-th=midnight] #awC line[stroke="#d6e3f5"]{stroke:#2a3a58}html[data-th=midnight] .dn svg text[fill="#0a3d6b"]{fill:#e6efff}html[data-th=midnight] .dn svg circle[stroke="#eef3fa"]{stroke:#22304a}
+  html[data-th] .dn thead{background:none}
+  html[data-th=midnight] .thm{background:#141e31}html[data-th=midnight] .thm button{color:#e6efff}html[data-th=midnight] .thm button:hover,html[data-th=midnight] .thm button.on{background:#1d2a44}
   .bx{padding:14px 16px 6px}
   .bx .tot{display:flex;align-items:baseline;gap:10px;margin-bottom:8px}.bx .tot b{font-size:24px;color:#0a3d6b}.bx .tot span{font-size:12px;color:#6b7f9e}
   .bx .stk{display:flex;height:10px;border-radius:6px;overflow:hidden;background:#e8eef7;margin-bottom:12px}.bx .stk i{display:block;height:100%}
@@ -148,7 +188,7 @@
 <body>
 <div class="wrap">
   <div class="gmh"><div><h1 id="h1">Sales Review</h1><div class="s" id="sub"></div></div>
-    <div class="r"><span class="s" id="asof"></span><button class="btnw" id="refreshBtn">↻ Refresh</button></div></div>
+    <div class="r"><span class="s" id="asof"></span><button class="btnw" id="refreshBtn">↻ Refresh</button><div class="thp"><button class="btnw tb" id="thBtn" title="Change the colour theme of this tab"><i id="thSw"></i>Theme ▾</button><div class="thm" id="thMenu"></div></div></div></div>
   <div class="err" id="errBox"></div>
   <div class="fl">
     <span class="lb">VIEW</span><div class="seg" id="docSeg"><button data-d="OB" class="on">Order booking</button><button data-d="INV">Invoicing</button></div>
@@ -159,10 +199,15 @@
   </div>
   <div class="hero" id="hero"></div>
   <div class="grid" style="grid-template-columns:1.25fr 1fr">
+    <div style="display:grid;gap:16px;align-content:start">
     <div class="card"><div class="card-h"><b id="chT">Order booking — month wise</b><span>₹ L · bars = achieved · orange = revised target (plan + carried shortfall) · dashed = plan · click a bar for its orders</span></div>
       <div class="nch" id="chart"></div>
       <div class="lg"><span><i style="background:#3fe0c5"></i>Achieved</span><span><i style="background:#ffb37a;height:3px"></i>Revised target</span><span><i style="border-top:2px dashed #7fb6e0;height:0;width:14px;background:none"></i>Plan</span><span>% inside bar = of revised target · current month lighter</span></div>
       <div class="tw"><table id="monT"></table></div></div>
+    <div class="card"><div class="card-h"><b id="seT">Sales engineer achievement</b><span>₹ L · click any figure for the list with Zoho links</span></div>
+    <div class="tw sew"><table id="seTab"></table></div>
+    <div class="sec">Target = SE target for the selected months (Vantage SE sheet, 20/25/25/30 by quarter). Ach % = OB ÷ target. Open potentials = deals not Won / Lost / Hold closing in the selected months. Open leads = leads created in the selected months, not junk / lost / not qualified.</div></div>
+    </div>
     <div style="display:grid;gap:16px;align-content:start">
       <div class="card"><div class="card-h"><b id="bkT">Product baskets</b><span id="bkS">achieved / target</span></div><div id="bk"></div>
         <div class="sec" id="bkN">Prepaid, Smart Meters and Prepaid &amp; Smart Meters are shown as one basket. Basket targets from Vantage are phased 20/25/25/30.</div></div>
@@ -173,26 +218,26 @@
 </div>
     </div>
   </div>
-  <div class="card" style="margin-top:16px"><div class="card-h"><b id="seT">Sales engineer achievement</b><span>₹ L · click any figure for the list with Zoho links</span></div>
-    <div class="tw"><table id="seTab"></table></div>
-    <div class="sec">Target = SE target for the selected months (Vantage SE sheet, 20/25/25/30 by quarter). Ach % = OB ÷ target. Open potentials = deals not Won / Lost / Hold closing in the selected months. Open leads = leads created in the selected months, not junk / lost / not qualified.</div></div>
-  <div class="card" style="margin-top:16px"><div class="card-h"><b id="acT">SE activity</b><span id="acS">visits · leads · quotes</span></div>
+  <div class="grid" style="grid-template-columns:1.25fr 1fr;margin-top:16px;align-items:start">
+    <div class="card acx"><div class="card-h"><b id="acT">SE activity</b><span id="acS">visits · leads · quotes</span></div>
     <div class="aw"><table id="acTab"></table></div>
     <div class="sec">Visits = Zoho Meetings by start date in the selected months (scheduled meetings later in the month count, as in Vantage) · Leads = leads created · Quotes = distinct quote numbers created (revisions not counted twice).</div>
-    <div class="ach"><b id="awT">Visits by sales engineer · per week</b><span> — Fri → Thu weeks, last 8 weeks · dashed line = team average for that week · top 12 SEs by visits</span></div>
-    <div id="awC" style="padding:0 14px"></div><div id="awL" class="awl"></div></div>
-  <div class="card" style="margin-top:16px"><div class="card-h"><b id="cpT">Channel partner performance</b><span id="cpS">CP targets from Vantage (198 partners) · account type = Channel Partners · this FY vs same months last FY</span></div>
-    <div id="cpK" class="bk" style="grid-template-columns:repeat(5,minmax(0,1fr))"></div>
-    <div class="grid" style="grid-template-columns:1.3fr 1fr;margin-top:12px"><div class="tw"><table id="cpTab"></table></div><div class="tw"><table id="cpBk"></table></div></div>
-    <div class="sec">From SAP sales lines (same data as Channel Partner Analytics → Partners Performance). OB and billed use the selected months; last year = same months of the previous FY. OEM, Data Centre and Other regions have no SAP region of their own, so Head Office shows no partner figures.</div></div>
-  <div class="grid" style="grid-template-columns:1fr 1fr;margin-top:16px">
+</div>
+    <div style="display:grid;gap:16px;align-content:start">
     <div class="card"><div class="card-h">Lead proactiveness · Apr → now<span>how early orders entered Zoho</span></div>
       <div class="tw"><table id="proT"></table></div>
       <div class="lg" style="padding-top:8px;flex-wrap:wrap"><span><i class="b0"></i>no deal</span><span><i class="b1"></i>same day</span><span><i class="b2"></i>1–7 days</span><span><i class="b3"></i>8–30</span><span><i class="b4"></i>31–90</span><span><i class="b5"></i>90+ days</span></div>
       <div class="sec" id="proS"></div></div>
     <div class="card"><div class="card-h">Region snapshot<span>click a region to filter the tab</span></div><div class="rc" id="rc"></div>
-      <div class="sec">YTD ach = order booking Apr → latest month ÷ plan for the same months. Collections and overdue (SAP) and SE visits / quotes will be added next.</div></div>
+      <div class="sec">YTD ach = order booking Apr → latest month ÷ plan for the same months. Collections and overdue (SAP) will be added once linked.</div></div>
+    </div>
   </div>
+  <div class="card" style="margin-top:16px"><div class="card-h"><b id="awT">Visits by sales engineer · per week</b><span>Fri → Thu weeks, last 8 weeks · dashed line = team average for that week · top 12 SEs by visits</span></div>
+    <div id="awC" style="padding:12px 14px 0"></div><div id="awL" class="awl"></div></div>
+  <div class="card" style="margin-top:16px"><div class="card-h"><b id="cpT">Channel partner performance</b><span id="cpS">CP targets from Vantage (198 partners) · account type = Channel Partners · this FY vs same months last FY</span></div>
+    <div id="cpK" class="bk" style="grid-template-columns:repeat(5,minmax(0,1fr))"></div>
+    <div class="grid" style="grid-template-columns:1.3fr 1fr;margin-top:12px"><div class="tw"><table id="cpTab"></table></div><div class="tw"><table id="cpBk"></table></div></div>
+    <div class="sec">From SAP sales lines (same data as Channel Partner Analytics → Partners Performance). OB and billed use the selected months; last year = same months of the previous FY. OEM, Data Centre and Other regions have no SAP region of their own, so Head Office shows no partner figures.</div></div>
 </div>
 <div class="ov" id="ov"><div class="box"><div class="hd"><div><h3 id="ovT"></h3><div class="s" id="ovS"></div></div><button class="x" id="ovX">✕</button></div><div class="bd" id="ovB"></div></div></div>
 <div class="loading" id="loading">Loading sales review… (about 15 seconds)</div>
@@ -475,7 +520,7 @@ function renderAct(rgs, sm){
   (S.d.leads || []).forEach(a => { if (sm.has(a[2]) && rgs.includes(a[1])) get(a[0]).l += +a[4]; });
   const L = [...P.values()].sort((x, y) => (y.v + y.l * 3 + y.q * 5) - (x.v + x.l * 3 + x.q * 5) || x.name.localeCompare(y.name));
   const mv = Math.max(1, ...L.map(o => o.v)), ml = Math.max(1, ...L.map(o => o.l)), mq = Math.max(1, ...L.map(o => o.q));
-  const bar = (n, m, c) => `<div class="ab"><b>${n}</b>${n ? `<i style="width:${Math.max(3, n / m * 160)}px;background:${c}"></i>` : ''}</div>`;
+  const bar = (n, m, c) => `<div class="ab"><b>${n}</b>${n ? `<i style="width:${Math.max(3, n / m * 110)}px;background:${c}"></i>` : ''}</div>`;
   const T = L.reduce((t, o) => ({ v:t.v + o.v, l:t.l + o.l, q:t.q + o.q }), { v:0, l:0, q:0 }), none = L.filter(o => !o.v && !o.l && !o.q).length;
   $('acT').textContent = `Visits · Leads · Quotes per sales engineer`;
   $('acS').textContent = `${perLabel()} FY ${S.fy}-${String(S.fy + 1).slice(2)} · counts${S.act.d.last_sync ? ' · Zoho sync ' + new Date(S.act.d.last_sync).toLocaleString('en-IN', { day:'2-digit', month:'short', hour:'2-digit', minute:'2-digit' }) : ''}`;
@@ -591,6 +636,22 @@ async function load(quiet){
   if (!CPT) loadCPT();
   if (!S.pro) rpc('ptt_proactive', { p_cy:S.fy, p_months:[] }).then(p => { S.pro = p.rows || []; render(); }).catch(() => { S.pro = []; render(); });
 }
+/* ---------- theme picker: only this tab, remembered in this browser ---------- */
+const THEMES = [['aurora','Aurora Glass','ocean blue + mint (default)','linear-gradient(110deg,#005fa8,#00a3a3)'],
+  ['emerald','Emerald','deep green + teal (THEIOX)','linear-gradient(110deg,#0b6b4f,#16b8a0)'],
+  ['midnight','Midnight','dark mode, cyan accents','linear-gradient(110deg,#0d1422,#13324a)'],
+  ['indigo','Royal Indigo','indigo + violet','linear-gradient(110deg,#3730a3,#7c3aed)'],
+  ['sunset','Sunset','coral + amber','linear-gradient(110deg,#ea580c,#e11d48)'],
+  ['classic','Classic Light','white, slate grey + blue','linear-gradient(110deg,#1f2937,#3b82f6)']];
+function setTheme(k, save){ if (!THEMES.some(t => t[0] === k)) k = 'aurora';
+  if (k === 'aurora') document.documentElement.removeAttribute('data-th'); else document.documentElement.setAttribute('data-th', k);
+  $('thSw').style.background = THEMES.find(t => t[0] === k)[3];
+  $('thMenu').innerHTML = THEMES.map(t => `<button data-k="${t[0]}" class="${t[0] === k ? 'on' : ''}"><i style="background:${t[3]}"></i><span>${t[1]}<small>${t[2]}</small></span></button>`).join('');
+  if (save) try { localStorage.setItem('sr-theme', k); } catch (e) {} }
+$('thBtn').onclick = e => { e.stopPropagation(); $('thMenu').classList.toggle('on'); };
+$('thMenu').onclick = e => { const b = e.target.closest('button[data-k]'); if (!b) return; setTheme(b.dataset.k, true); $('thMenu').classList.remove('on'); };
+document.addEventListener('click', e => { if (!e.target.closest('.thp')) $('thMenu').classList.remove('on'); });
+(() => { let k = 'aurora'; try { k = localStorage.getItem('sr-theme') || 'aurora'; } catch (e) {} setTheme(k, false); })();
 $('refreshBtn').onclick = () => load();
 window.addEventListener('message', e => { if (e.data && e.data.type === 'pm-tab-shown' && Date.now() - S.loadedAt > 10 * 60 * 1000) load(true); });
 (() => { const n = new Date(); S.fy = n.getMonth() + 1 >= 4 ? n.getFullYear() : n.getFullYear() - 1; load(); })();
