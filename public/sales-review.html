@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Sales Review</title>
 <!-- ASM Review tab (27-Nov-2026), modelled on Vantage "ASM Review (Filtered)", Products-tab look.
-     First version: GM Nitin (Hyderabad, Vijayawada, East India). Data: asm_review / asm_list / asm_commit_save
+     First version: GM Nitin (Hyderabad, Vijayawada, East India). Data: asm_review / asm_list
      (supabase/asm_review.sql), ptt_proactive (lead proactiveness). Region rules = Region Tracking.
      SE + basket targets taken from Vantage (table asm_se_target / asm_basket_target), phased 20/25/25/30 by quarter. -->
 <style>
@@ -22,7 +22,16 @@
   .seg button{border:0;background:none;padding:6px 12px;border-radius:8px;font-weight:700;color:#3b5384;font-size:13px;cursor:pointer;font-family:inherit}
   .seg button.on{background:linear-gradient(110deg,#005fa8,#0089b8 55%,#00a3a3);color:#fff}
   .seg button.fut{color:#aab7cc}
-  .hero{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:14px}.deep.nl{opacity:.55}.seg button small{opacity:.6;font-size:10px;margin-left:3px}
+  .hero{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-bottom:14px}
+  .fut td{color:#a8b6cc}.kc{background:linear-gradient(150deg,#06416e,#0a6a8f);color:#e6f6ff;border-radius:14px;padding:14px 16px}.kc.ck{cursor:pointer}.kc.ck:hover{box-shadow:0 0 0 2px #5ff5dc}.kc.nl{opacity:.6}
+  .kh{display:flex;justify-content:space-between;align-items:center}.kh .l{font-size:10.5px;text-transform:uppercase;letter-spacing:.06em;color:#9fd8ff;font-weight:700}
+  .st{font-size:10px;font-weight:800;border-radius:999px;padding:2px 9px;background:rgba(255,255,255,.14);color:#cfe6ff}.st-BEHIND{color:#ffb3b3}.st-ONTRACK{color:#ffd88a}.st-DONE{color:#5ff5dc}
+  .kv{font-size:25px;font-weight:800;color:#fff;margin-top:4px;display:flex;align-items:baseline;gap:6px}.kv small{font-size:12px;color:#bfe3ff;font-weight:600}.kp{margin-left:auto;font-size:11px;background:rgba(255,255,255,.14);border-radius:999px;padding:2px 8px}
+  .kb{position:relative;height:10px;border-radius:6px;margin:10px 0 6px;background:repeating-linear-gradient(135deg,#8a7a43 0 6px,#5f6a5b 6px 12px);overflow:hidden}
+  .kb .pl{position:absolute;left:0;top:0;bottom:0;background:#4f86a8}.kb .a{position:absolute;left:0;top:0;bottom:0;background:#5ff5dc;z-index:2;border-radius:6px}.kb .mk{position:absolute;top:-2px;bottom:-2px;width:3px;background:#fff;z-index:3}
+  .kl{display:flex;gap:14px;font-size:11.5px;color:#bfe3ff;align-items:center}.kl i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}.kl .q1{background:#4f86a8}.kl .q2{background:#8a7a43}
+  .kg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;background:rgba(255,255,255,.07);border-radius:10px;padding:10px 12px;margin-top:10px}.kg span{display:block;font-size:11px;color:#9fd8ff}.kg b{font-size:16px;color:#fff}.kg b.am{color:#ffd27a}.kg b.mi{color:#5ff5dc}
+  .kf{font-size:12px;color:#d7ecff;margin-top:10px;padding-top:8px;border-top:1px dashed rgba(255,255,255,.2);line-height:1.6}.kf b{color:#fff}.kf .ck2{cursor:pointer;text-decoration:underline dotted}.deep.nl{opacity:.55}.seg button small{opacity:.6;font-size:10px;margin-left:3px}
   .deep{background:linear-gradient(150deg,#06416e,#0a6a8f);color:#e6f6ff;border-radius:12px;padding:12px 14px;cursor:default}
   .deep.ck{cursor:pointer}.deep.ck:hover{box-shadow:0 0 0 2px #5ff5dc}
   .deep .l{font-size:10.5px;text-transform:uppercase;letter-spacing:.06em;color:#9fd8ff;font-weight:700}
@@ -45,19 +54,79 @@
   a.dd{color:#005fa8;text-decoration:none;border-bottom:1px dotted #9fb3d1;cursor:pointer}a.dd:hover{color:#00a3a3}
   .q{color:#5b6f93;font-size:12px}
   .sec{font-size:12px;color:#5b6f93;padding:8px 16px 12px}
-  .nch{background:linear-gradient(150deg,#06416e,#0a6a8f);border-radius:12px;margin:14px;padding:26px 12px 8px;height:250px;display:flex;align-items:flex-end;gap:10px}
+  .nch{background:linear-gradient(150deg,#06416e,#0a6a8f);border-radius:12px;margin:14px;padding:10px 8px 4px}
   .mc{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;color:#bfe3ff;font-size:11px;position:relative}
   .mc .b{width:62%;border-radius:5px 5px 0 0;cursor:pointer}.mc .t{position:absolute;left:6%;right:6%;border-top:2px dashed #ffb37a}
   .mc .val{color:#fff;font-size:10.5px;font-weight:700;margin-bottom:3px}
   .up{background:rgba(255,255,255,.12)}
   .lg{display:flex;gap:14px;font-size:11.5px;color:#5b6f93;padding:0 16px 8px}.lg i{display:inline-block;width:12px;height:8px;border-radius:2px;margin-right:4px}
+  .aw{max-height:430px;overflow:auto}
+  #acTab td .ab{display:flex;align-items:center;gap:8px}#acTab td .ab b{display:inline-block;min-width:26px;text-align:right;font-weight:600}
+  #acTab td .ab i{display:block;height:9px;border-radius:5px;min-width:0}
+  #acTab td.rg{color:#6b84b8;font-size:12px}#acTab tr.na td{color:#9aa9c0}
+  #acTab tfoot td{text-align:left;font-weight:800;background:#f2f6fc;position:sticky;bottom:0}
+  .ach{padding:12px 16px 4px;font-size:12px;color:#7c93b8}.ach b{color:#0a3d6b;text-transform:uppercase;letter-spacing:.3px;font-size:11.5px}
+  .awl{display:flex;flex-wrap:wrap;gap:6px 16px;padding:6px 16px 14px;font-size:11.5px;color:#3b5384}.awl span{display:flex;align-items:center;gap:6px}
+  .awl i{width:11px;height:11px;border-radius:3px;display:inline-block}.awl small{color:#8a93a8}
+  .ft{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;padding:14px}
+  .ft .f{border-radius:14px;padding:12px 13px;color:#fff;position:relative;overflow:hidden;min-height:104px}
+  .ft .f .n{font-size:10.5px;font-weight:800;letter-spacing:.4px;text-transform:uppercase;opacity:.92;position:relative}
+  .ft .f .v{font-size:23px;font-weight:800;margin:5px 0 2px;position:relative}
+  .ft .f .rw{display:flex;justify-content:space-between;font-size:11px;opacity:.95;position:relative}
+  .ft .f .cp{display:inline-block;background:rgba(255,255,255,.24);border-radius:10px;padding:2px 8px;font-size:10.5px;font-weight:800;margin-top:6px;position:relative}
+  .ft .f .rk{position:absolute;right:-4px;bottom:-16px;font-size:58px;font-weight:900;opacity:.14}
+  .ft .zl{grid-column:1/-1;font-size:11.5px;color:#8a93a8}
+  .dn{display:flex;gap:12px;padding:12px 14px;align-items:center}.dn svg{flex:none}
+  .dn table{flex:1;border-collapse:collapse;font-size:12.5px}
+  .dn thead{background:none}.dn thead th{background:none!important;position:static;font-size:10.5px;color:#7c93b8;font-weight:700;text-transform:uppercase;padding:4px 6px;text-align:right}
+  .dn td{padding:7px 6px;text-align:right;border-top:1px solid #eef3fa}.dn th:first-child,.dn td:first-child{text-align:left}
+  .dn td:first-child{font-weight:700;color:#1f3557}.dn td i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:7px}
+  .dn td small{display:block;font-weight:400;color:#8a93a8;font-size:10.5px;margin-left:17px}
+  .dn tr.tt td{font-weight:800;color:#0a3d6b;border-top:2px solid #d6e3f5}
+  .bx{padding:14px 16px 6px}
+  .bx .tot{display:flex;align-items:baseline;gap:10px;margin-bottom:8px}.bx .tot b{font-size:24px;color:#0a3d6b}.bx .tot span{font-size:12px;color:#6b7f9e}
+  .bx .stk{display:flex;height:10px;border-radius:6px;overflow:hidden;background:#e8eef7;margin-bottom:12px}.bx .stk i{display:block;height:100%}
+  .br{display:grid;grid-template-columns:150px 1fr 62px 58px;gap:10px;align-items:center;padding:6px 0;border-top:1px solid #eef3fa}
+  .br:first-of-type{border-top:none}
+  .br .nm{display:flex;align-items:center;gap:7px;font-size:12.5px;font-weight:600;color:#1f3557;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .br .nm i{width:9px;height:9px;border-radius:3px;flex:none}
+  .br .tr{position:relative;height:14px;background:#eef3fa;border-radius:7px}
+  .br .tr .f{position:absolute;left:0;top:0;bottom:0;border-radius:7px}
+  .br .tr .tk{position:absolute;top:-3px;bottom:-3px;width:2px;background:#0a3d6b;border-radius:1px}
+  .br .tr .tl{position:absolute;top:-15px;font-size:9.5px;color:#6b7f9e;transform:translateX(-50%);white-space:nowrap}
+  .br .vv{text-align:right;font-weight:700;font-size:13px;color:#0a3d6b}
+  .br .pp{text-align:right}.br .pp .pill{font-size:10.5px;padding:2px 7px}.br .pp small{color:#9aa9c0;font-size:10.5px}
+  .bx .zero{font-size:11.5px;color:#8a93a8;padding:8px 0 4px;border-top:1px dashed #dde5f0;margin-top:4px}
+  .sp{padding:14px 16px 10px}
+  .sp .stk{display:flex;height:26px;border-radius:8px;overflow:hidden;background:#e8eef7}
+  .sp .stk i{display:flex;align-items:center;justify-content:center;color:#fff;font-size:10.5px;font-weight:700;font-style:normal;min-width:0;overflow:hidden;white-space:nowrap}
+  .sp table{width:100%;border-collapse:collapse;margin-top:10px;font-size:12.5px}
+  .sp thead th{background:none!important;position:static}
+  .sp td,.sp th{padding:6px 4px;border-top:1px solid #eef3fa;text-align:right}.sp th{font-size:10.5px;color:#7c93b8;font-weight:700;text-transform:uppercase;border-top:none}
+  .sp td:first-child,.sp th:first-child{text-align:left}.sp td:first-child{font-weight:600;color:#1f3557}
+  .sp td:first-child i{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:7px;vertical-align:0}
+  .sp td small{color:#8a93a8;font-weight:400;font-size:10.5px;display:block;margin-left:16px}
+  .sp tr.tt td{font-weight:700;border-top:2px solid #d6e3f5;color:#0a3d6b}
+  .bt{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;padding:14px}
+  .bt .b{border:1px solid;border-left-width:4px;border-radius:8px;padding:8px 10px;min-height:64px}
+  .bt .b .n{font-size:10.5px;font-weight:700;letter-spacing:.3px;text-transform:uppercase;color:#3b5384}
+  .bt .b .v{font-size:19px;font-weight:700;margin-top:2px}
+  .bt .b .q{font-size:11px;color:#6b7f9e;margin-top:2px}.bt .b .q .pill{font-size:10px;padding:1px 6px;margin-left:4px}
+  .bt .tl{background:#e8f6f8;border-color:#bfe3e8;border-left-color:#1f9aa8}.bt .tl .v{color:#16808c}
+  .bt .or{background:#fdf1e6;border-color:#f3d4b5;border-left-color:#e07b24}.bt .or .v{color:#d26a12}
+  .bt .gr{background:#e9f7ec;border-color:#c3e6cb;border-left-color:#2e9e4f}.bt .gr .v{color:#23893f}
+  .bt .gy{background:#eef0f6;border-color:#dde1ea;border-left-color:#c3c9d6}.bt .gy .v,.bt .gy .n{color:#8a93a8}
+  .xb{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;padding:14px}
+  .xb .x{border:1px solid #d6e3f5;border-radius:10px;padding:9px 11px;background:#f7faff}
+  .xb .x.tot{background:linear-gradient(150deg,#06416e,#0a6a8f);border:none;color:#fff}.xb .x.tot .n,.xb .x.tot .s{color:#cfe6ff}
+  .xb .x .n{font-size:11px;font-weight:700;color:#3b5384;text-transform:uppercase;letter-spacing:.3px}
+  .xb .x .r{display:flex;justify-content:space-between;align-items:baseline;margin-top:4px}
+  .xb .x .r b{font-size:18px}.xb .x .r span{font-size:11px;opacity:.75}
+  .xb .x .s{font-size:10.5px;color:#6b7f9e;margin-top:3px}
   .bk{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;padding:14px}
   .num{text-align:right;white-space:nowrap}.bkc .t{font-size:11.5px;color:#6b7f9e}.bkc{border:1px solid #d6e3f5;border-radius:12px;padding:10px 12px}
   .bkc .n{font-size:12px;font-weight:700;color:#3b5384}.bkc .v{font-size:20px;font-weight:700}
   .pbar{height:7px;border-radius:4px;background:#e3e9f3;margin-top:6px;overflow:hidden}.pbar i{display:block;height:100%}
-  .commit{padding:12px 16px;display:grid;gap:8px}
-  .crow{display:grid;grid-template-columns:110px 1fr 110px 90px;gap:8px;align-items:center}
-  .crow input{border:1px solid #9fb3d1;border-radius:8px;padding:6px 9px;font-family:inherit;font-size:13px;width:100%}
   .btn{display:inline-block;padding:7px 14px;border-radius:9px;background:linear-gradient(135deg,#00a3a3,#2ee6c9);color:#06303a;font-weight:700;font-size:13px;border:0;cursor:pointer;font-family:inherit}
   .rc{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;padding:14px}
   .bar2{display:flex;height:14px;border-radius:5px;overflow:hidden;min-width:150px}.bar2 i{display:block;height:100%}
@@ -73,7 +142,7 @@
   .box .x{background:none;border:0;color:#fff;font-size:20px;cursor:pointer}
   .box .bd{overflow:auto}
   .box th,.box td{text-align:left}.box th:last-child,.box td:last-child{text-align:right}
-  @media(max-width:1000px){.hero{grid-template-columns:repeat(2,minmax(0,1fr))}.grid{grid-template-columns:1fr!important}.bk{grid-template-columns:repeat(2,minmax(0,1fr))}.rc{grid-template-columns:1fr}}
+  @media(max-width:1000px){.ft{grid-template-columns:repeat(2,minmax(0,1fr))}.dn{flex-direction:column}.br{grid-template-columns:110px 1fr 54px 50px}.hero{grid-template-columns:repeat(2,minmax(0,1fr))}.grid{grid-template-columns:1fr!important}.bk,.bt,.xb{grid-template-columns:repeat(2,minmax(0,1fr))}.rc{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -90,19 +159,28 @@
   </div>
   <div class="hero" id="hero"></div>
   <div class="grid" style="grid-template-columns:1.25fr 1fr">
-    <div class="card"><div class="card-h"><b id="chT">Order booking — month wise</b><span>₹ L · dashed = target · click a bar for its orders</span></div>
+    <div class="card"><div class="card-h"><b id="chT">Order booking — month wise</b><span>₹ L · bars = achieved · orange = revised target (plan + carried shortfall) · dashed = plan · click a bar for its orders</span></div>
       <div class="nch" id="chart"></div>
-      <div class="lg"><span><i class="g1"></i>≥ 90%</span><span><i class="g2"></i>50–90%</span><span><i class="g3"></i>&lt; 50%</span><span><i style="border-top:2px dashed #ffb37a;height:0;width:14px"></i>target</span></div>
+      <div class="lg"><span><i style="background:#3fe0c5"></i>Achieved</span><span><i style="background:#ffb37a;height:3px"></i>Revised target</span><span><i style="border-top:2px dashed #7fb6e0;height:0;width:14px;background:none"></i>Plan</span><span>% inside bar = of revised target · current month lighter</span></div>
       <div class="tw"><table id="monT"></table></div></div>
     <div style="display:grid;gap:16px;align-content:start">
-      <div class="card"><div class="card-h">Product baskets<span id="bkS">achieved / target</span></div><div class="bk" id="bk"></div>
-        <div class="sec">Baskets as in the Products tab: Prepaid/Smart includes every Prepaid / Smart spelling; ATES = Transfer Switch; LVS = Switchgear; Panel Meters includes High End MFM, Nano VIP and Power Quality.</div></div>
-      <div class="card"><div class="card-h">Weekly OB commit<span>entered by ASM · week Tue → Mon</span></div><div class="commit" id="commit"></div></div>
+      <div class="card"><div class="card-h"><b id="bkT">Product baskets</b><span id="bkS">achieved / target</span></div><div id="bk"></div>
+        <div class="sec" id="bkN">Prepaid, Smart Meters and Prepaid &amp; Smart Meters are shown as one basket. Basket targets from Vantage are phased 20/25/25/30.</div></div>
+      <div class="card"><div class="card-h"><b>Panel meters breakdown</b><span id="pmS">qty · ₹ L</span></div><div id="pmB"></div>
+        <div class="sec">Panel meters = Panel Meters basket without GMD, Load Disconnector (LD DIN) and PQ series. High End MFM = High End MFM basket (all its series). GMD, LD and PQ are picked by series from any Panel Meters family basket. Nano VIP stays as its own basket tile.</div></div>
+      <div class="card"><div class="card-h"><b>Transfer switch breakdown</b><span id="tsS">qty · ₹ L</span></div><div id="tsB"></div>
+        <div class="sec">Transfer Switch basket split by product series. ATES motorised = Gen 1.0 + Gen 2.0 + ATeS Motorised.</div></div>
+</div>
     </div>
   </div>
   <div class="card" style="margin-top:16px"><div class="card-h"><b id="seT">Sales engineer achievement</b><span>₹ L · click any figure for the list with Zoho links</span></div>
     <div class="tw"><table id="seTab"></table></div>
     <div class="sec">Target = SE target for the selected months (Vantage SE sheet, 20/25/25/30 by quarter). Ach % = OB ÷ target. Open potentials = deals not Won / Lost / Hold closing in the selected months. Open leads = leads created in the selected months, not junk / lost / not qualified.</div></div>
+  <div class="card" style="margin-top:16px"><div class="card-h"><b id="acT">SE activity</b><span id="acS">visits · leads · quotes</span></div>
+    <div class="aw"><table id="acTab"></table></div>
+    <div class="sec">Visits = Zoho Meetings by start date in the selected months (scheduled meetings later in the month count, as in Vantage) · Leads = leads created · Quotes = distinct quote numbers created (revisions not counted twice).</div>
+    <div class="ach"><b id="awT">Visits by sales engineer · per week</b><span> — Fri → Thu weeks, last 8 weeks · dashed line = team average for that week · top 12 SEs by visits</span></div>
+    <div id="awC" style="padding:0 14px"></div><div id="awL" class="awl"></div></div>
   <div class="card" style="margin-top:16px"><div class="card-h"><b id="cpT">Channel partner performance</b><span id="cpS">CP targets from Vantage (198 partners) · account type = Channel Partners · this FY vs same months last FY</span></div>
     <div id="cpK" class="bk" style="grid-template-columns:repeat(5,minmax(0,1fr))"></div>
     <div class="grid" style="grid-template-columns:1.3fr 1fr;margin-top:12px"><div class="tw"><table id="cpTab"></table></div><div class="tw"><table id="cpBk"></table></div></div>
@@ -252,40 +330,179 @@ function render(){
   const sm = new Set(S.months); let won = 0;
   S.d.deals.forEach(a => { if (a[2] === 'Won' && rgs.includes(a[1]) && sm.has(a[3])) won += +a[5]; });
   const p1 = pc(fyOB, FT), p2 = pc(aSel, tSel), p3 = pc(aSel, cumT), p4 = pc(fyINV, ytdT);
-  $('hero').innerHTML = `
-    <div class="deep"><div class="l">OB achieved / FY target</div><div class="v">₹${f1(fyOB)} L</div><div class="s"><b>${pcs(p1)}</b> of ₹${f1(FT)} L</div><div class="bar"><i class="${gcl(p1 * 12 / Math.max(1, ytdM.length))}" style="width:${Math.min(100, p1 || 0)}%"></i></div></div>
-    <div class="deep ck" data-k="${D}"><div class="l">${docN} · ${perLabel()} · target / pending</div><div class="v">₹${f1(aSel)} L</div><div class="s"><b>${pcs(p2)}</b> of ₹${f1(tSel)} L · pending ₹${f1(Math.max(0, tSel - aSel))} L</div><div class="bar"><i class="${gcl(p2)}" style="width:${Math.min(100, p2 || 0)}%"></i></div></div>
-    <div class="deep"><div class="l">${docN} · with carried shortfall</div><div class="v">₹${f1(aSel)} L</div><div class="s"><b>${pcs(p3)}</b> of ₹${f1(cumT)} L · pending ₹${f1(Math.max(0, cumT - aSel))} L</div><div class="bar"><i class="${gcl(p3)}" style="width:${Math.min(100, p3 || 0)}%"></i></div></div>
-    <div class="deep ck" data-k="INV"><div class="l">YTD invoiced / YTD target</div><div class="v">₹${f1(fyINV)} L</div><div class="s"><b>${pcs(p4)}</b> of ₹${f1(ytdT)} L (Apr → ${MN[MONTHS[li]]})</div><div class="bar"><i class="${gcl(p4)}" style="width:${Math.min(100, p4 || 0)}%"></i></div></div>
-    <div class="deep ck" data-k="won"><div class="l">Closed won · ${perLabel()}</div><div class="v">₹${f1(won)} L</div><div class="s">potentials won (closing date)</div><div class="bar"><i class="g1" style="width:${Math.min(100, pc(won, tSel) || 0)}%"></i></div></div>
-    <div class="deep nl"><div class="l">Payment overdue &gt;60d / balance due</div><div class="v">—</div><div class="s">SAP receivables not linked yet</div></div>
-    <div class="deep nl"><div class="l">Collected · ${perLabel()}</div><div class="v">—</div><div class="s">SAP collections not linked yet</div></div>
-    <div class="deep nl"><div class="l">Collected last week</div><div class="v">—</div><div class="s">Fri → Thu · not linked yet</div></div>`;
+  // 06-Dec-2026: Path-to-Target style cards (OB with closed won, Invoicing, SAP receivables placeholder)
+  const today = new Date(), cm = today.getMonth() + 1, dim = (m) => new Date(m <= 3 ? S.fy + 1 : S.fy, m, 0).getDate();
+  const pDays = S.months.reduce((a, m) => a + dim(m), 0);
+  const eDays = S.months.reduce((a, m) => IDX(m) < IDX(cm) ? a + dim(m) : m === cm ? a + Math.max(1, today.getDate()) : a, 0);
+  const card = (doc, ttl, foot) => {
+    const act = S.months.reduce((s, m) => s + actual(doc, rgs, m), 0);
+    const cum = rgs.reduce((s, r) => s + periodTarget(regionT(r), monthActs(doc, r), S.months), 0), plan = tSel, car = Math.max(0, cum - plan);
+    const p = pc(act, cum), gap = Math.max(0, cum - act), left = Math.max(1, pDays - eDays), doing = eDays ? act / eDays : 0;
+    const st = p == null ? '' : p >= 100 ? 'DONE' : act / Math.max(1, eDays) * pDays >= cum * 0.9 ? 'ON TRACK' : 'BEHIND';
+    const w = x => Math.min(100, Math.max(0, x)).toFixed(1) + '%';
+    return `<div class="kc ck" data-k="${doc}"><div class="kh"><span class="l">${perLabel()} · ${ttl}</span><span class="st st-${st.replace(' ', '')}">${st}</span></div>
+      <div class="kv">₹${f1(act)} <small>L of ₹${f1(cum)} L</small><span class="kp">${pcs(p)}</span></div>
+      <div class="kb"><i class="a" style="width:${w(act / Math.max(cum, 1e-9) * 100)}"></i><i class="pl" style="width:${w(plan / Math.max(cum, 1e-9) * 100)}"></i><i class="mk" style="left:${w(eDays / Math.max(1, pDays) * 100)}"></i></div>
+      <div class="kl"><span><i class="q1"></i>Plan ₹${f1(plan)}</span><span><i class="q2"></i>Carried ₹${f1(car)}</span><span style="margin-left:auto">day ${eDays}/${pDays}</span></div>
+      <div class="kg"><div><span>Gap</span><b>₹${f1(gap)}</b></div><div><span>Need/day</span><b class="am">₹${f1(gap / left)}</b></div><div><span>Doing/day</span><b class="mi">₹${f1(doing)}</b></div></div>
+      <div class="kf">${foot(act, cum)}</div></div>`; };
+  const fyInvT = ytdT;
+  $('hero').innerHTML = card('OB', 'Order booking', (a, c) => `At this pace: <b>₹${f1(eDays ? a / eDays * pDays : 0)} L</b> (${pcs(pc(eDays ? a / eDays * pDays : 0, c))}) by the end of ${MN[S.months[S.months.length - 1]]}<br>
+        Closed won (potentials) <b class="ck2" data-k="won">₹${f1(won)} L</b> · FY OB <b>₹${f1(fyOB)} L</b> of ₹${f1(FT)} L (${pcs(p1)})`) +
+    card('INV', 'Invoicing', (a, c) => `YTD invoiced <b>₹${f1(fyINV)} L</b> of ₹${f1(fyInvT)} L (${pcs(p4)}, Apr → ${MN[MONTHS[li]]})<br>FY invoiced vs FY target ${pcs(pc(fyINV, FT))}`) +
+    `<div class="kc nl"><div class="kh"><span class="l">Payment overdue &amp; collected</span><span class="st">NOT LINKED</span></div>
+      <div class="kv">— <small>overdue &gt;60 days</small></div>
+      <div class="kb"><i class="pl" style="width:0"></i></div>
+      <div class="kg"><div><span>Balance due</span><b>—</b></div><div><span>Collected ${perLabel()}</span><b>—</b></div><div><span>Collected last week</span><b>—</b></div></div>
+      <div class="kf">SAP receivables and collections will show here once linked.</div></div>`;
   // month chart + table
   $('chT').textContent = `${D === 'OB' ? 'Order booking' : 'Invoicing'} — month wise · ${rgs.length === GM.regions.length ? GM.name : rgs[0]}`;
-  const rows = MONTHS.map((m, i) => ({ m, i, t:plan(FT, m), a:i <= li ? actual(D, rgs, m) : null }));
-  const mx = Math.max(1, ...rows.map(r => Math.max(r.t, r.a || 0))), H = 200;
-  $('chart').innerHTML = rows.map(r => { const p = r.a == null ? null : pc(r.a, r.t);
-    return `<div class="mc"><span class="val">${r.a == null ? '—' : f1(r.a)}</span><div class="b ${r.a == null ? 'up' : gcl(p)}" data-m="${r.m}" title="${MN[r.m]}: ${r.a == null ? 'upcoming' : f1(r.a) + ' of ' + f1(r.t) + ' L (' + pcs(p) + ')'}" style="height:${Math.max(3, (r.a == null ? r.t : r.a) / mx * H)}px"></div><div class="t" style="bottom:${r.t / mx * H + 16}px"></div>${MN[r.m]}</div>`; }).join('');
-  let tT = 0, tA = 0;
-  $('monT').innerHTML = `<thead><tr><th>Month</th><th>Target</th><th>Achieved</th><th>% Ach</th><th>Pending</th></tr></thead><tbody>` +
-    rows.map(r => { tT += r.t; if (r.a != null) tA += r.a; const p = r.a == null ? null : pc(r.a, r.t), d = r.a == null ? null : r.t - r.a;
-      return `<tr${sm.has(r.m) ? ' style="background:#f2fffc"' : ''}><td>${MN[r.m]}</td><td>${f1(r.t)}</td><td>${r.a == null ? '—' : `<a class="dd" data-k="${D}" data-m="${r.m}">${f1(r.a)}</a>`}</td><td>${r.a == null ? '<span class="q">Upcoming</span>' : `<span class="pill ${cls(p)}">${pcs(p)}</span>`}</td><td>${d == null ? '—' : d > 0 ? f1(d) : '<span class="q">+' + f1(-d) + ' over</span>'}</td></tr>`; }).join('') +
-    `<tr class="tot"><td>Total</td><td>${f1(tT)}</td><td>${f1(tA)}</td><td><span class="pill ${cls(pc(tA, tT))}">${pcs(pc(tA, tT))}</span></td><td>${f1(Math.max(0, tT - tA))}</td></tr></tbody>`;
-  // baskets
-  const bA = {}, bT = {}; FAMS.forEach(f => { bA[f] = 0; bT[f] = 0; });
-  S.d.sales.forEach(a => { if (a[0] === D && rgs.includes(a[2]) && sm.has(a[1])) bA[fam(a[4])] += +a[5]; });
-  S.d.bk_t.forEach(a => { if (rgs.includes(a[0])) { const f = fam(a[1]); bT[f] += S.months.reduce((s, m) => s + plan(+a[2], m), 0); } });
-  $('bkS').textContent = `${docN} · ${perLabel()} · achieved / target`;
-  $('bk').innerHTML = FAMS.map(f => { const p = bT[f] ? pc(bA[f], bT[f]) : null;
-    return `<div class="bkc"><div class="n">${f}</div><div class="v">${f1(bA[f])}</div><div class="q">${bT[f] ? '/ ' + f1(bT[f]) + ' · ' + Math.round(p) + '%' : 'no target'}</div>${bT[f] ? `<div class="pbar"><i class="${gcl(p)}" style="width:${Math.min(100, p)}%"></i></div>` : ''}</div>`; }).join('');
+  // 06-Dec-2026: revised target = plan + shortfall carried from earlier months (per region, excess not carried)
+  const acts = {}; rgs.forEach(r => acts[r] = monthActs(D, r));
+  const rows = MONTHS.map((m, i) => ({ m, i, q:Math.floor(i / 3) + 1, t:plan(FT, m), rv:rgs.reduce((s, r) => s + periodTarget(regionT(r), acts[r], [m]), 0), a:i <= li ? actual(D, rgs, m) : null }));
+  { const W = 720, H = 250, pl = 46, pr = 10, pt = 14, pb = 28, cw = (W - pl - pr) / 12, top = Math.max(1, ...rows.filter(r => r.i <= li).map(r => Math.max(r.rv, r.a || 0)), ...rows.map(r => r.t)) * 1.12;
+    const y = v => pt + (H - pt - pb) * (1 - v / top), x = i => pl + cw * i + cw / 2, grid = [0, .25, .5, .75, 1].map(f => top * f / 1.12);
+    let g = grid.map(v => `<line x1="${pl}" x2="${W - pr}" y1="${y(v)}" y2="${y(v)}" stroke="rgba(255,255,255,.08)"/><text x="${pl - 6}" y="${y(v) + 4}" text-anchor="end" font-size="10" fill="#8fbfe0">${Math.round(v).toLocaleString('en-IN')}</text>`).join('');
+    // plan: dashed step line
+    g += `<path d="${rows.map((r, k) => `${k ? 'L' : 'M'}${pl + cw * k},${y(r.t)} L${pl + cw * (k + 1)},${y(r.t)}`).join(' ')}" fill="none" stroke="#7fb6e0" stroke-width="2" stroke-dasharray="5 5"/>`;
+    const done = rows.filter(r => r.i <= li);
+    g += `<path d="M${x(0)},${y(0)} ${done.map(r => `L${x(r.i)},${y(r.rv)}`).join(' ')} L${x(li)},${y(0)}Z" fill="rgba(255,179,122,.10)"/>`;
+    done.forEach(r => { const bh = Math.max(2, y(0) - y(r.a)), p = pc(r.a, r.rv), cur = r.i === li && S.d && MONTHS[li] === new Date().getMonth() + 1;
+      g += `<rect class="sb" data-m="${r.m}" x="${x(r.i) - cw * .3}" y="${y(r.a)}" width="${cw * .6}" height="${bh}" rx="6" fill="${cur ? 'rgba(95,245,220,.55)' : '#3fe0c5'}"><title>${MN[r.m]}: ${f1(r.a)} of ${f1(r.rv)} L revised (${pcs(p)})</title></rect>`;
+      g += `<text x="${x(r.i)}" y="${y(r.a) - 6}" text-anchor="middle" font-size="11" font-weight="700" fill="#fff">${Math.round(r.a).toLocaleString('en-IN')}</text>`;
+      if (bh > 22) g += `<text x="${x(r.i)}" y="${y(0) - 8}" text-anchor="middle" font-size="9.5" font-weight="700" fill="#06416e">${Math.round(p || 0)}%</text>`;
+      else g += `<text x="${x(r.i)}" y="${y(r.a) - 18}" text-anchor="middle" font-size="9.5" font-weight="700" fill="#ff8f8f">${Math.round(p || 0)}%</text>`; });
+    g += `<path d="${done.map((r, k) => `${k ? 'L' : 'M'}${x(r.i)},${y(r.rv)}`).join(' ')}" fill="none" stroke="#ffb37a" stroke-width="2.5"/>` + done.map(r => `<circle cx="${x(r.i)}" cy="${y(r.rv)}" r="4" fill="#0a5a85" stroke="#ffb37a" stroke-width="2"/>`).join('');
+    g += rows.map(r => `<text x="${x(r.i)}" y="${H - 9}" text-anchor="middle" font-size="10.5" fill="${r.i <= li ? '#cfe6ff' : '#5f86a8'}">${MN[r.m]}</text>`).join('');
+    $('chart').innerHTML = `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block">${g}</svg>`;
+    $('chart').querySelectorAll('.sb').forEach(b => b.onclick = () => openList(D, null, [+b.dataset.m])); }
+  let tT = 0, tR = 0, tA = 0;
+  $('monT').innerHTML = `<thead><tr><th>Month</th><th>Plan</th><th>Revised target</th><th>Achieved</th><th>% Ach</th><th>Pending / carried</th></tr></thead><tbody>` +
+    rows.map(r => { tT += r.t; if (r.a != null) { tA += r.a; tR += r.t; } const p = r.a == null ? null : pc(r.a, r.rv), d = r.a == null ? null : Math.max(0, r.rv - r.a), fut = r.a == null;
+      return `<tr${sm.has(r.m) ? ' style="background:#f2fffc"' : ''}${fut ? ' class="fut"' : ''}><td>${MN[r.m]} <small style="color:#7c93b8">Q${r.q}</small></td><td>${f1(r.t)}</td><td>${f1(r.rv)} <small style="color:#7c93b8" title="includes shortfall carried from earlier months">↻</small></td><td>${fut ? '—' : `<a class="dd" data-k="${D}" data-m="${r.m}">${f1(r.a)}</a>`}</td><td>${fut ? '—' : `<span class="pill ${cls(p)}">${pcs(p)}</span>`}</td><td>${d == null ? '—' : f1(d)}</td></tr>`; }).join('') +
+    `<tr class="tot"><td>Total</td><td>${f1(tT)}</td><td>—</td><td>${f1(tA)}</td><td><span class="pill ${cls(pc(tA, tR))}">${pcs(pc(tA, tR))}</span></td><td>${f1(Math.max(0, tT - tA))} <small style="color:#7c93b8">to FY target</small></td></tr></tbody>`;
+  renderMix(D, rgs, sm, docN);
   renderSE(rgs, sm);
-  renderCommit();
+  renderAct(rgs, sm);
   renderPro(rgs);
   // region snapshot
   $('rc').innerHTML = GM.regions.map(r => { const T = regionT(r), ya = actual('OB', [r]), yt = ytdM.reduce((s, m) => s + plan(T, m), 0), p = pc(ya, yt), mo = S.months.reduce((s, m) => s + actual(D, [r], m), 0);
     return `<div class="deep ck" data-r="${esc(r)}" style="${S.rg === r ? 'box-shadow:0 0 0 2px #5ff5dc' : ''}"><div class="l">${esc(r)}</div><div class="v">${pcs(p)}</div><div class="s">YTD ach · ${docN} ${perLabel()} ₹${f1(mo)} L</div><div class="bar"><i class="${gcl(p)}" style="width:${Math.min(100, p || 0)}%"></i></div></div>`; }).join('');
   loadCP(rgs);
+}
+
+/* ---------- basket tiles + panel meter / transfer switch breakdown ---------- */
+function bkName(b){ const n = nk(b);
+  if (isPrepaid(b) || n === 'prepaid and smart meters') return 'Prepaid & Smart Meters';
+  if (/^hi(gh)? end mfm/.test(n)) return 'High End MFM';
+  if (n === 'switchgear') return 'Switchgear';
+  if (n === 'data center' || n === 'data centre') return 'Data Centre';
+  return String(b || '(blank)').replace(/\s+/g, ' ').trim(); }
+const PAL = ['#0f8b9a','#e07b24','#2e9e4f','#3a6fd8','#8b5cf6','#d9467a','#c99a06','#4b8fb3','#6b7f9e','#a3623a','#2bb3a3','#7a8fb8'];
+const BKCOL = { 'prepaid & smart meters':'#0f8b9a', switchgear:'#e07b24', 'panel meters':'#3a6fd8', 'transfer switch':'#2e9e4f', accl:'#8b5cf6', fdp:'#d9467a', software:'#c99a06', 'nano vip':'#4b8fb3', 'high end mfm':'#2bb3a3', others:'#6b7f9e', oem:'#a3623a' };
+const PMSPLIT = [['Panel meters', null, '#3a6fd8'], ['High End MFM', null, '#2bb3a3'], ['GMD', /^gmd\b/i, '#e07b24'], ['Load Disconnector', /^ld din/i, '#8b5cf6'], ['PQ series', /^pq\b/i, '#d9467a']];
+const TSSPLIT = [['ATES motorised', /motori[sz]ed/i, 'Gen 1.0 + Gen 2.0 + ATeS Motorised', '#2e9e4f'], ['MTS / MCS', /^(mts|mcs)\b/i, 'MTS + MCS', '#3a6fd8'], ['ATES solenoid', /solenoid/i, 'ATeS Solenoid', '#e07b24'], ['ATES controller', /controller/i, 'ATeS Controller', '#8b5cf6']];
+const fq = q => Math.round(q).toLocaleString('en-IN');
+function donutBlock(list, tot){
+  const Q = list.reduce((x, o) => x + o.q, 0); let an = -Math.PI / 2, arcs = '';
+  const live = list.filter(o => o.v > 0);
+  if (live.length === 1) arcs = `<circle cx="60" cy="60" r="50" fill="none" stroke="${live[0].c}" stroke-width="18"/>`;
+  else live.forEach(o => { const e = an + o.v / tot * 2 * Math.PI, P = k => [60 + 50 * Math.cos(k), 60 + 50 * Math.sin(k)];
+    arcs += `<path d="M${P(an)} A50 50 0 ${e - an > Math.PI ? 1 : 0} 1 ${P(e)}" fill="none" stroke="${o.c}" stroke-width="18"><title>${esc(o.n)} ₹${f1(o.v)} L</title></path>`; an = e; });
+  if (!live.length) arcs = `<circle cx="60" cy="60" r="50" fill="none" stroke="#eef3fa" stroke-width="18"/>`;
+  return `<div class="dn"><svg width="132" height="132" viewBox="0 0 120 120">${arcs}<text x="60" y="57" text-anchor="middle" font-size="15" font-weight="800" fill="#0a3d6b">₹${f1(tot)} L</text><text x="60" y="73" text-anchor="middle" font-size="10" fill="#7c93b8">Qty ${fq(Q)}</text></svg>` +
+    `<table><thead><tr><th>Group</th><th>Qty</th><th>₹ L</th><th>Share</th></tr></thead><tbody>` +
+    list.map(o => `<tr><td><i style="background:${o.c}"></i>${esc(o.n)}${o.d ? `<small>${esc(o.d)}</small>` : ''}</td><td>${fq(o.q)}</td><td>${f1(o.v)}</td><td>${tot ? Math.round(o.v / tot * 100) + '%' : '—'}</td></tr>`).join('') +
+    `<tr class="tt"><td>Total</td><td>${fq(Q)}</td><td>${f1(tot)}</td><td>${tot ? '100%' : '—'}</td></tr></tbody></table></div>`; }
+function renderMix(D, rgs, sm, docN){
+  const mix = S.mix && S.mix.ok ? S.mix.rows : null;
+  const A = {}, T = {};
+  if (mix) mix.forEach(a => { if (a[0] === D && rgs.includes(a[2]) && sm.has(a[1])) { const k = bkName(a[3]); A[k] = (A[k] || 0) + +a[6]; } });
+  else S.d.sales.forEach(a => { if (a[0] === D && rgs.includes(a[2]) && sm.has(a[1])) { const k = bkName(a[4]); A[k] = (A[k] || 0) + +a[5]; } });
+  S.d.bk_t.forEach(a => { if (rgs.includes(a[0])) { const k = bkName(a[1]); T[k] = (T[k] || 0) + S.months.reduce((s, m) => s + plan(+a[2], m), 0); } });
+  const all = [...new Set([...Object.keys(A), ...Object.keys(T)])];
+  const live = all.filter(k => (A[k] || 0) > 0.05 || T[k]).sort((x, y) => (A[y] || 0) - (A[x] || 0) || (T[y] || 0) - (T[x] || 0));
+  const zero = all.filter(k => !live.includes(k) && k !== '(blank)').sort();
+  let pi = 0; const col = k => BKCOL[nk(k)] || PAL[(pi++) % PAL.length];
+  const C = {}; live.forEach(k => C[k] = col(k));
+  const tot = live.reduce((s, k) => s + (A[k] || 0), 0), tT = live.reduce((s, k) => s + (T[k] || 0), 0);
+  const mx = Math.max(1, ...live.map(k => Math.max(A[k] || 0, T[k] || 0)));
+  $('bkT').textContent = `${docN} achieved — product baskets`;
+  $('bkS').textContent = `${perLabel()} · ₹ L · bar = achieved · | = target`;
+  const Qb = {}; if (mix) mix.forEach(a => { if (a[0] === D && rgs.includes(a[2]) && sm.has(a[1])) { const k = bkName(a[3]); Qb[k] = (Qb[k] || 0) + +a[5]; } });
+  $('bk').innerHTML = `<div class="ft">` + live.map((k, i) => { const v = A[k] || 0, t = T[k] || 0, p = t ? pc(v, t) : null, c = C[k];
+    return `<div class="f" style="background:linear-gradient(135deg,${c},${c}bb)"><div class="n">${esc(k)}</div><div class="v">₹${f1(v)} L</div><div class="rw"><span>${t ? 'Target ' + f1(t) : 'No target'}</span><span>${mix ? 'Qty ' + fq(Qb[k] || 0) : ''}</span></div><span class="cp">${t ? Math.round(p) + '% achieved' : (tot ? Math.round(v / tot * 100) : 0) + '% of mix'}</span><div class="rk">${i + 1}</div></div>`; }).join('') +
+    (zero.length ? `<div class="zl">No ${docN === 'OB' ? 'orders' : 'billing'}: ${zero.map(esc).join(' · ')}</div>` : '') +
+    (live.length ? '' : '<div class="zl">Nothing in this period.</div>') + `</div>`;
+  $('bkS').textContent = `${perLabel()} · ₹ L · total ₹${f1(tot)} L`;
+  const need = '<div class="sec">Qty and series split need SQL PART 8 (supabase/asm_mix.sql) to be run in Supabase.</div>';
+  if (!mix) { $('pmB').innerHTML = need; $('tsB').innerHTML = need; return; }
+  const rows = mix.filter(a => a[0] === D && rgs.includes(a[2]) && sm.has(a[1]));
+  const P = PMSPLIT.map(x => ({ n:x[0], c:x[2], q:0, v:0, s:{} }));
+  const isPMF = b => { const n = nk(b); return ['panel meters','power quality','nano vip'].includes(n) || /^hi(gh)? end mfm/.test(n); };
+  rows.forEach(a => { if (!isPMF(a[3])) return; const i = PMSPLIT.findIndex(x => x[1] && x[1].test(a[4]));
+    const j = i > 1 ? i : (nk(a[3]) === 'panel meters' ? 0 : /^hi(gh)? end mfm/.test(nk(a[3])) ? 1 : -1); if (j < 0) return; const o = P[j]; o.q += +a[5]; o.v += +a[6]; o.s[a[4]] = (o.s[a[4]] || 0) + +a[6]; });
+  P[0].d = 'excl. GMD, LD, PQ' + (Object.keys(P[0].s).length ? ' · top: ' + Object.entries(P[0].s).sort((x, y) => y[1] - x[1]).slice(0, 2).map(e => e[0]).join(', ') : '');
+  P.slice(1).forEach(o => { const e = Object.entries(o.s).sort((x, y) => y[1] - x[1]); o.d = e.slice(0, 3).map(x => x[0]).join(', ') + (e.length > 3 ? ' +' + (e.length - 3) : ''); });
+  $('pmS').textContent = `${docN} · ${perLabel()} · qty · ₹ L`;
+  $('pmB').innerHTML = donutBlock(P, P.reduce((s, o) => s + o.v, 0));
+  const X = TSSPLIT.map(x => ({ n:x[0], d:x[2], c:x[3], q:0, v:0 })), oth = { n:'Other ATES', d:'', c:'#6b7f9e', q:0, v:0, s:{} };
+  rows.forEach(a => { if (nk(a[3]) !== 'transfer switch') return; const i = TSSPLIT.findIndex(x => x[1].test(a[4])); const o = i < 0 ? oth : X[i]; o.q += +a[5]; o.v += +a[6]; if (i < 0) oth.s[a[4]] = 1; });
+  if (oth.v > 0.005 || oth.q) { oth.d = Object.keys(oth.s).join(', '); X.push(oth); }
+  $('tsS').textContent = `${docN} · ${perLabel()} · qty · ₹ L`;
+  $('tsB').innerHTML = donutBlock(X, X.reduce((s, o) => s + o.v, 0));
+}
+
+/* ---------- SE activity: visits (Zoho Meetings), leads, quotes ---------- */
+const AKEY = n => String(n || '').toLowerCase().replace(/[^a-z]+/g, ' ').trim();
+const ACOL = ['#b3261e','#2e9e4f','#6a2fb8','#b39a1e','#2f8fa8','#b3267a','#3aa335','#2a2fa8','#a8572a','#1fa37a','#d9467a','#4b6fb3'];
+function seRegionMap(){
+  const M = new Map(), put = (n, r) => { const k = AKEY(n); if (k && r && !M.has(k)) M.set(k, r); };
+  S.d.se_t.forEach(a => put(a[1], a[0]));
+  const L = {}; (S.d.leads || []).forEach(a => { const k = AKEY(a[0]); (L[k] = L[k] || {})[a[1]] = (L[k][a[1]] || 0) + +a[4]; });
+  Object.entries(L).forEach(([k, o]) => { if (!M.has(k)) M.set(k, Object.entries(o).sort((x, y) => y[1] - x[1])[0][0]); });
+  const V = {}; S.d.sales.forEach(a => { if (a[0] !== 'OB') return; const k = AKEY(a[3]); (V[k] = V[k] || {})[a[2]] = (V[k][a[2]] || 0) + +a[5]; });
+  Object.entries(V).forEach(([k, o]) => { if (!M.has(k)) M.set(k, Object.entries(o).sort((x, y) => y[1] - x[1])[0][0]); });
+  return M; }
+function renderAct(rgs, sm){
+  if (!S.act) { $('acTab').innerHTML = '<tbody><tr><td class="sec">Loading activity…</td></tr></tbody>'; return; }
+  if (!S.act.ok) { $('acTab').innerHTML = '<tbody><tr><td class="sec">SE activity needs SQL PART 9 (supabase/asm_activity.sql) and the first Zoho Meetings / Quotes sync.</td></tr></tbody>'; $('awC').innerHTML = ''; $('awL').innerHTML = ''; return; }
+  const A = S.act.d, RM = seRegionMap(), rgOf = n => RM.get(AKEY(n)) || 'Other regions';
+  const P = new Map(), get = n => { const k = AKEY(n); if (!P.has(k)) P.set(k, { name:n, rg:rgOf(n), v:0, l:0, q:0 }); return P.get(k); };
+  S.d.se_t.forEach(a => { if (rgs.includes(a[0])) get(a[1]); });
+  A.visits.forEach(a => { if (sm.has(a[1]) && rgs.includes(rgOf(a[0]))) get(a[0]).v += +a[2]; });
+  A.quotes.forEach(a => { if (sm.has(a[1]) && rgs.includes(rgOf(a[0]))) get(a[0]).q += +a[2]; });
+  (S.d.leads || []).forEach(a => { if (sm.has(a[2]) && rgs.includes(a[1])) get(a[0]).l += +a[4]; });
+  const L = [...P.values()].sort((x, y) => (y.v + y.l * 3 + y.q * 5) - (x.v + x.l * 3 + x.q * 5) || x.name.localeCompare(y.name));
+  const mv = Math.max(1, ...L.map(o => o.v)), ml = Math.max(1, ...L.map(o => o.l)), mq = Math.max(1, ...L.map(o => o.q));
+  const bar = (n, m, c) => `<div class="ab"><b>${n}</b>${n ? `<i style="width:${Math.max(3, n / m * 160)}px;background:${c}"></i>` : ''}</div>`;
+  const T = L.reduce((t, o) => ({ v:t.v + o.v, l:t.l + o.l, q:t.q + o.q }), { v:0, l:0, q:0 }), none = L.filter(o => !o.v && !o.l && !o.q).length;
+  $('acT').textContent = `Visits · Leads · Quotes per sales engineer`;
+  $('acS').textContent = `${perLabel()} FY ${S.fy}-${String(S.fy + 1).slice(2)} · counts${S.act.d.last_sync ? ' · Zoho sync ' + new Date(S.act.d.last_sync).toLocaleString('en-IN', { day:'2-digit', month:'short', hour:'2-digit', minute:'2-digit' }) : ''}`;
+  $('acTab').innerHTML = `<thead><tr><th>Sales engineer</th><th>Region</th><th style="text-align:left">Visits</th><th style="text-align:left">Leads created</th><th style="text-align:left">Quotes created</th></tr></thead><tbody>` +
+    L.map(o => `<tr${!o.v && !o.l && !o.q ? ' class="na"' : ''}><td>${esc(o.name)}</td><td class="rg">${esc(o.rg)}</td><td>${bar(o.v, mv, '#0a6ccf')}</td><td>${bar(o.l, ml, '#f07a1a')}</td><td>${bar(o.q, mq, '#14907e')}</td></tr>`).join('') +
+    `</tbody><tfoot><tr><td>Total · ${L.length} SEs · ${none} with no activity</td><td></td><td>&nbsp;&nbsp;${T.v}</td><td>&nbsp;&nbsp;${T.l}</td><td>&nbsp;&nbsp;${T.q}</td></tr></tfoot>`;
+  // weekly visits chart
+  const W = {}; A.weeks.forEach(a => { if (!rgs.includes(rgOf(a[1]))) return; (W[a[0]] = W[a[0]] || {})[AKEY(a[1])] = { n:a[1], v:+a[2] }; });
+  const wks = Object.keys(W).sort().slice(-8);
+  if (!wks.length) { $('awC').innerHTML = '<div class="sec">No visits in the last 8 weeks.</div>'; $('awL').innerHTML = ''; return; }
+  const tot = {}; wks.forEach(w => Object.entries(W[w]).forEach(([k, o]) => { (tot[k] = tot[k] || { n:o.n, v:0 }).v += o.v; }));
+  const top = Object.entries(tot).sort((x, y) => y[1].v - x[1].v).slice(0, 12), K = top.map(x => x[0]);
+  const days = Math.max(1, wks.length * 7 - Math.max(0, 6 - ((new Date().getDay() + 2) % 7)));
+  const Wd = 1100, H = 230, pad = 26, gw = (Wd - pad) / wks.length, bw = Math.max(4, (gw - 14) / K.length - 2);
+  const mx = Math.max(1, ...wks.map(w => Math.max(...K.map(k => (W[w][k] || {}).v || 0))));
+  const y = v => 18 + (H - 64) * (1 - v / mx);
+  let g = '';
+  wks.forEach((w, wi) => { const x0 = pad + wi * gw + 6, all = Object.values(W[w]), avg = all.reduce((s, o) => s + o.v, 0) / Math.max(1, all.length);
+    K.forEach((k, i) => { const v = (W[w][k] || {}).v || 0, x = x0 + i * (bw + 2);
+      if (v) g += `<rect x="${x}" y="${y(v)}" width="${bw}" height="${H - 46 - y(v)}" rx="2" fill="${ACOL[i]}"><title>${esc(tot[k].n)} · ${v} visits</title></rect>` + (bw >= 9 ? `<text x="${x + bw / 2}" y="${H - 50}" text-anchor="middle" font-size="8.5" font-weight="700" fill="#fff">${v}</text>` : ''); });
+    g += `<line x1="${x0 - 3}" x2="${x0 + K.length * (bw + 2)}" y1="${y(avg)}" y2="${y(avg)}" stroke="#e04848" stroke-dasharray="4 3" stroke-width="1.2"><title>team average ${avg.toFixed(1)}</title></line>`;
+    const sum = all.reduce((s, o) => s + o.v, 0), d = new Date(w);
+    g += `<text x="${x0}" y="${H - 28}" font-size="11" font-weight="700" fill="#0a3d6b">${d.getDate()} ${MN[d.getMonth() + 1]}</text><text x="${x0}" y="${H - 14}" font-size="9.5" fill="#7c93b8">${sum} · ${(sum / 7 / Math.max(1, all.length)).toFixed(2)}/SE/day</text>`; });
+  g += `<line x1="${pad}" x2="${Wd}" y1="${H - 46}" y2="${H - 46}" stroke="#d6e3f5"/>`;
+  $('awC').innerHTML = `<svg viewBox="0 0 ${Wd} ${H}" style="width:100%;height:auto;display:block">${g}</svg>`;
+  $('awL').innerHTML = `<span><i style="background:none;border-top:2px dashed #e04848;height:0;border-radius:0"></i>Team average / SE</span>` +
+    top.map(([k, o], i) => `<span><i style="background:${ACOL[i]}"></i>${esc(o.n)} <b>${o.v}</b> <small>${(o.v / days).toFixed(2)}/day</small></span>`).join('');
 }
 
 function renderSE(rgs, sm){
@@ -303,33 +520,6 @@ function renderSE(rgs, sm){
     list.map(o => { const p = o.t ? pc(o.ob, o.t) : null; const vac = /^new se/i.test(o.name);
       return `<tr><td><b>${esc(o.name)}</b>${vac ? ' <span class="q">vacant</span>' : ''}${!o.tgtSet ? ' <span class="q">no target</span>' : ''}</td><td>${esc(o.rg || '')}</td><td>${o.t ? f1(o.t) : '—'}</td><td>${lk('OB', o.ob, o.name)}</td><td>${lk('INV', o.inv, o.name)}</td><td>${p == null ? '—' : `<span class="pill ${cls(p)}">${Math.round(p)}%</span>`}</td><td>${lk('open', o.op, o.name)}</td><td>${lk('leads', o.ld, o.name)}</td></tr>`; }).join('') +
     `<tr class="tot"><td>Total (${list.length})</td><td></td><td>${f1(T.t)}</td><td>${lk('OB', T.ob, '')}</td><td>${lk('INV', T.inv, '')}</td><td><span class="pill ${cls(pc(T.ob, T.t))}">${Math.round(pc(T.ob, T.t) || 0)}%</span></td><td>${lk('open', T.op, '')}</td><td>${lk('leads', T.ld, '')}</td></tr></tbody>`;
-}
-
-/* ---------- weekly commit ---------- */
-const iso = d => d.toISOString().slice(0, 10);
-function weekStart(d){ const x = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())); const dow = x.getUTCDay(); x.setUTCDate(x.getUTCDate() - ((dow + 5) % 7)); return x; }
-function renderCommit(){
-  const cur = weekStart(new Date()), prv = new Date(cur); prv.setUTCDate(prv.getUTCDate() - 7);
-  const fmt = d => d.getUTCDate() + ' ' + MN[d.getUTCMonth() + 1];
-  const end = d => { const e = new Date(d); e.setUTCDate(e.getUTCDate() + 6); return e; };
-  const C = (w, r) => S.d.commit.find(a => a[0] === iso(w) && a[1] === r);
-  const B = (w, r) => S.d.weeks.filter(a => a[0] === iso(w) && a[1] === r).reduce((s, a) => s + +a[2], 0);
-  const sel = rgsSel();
-  const row = (w, r, edit) => { const c = C(w, r), b = B(w, r);
-    return `<div class="crow"><b>${esc(r)}</b>${edit ? `<input type="number" min="0" step="0.1" data-r="${esc(r)}" data-w="${iso(w)}" value="${c ? c[2] : ''}" placeholder="commit ₹ L">` : `<span>${c ? '₹' + f1(c[2]) + ' L committed' : '<span class="q">no commit entered</span>'}</span>`}<span class="q">booked ₹${f1(b)} L</span><span>${c && !edit ? `<span class="pill ${cls(pc(b, c[2]))}">${Math.round(pc(b, c[2]) || 0)}%</span>` : ''}</span></div>`; };
-  $('commit').innerHTML = `<div class="q"><b>This week · ${fmt(cur)} – ${fmt(end(cur))}</b> (enter or update the commit)</div>` + sel.map(r => row(cur, r, true)).join('') +
-    `<div style="display:flex;gap:8px;align-items:center"><input id="cBy" placeholder="Your name" style="border:1px solid #9fb3d1;border-radius:8px;padding:6px 9px;font-family:inherit;width:180px"><button class="btn" id="cSave">Save commit</button><span class="q" id="cMsg"></span></div>` +
-    `<div class="q" style="margin-top:6px"><b>Last week · ${fmt(prv)} – ${fmt(end(prv))}</b></div>` + sel.map(r => row(prv, r, false)).join('');
-  try { $('cBy').value = localStorage.getItem('asmBy') || ''; } catch (e) {}
-  $('cSave').onclick = saveCommit;
-}
-async function saveCommit(){
-  const by = $('cBy').value.trim(); try { localStorage.setItem('asmBy', by); } catch (e) {}
-  const ins = [...document.querySelectorAll('#commit input[data-r]')].filter(i => i.value !== '');
-  if (!ins.length) { $('cMsg').textContent = 'Enter at least one amount.'; return; }
-  $('cMsg').textContent = 'Saving…';
-  try { for (const i of ins) await rpc('asm_commit_save', { p_week:i.dataset.w, p_region:i.dataset.r, p_amount:+i.value, p_note:null, p_by:by || null });
-    $('cMsg').textContent = 'Saved ✓'; await load(true); } catch (e) { $('cMsg').textContent = 'Not saved — ' + e.message; }
 }
 
 /* ---------- lead proactiveness (ptt_proactive) ---------- */
@@ -371,7 +561,7 @@ async function openList(kind, se, months){
 }
 document.addEventListener('click', e => {
   const a = e.target.closest('a.dd[data-k]'); if (a) { e.preventDefault(); openList(a.dataset.k, a.dataset.se || null, a.dataset.m ? [+a.dataset.m] : null); return; }
-  const k = e.target.closest('.deep.ck[data-k]'); if (k) { openList(k.dataset.k, null, k.dataset.k === 'INV' && k.querySelector('.l').textContent.startsWith('YTD') ? MONTHS.slice(0, latestIdx() + 1) : null); return; }
+  const k = e.target.closest('.ck2[data-k], .deep.ck[data-k], .kc.ck[data-k]'); if (k) { openList(k.dataset.k, null, k.dataset.k === 'INV' && k.querySelector('.l').textContent.startsWith('YTD') ? MONTHS.slice(0, latestIdx() + 1) : null); return; }
   const r = e.target.closest('.deep.ck[data-r]'); if (r) { S.rg = S.rg === r.dataset.r ? null : r.dataset.r; render(); return; }
   const b = e.target.closest('.mc .b[data-m]'); if (b && !b.classList.contains('up')) { openList(S.doc, null, [+b.dataset.m]); return; }
 });
@@ -384,6 +574,7 @@ async function load(quiet){
   if (!quiet) $('loading').classList.add('on');
   // 3 calls in parallel: sales + targets first (page shows as soon as it arrives), then deals and leads
   const args = { p_cy:S.fy, p_rgs:ALL_RG };
+  const pM = rpc('asm_mix', args).then(r => ({ ok:true, rows:r || [] })).catch(() => ({ ok:false }));
   const pD = rpc('asm_pipe', { ...args, p_what:'deals' }), pL = rpc('asm_pipe', { ...args, p_what:'leads' });
   try {
     const d = await rpc('asm_sales', args); d.deals = S.deals || []; d.leads = S.leads || [];
@@ -393,6 +584,8 @@ async function load(quiet){
     render();
   } catch (e) { showErr(e.message); }
   finally { $('loading').classList.remove('on'); }
+  pM.then(v => { S.mix = v; if (S.d) render(); });
+  if (!S.act || S.act.fy !== S.fy) rpc('asm_activity', { p_cy:S.fy }).then(d => { S.act = { ok:!!(d && Array.isArray(d.visits)), d, fy:S.fy }; if (S.d) render(); }).catch(() => { S.act = { ok:false, fy:S.fy }; if (S.d) render(); });
   pD.then(v => { S.deals = v || []; if (S.d) { S.d.deals = S.deals; render(); } }).catch(e => showErr(e.message));
   pL.then(v => { S.leads = v || []; if (S.d) { S.d.leads = S.leads; render(); } }).catch(e => showErr(e.message));
   if (!CPT) loadCPT();

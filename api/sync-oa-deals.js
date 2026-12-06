@@ -3,7 +3,13 @@
 //   ?mode=incremental (default) : OAs modified in the last ?window hours (default 72)
 //   ?mode=full                  : every OA dated from 1-Apr-2025, walked by Created_Time
 //                                 (resume with ?mode=full&since_created=... while hasMore is true)
+//   ?part=meetings / ?part=quotes (Dec 2026): Zoho Meetings (Events) and Quotes -> Supabase zoho_meetings /
+//                                 zoho_quotes for the Sales Review "SE activity" block (supabase/asm_activity.sql).
+//                                 Incremental = modified in the last ?window hours (default 6) + recent deletions;
+//                                 ?mode=full walks every record from 1-Apr-2025 by id (resume with ?cursor=... while hasMore).
+//                                 Writes need SUPABASE_SERVICE_KEY (already set in Vercel). Called from /api/cron-2h.
 const zohoAuth = require('../lib/zohoAuth');
+const { sb } = require('../lib/appAuth');
 
 const SUPABASE_URL = 'https://xfdfbrfudsaxqgpsdboa.supabase.co';
 const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InhmZGZicmZ1ZHNheHFncHNkYm9hIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODE3OTA1MzgsImV4cCI6MjA5NzM2NjUzOH0.sfUC5Mn_d7-FGkvQHyD01kdGM81TjG4VWzXoFv43n94';
@@ -120,11 +126,72 @@ async function syncLeadConv(req, res, token) {
   return res.status(200).json(out);
 }
 
+// ---- part=meetings / part=quotes: SE activity for Sales Review ----
+const ACT_FROM = '2025-04-01T00:00:00+05:30';
+const fullName = r => [r['Owner.first_name'], r['Owner.last_name']].filter(Boolean).join(' ') || r.Owner?.name || null;
+const ACT = {
+  meetings: { module: 'Events', table: 'zoho_meetings', date: 'Start_DateTime',
+    fields: 'id, Event_Title, Start_DateTime, Owner, Owner.first_name, Owner.last_name, What_Id, Created_Time, Modified_Time',
+    row: r => ({ id: String(r.id), owner: fullName(r), owner_id: r.Owner?.id ? String(r.Owner.id) : null,
+      start_at: r.Start_DateTime || null, title: r.Event_Title || null, what_name: r.What_Id?.name || null,
+      created_at: r.Created_Time || null, modified_at: r.Modified_Time || null, synced_at: new Date().toISOString() }) },
+  quotes: { module: 'Quotes', table: 'zoho_quotes', date: 'Created_Time',
+    fields: 'id, Quote_No, Version_No, Owner, Owner.first_name, Owner.last_name, Created_Time, Region, Grand_Total, Quote_Stage, Modified_Time',
+    row: r => ({ id: String(r.id), quote_no: r.Quote_No ? String(r.Quote_No).trim() : null, version_no: r.Version_No ?? null,
+      owner: fullName(r), owner_id: r.Owner?.id ? String(r.Owner.id) : null, created_at: r.Created_Time || null,
+      region: r.Region || null, grand_total: r.Grand_Total ?? null, stage: r.Quote_Stage || null,
+      modified_at: r.Modified_Time || null, synced_at: new Date().toISOString() }) }
+};
+async function actUpsert(table, rows) {
+  const all = [...new Map(rows.map(r => [r.id, r])).values()];
+  for (let i = 0; i < all.length; i += 500)
+    await sb(`${table}?on_conflict=id`, { method: 'POST', headers: { Prefer: 'resolution=merge-duplicates,return=minimal' },
+      body: JSON.stringify(all.slice(i, i + 500)) });
+  return all.length;
+}
+async function syncActivity(req, res, token, part) {
+  const C = ACT[part], api = process.env.ZOHO_API_DOMAIN || 'https://www.zohoapis.com';
+  const mode = req.query?.mode || 'incremental', deadline = Date.now() + 40000;
+  let rows = [], fetched = 0, more = false, cursor = req.query?.cursor || null, deleted = 0;
+  if (mode === 'full') {
+    more = true;
+    while (Date.now() < deadline) {
+      const q = `select ${C.fields} from ${C.module} where ${C.date} >= '${ACT_FROM}' and ${cursor ? `id > ${cursor}` : 'id is not null'} order by id asc limit 2000`;
+      const { data, more: zMore } = await coql(token, q);
+      fetched += data.length; rows = rows.concat(data.map(C.row));
+      if (data.length) cursor = String(data[data.length - 1].id);
+      if (!zMore || data.length < 2000) { more = false; break; }
+    }
+  } else {
+    const since = istIso(Date.now() - parseInt(req.query?.window || '6', 10) * 3600 * 1000);
+    for (let off = 0; off < 10000 && Date.now() < deadline; off += 2000) {
+      const q = `select ${C.fields} from ${C.module} where Modified_Time >= '${since}' and ${C.date} >= '${ACT_FROM}' order by Modified_Time asc limit ${off}, 2000`;
+      const { data, more: zMore } = await coql(token, q);
+      fetched += data.length; rows = rows.concat(data.map(C.row));
+      if (!zMore || data.length < 2000) break;
+    }
+    // records deleted in Zoho (most recent 200) -> remove here too
+    const r = await fetch(`${api}/crm/v8/${C.module}/deleted?type=all&per_page=200`, { headers: { Authorization: `Zoho-oauthtoken ${token}` } });
+    if (r.ok && r.status !== 204) {
+      const ids = ((await r.json()).data || []).map(d => String(d.id)).filter(x => /^\d+$/.test(x));
+      for (let i = 0; i < ids.length; i += 100) {
+        const got = await sb(`${C.table}?id=in.(${ids.slice(i, i + 100).join(',')})`, { method: 'DELETE', headers: { Prefer: 'return=representation' } });
+        deleted += (got || []).length;
+      }
+    }
+  }
+  const upserted = await actUpsert(C.table, rows);
+  const out = { part, mode, fetched, upserted, deleted, syncedAt: new Date().toISOString() };
+  if (mode === 'full') { out.hasMore = more; out.resumeWith = more ? `?part=${part}&mode=full&cursor=${cursor}` : null; }
+  return res.status(200).json(out);
+}
+
 module.exports = async (req, res) => {
   res.setHeader('Cache-Control', 'no-store');
   try {
     const token = await zohoAuth.getZohoAccessToken();
     if (req.query?.part === 'leads') return await syncLeadConv(req, res, token);
+    if (ACT[req.query?.part]) return await syncActivity(req, res, token, req.query.part);
     const mode = req.query?.mode || 'incremental';
     const deadline = Date.now() + 50000;
     let rows = [], more = false, lastCreatedAt = null;

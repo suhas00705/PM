@@ -24,6 +24,8 @@
 // 17-Nov-2026: every slot also continues the copy of potential product lines (/api/sync-potentials?mode=lines,
 // ~40 s per run) used by the Products tab; a full pass over all lines finishes every few hours.
 // 25-Nov-2026: and of lead product lines (/api/sync-potentials?mode=leadlines) for the Products leads block.
+// 06-Dec-2026: and Zoho Meetings + Quotes changed in the last 6 h (/api/sync-oa-deals?part=meetings|quotes)
+// for the Sales Review SE activity block (no new function file: the Hobby plan allows 12).
 
 const crypto = require('crypto');
 const OB_INV_FROM = 7, OB_INV_TO = 21;          // IST hours (inclusive) when orders / invoices are synced
@@ -53,7 +55,7 @@ async function call(base, path) {
     // keep the reply short: counts and errors only
     if (body && typeof body === 'object') {
       const keep = {};
-      ['ok', 'fetched', 'upserted', 'deleted', 'skipped', 'saved', 'count', 'hasMore', 'resumeWith', 'error', 'saveError', 'events', 'new', 'alerts', 'phones', 'sent', 'note', 'total', 'totalLakhs', 'zohoBuild', 'done', 'removed'].forEach(k => { if (body[k] !== undefined) keep[k] = body[k]; });
+      ['ok', 'fetched', 'upserted', 'deleted', 'skipped', 'saved', 'count', 'hasMore', 'resumeWith', 'error', 'saveError', 'events', 'new', 'alerts', 'phones', 'sent', 'note', 'total', 'totalLakhs', 'zohoBuild', 'done', 'removed', 'part'].forEach(k => { if (body[k] !== undefined) keep[k] = body[k]; });
       body = keep;
     }
     return { path, status: r.status, ms: Date.now() - started, body };
@@ -70,7 +72,8 @@ module.exports = async (req, res) => {
   const base = PROD;
   const started = new Date().toISOString();
   const byCron = /vercel-cron/i.test(req.headers['user-agent'] || '');
-  const jobs = ['/api/lvs-stock?save=1', '/api/sync-potentials?mode=lines', '/api/sync-potentials?mode=leadlines'];
+  const jobs = ['/api/lvs-stock?save=1', '/api/sync-potentials?mode=lines', '/api/sync-potentials?mode=leadlines',
+                '/api/sync-oa-deals?part=meetings&window=6', '/api/sync-oa-deals?part=quotes&window=6'];
   if (h === 21 || h === 23) jobs.push('/api/sync-invoice?mode=pending');   // pending to bill: once a day, frozen till next 9 pm
   const obInv = q.obinv === '1' || (q.obinv !== '0' && h >= OB_INV_FROM && h <= OB_INV_TO);
   if (obInv) {
