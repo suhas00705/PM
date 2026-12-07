@@ -538,8 +538,10 @@ function renderMix(D, rgs, sm, docN){
     return `<div class="f"><div class="n">${esc(k)}</div><div class="v">₹${f1(v)} L</div><div class="rw"><span>${t ? 'Target ' + f1(t) : 'No target'}</span><span>${mix ? 'Qty ' + fq(Qb[k] || 0) : ''}</span></div><span class="cp">${t ? Math.round(p) + '% achieved' : (tot ? Math.round(v / tot * 100) : 0) + '% of mix'}</span><div class="rk">${i + 1}</div></div>`; }).join('') +
     (zero.length ? `<div class="zl">No ${docN === 'OB' ? 'orders' : 'billing'}: ${zero.map(esc).join(' · ')}</div>` : '') +
     (live.length ? '' : '<div class="zl">Nothing in this period.</div>') + `</div>`;
-  $('bkS').textContent = `${perLabel()} · ₹ L · total ₹${f1(tot)} L`;
-  const need = '<div class="sec">Qty and series split need SQL PART 8 (supabase/asm_mix.sql) to be run in Supabase.</div>';
+  $('bkS').textContent = `${perLabel()} · ${S.rg ? S.rg : (GM === GM_ALL ? 'All GMs' : GM.name)} · ₹ L · total ₹${f1(tot)} L`;
+  const scope = S.rg ? S.rg : (GM === GM_ALL ? 'All GMs' : GM.name) + ' · ' + rgs.length + ' region' + (rgs.length === 1 ? '' : 's');
+  const need = S.mix ? '<div class="sec">Qty and series split need SQL PART 8 (supabase/asm_mix.sql) to be run in Supabase.</div>' : `<div class="sec">Loading ${docN} · ${perLabel()} · ${esc(scope)}… (product series take about 10 s)</div>`;
+  if (!mix) { $('pmS').textContent = `${docN} · ${perLabel()} · ${scope}`; $('tsS').textContent = $('pmS').textContent; }
   if (!mix) { $('pmB').innerHTML = need; $('tsB').innerHTML = need; return; }
   const rows = mix.filter(a => a[0] === D && rgs.includes(a[2]) && sm.has(a[1]));
   const P = PMSPLIT.map(x => ({ n:x[0], c:x[2], q:0, v:0, s:{} }));
@@ -548,12 +550,12 @@ function renderMix(D, rgs, sm, docN){
     const j = i > 1 ? i : (nk(a[3]) === 'panel meters' ? 0 : /^hi(gh)? end mfm/.test(nk(a[3])) ? 1 : -1); if (j < 0) return; const o = P[j]; o.q += +a[5]; o.v += +a[6]; o.s[a[4]] = (o.s[a[4]] || 0) + +a[6]; });
   P[0].d = 'excl. GMD, LD, PQ' + (Object.keys(P[0].s).length ? ' · top: ' + Object.entries(P[0].s).sort((x, y) => y[1] - x[1]).slice(0, 2).map(e => e[0]).join(', ') : '');
   P.slice(1).forEach(o => { const e = Object.entries(o.s).sort((x, y) => y[1] - x[1]); o.d = e.slice(0, 3).map(x => x[0]).join(', ') + (e.length > 3 ? ' +' + (e.length - 3) : ''); });
-  $('pmS').textContent = `${docN} · ${perLabel()} · qty · ₹ L`;
+  $('pmS').textContent = `${docN} · ${perLabel()} · ${scope} · qty · ₹ L`;
   $('pmB').innerHTML = donutBlock(P, P.reduce((s, o) => s + o.v, 0));
   const X = TSSPLIT.map(x => ({ n:x[0], d:x[2], c:x[3], q:0, v:0 })), oth = { n:'Other ATES', d:'', c:'#6b7f9e', q:0, v:0, s:{} };
   rows.forEach(a => { if (nk(a[3]) !== 'transfer switch') return; const i = TSSPLIT.findIndex(x => x[1].test(a[4])); const o = i < 0 ? oth : X[i]; o.q += +a[5]; o.v += +a[6]; if (i < 0) oth.s[a[4]] = 1; });
   if (oth.v > 0.005 || oth.q) { oth.d = Object.keys(oth.s).join(', '); X.push(oth); }
-  $('tsS').textContent = `${docN} · ${perLabel()} · qty · ₹ L`;
+  $('tsS').textContent = `${docN} · ${perLabel()} · ${scope} · qty · ₹ L`;
   $('tsB').innerHTML = donutBlock(X, X.reduce((s, o) => s + o.v, 0));
 }
 
