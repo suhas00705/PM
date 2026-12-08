@@ -177,6 +177,10 @@
   .tgb2 .q{color:#7c93b8;font-size:11.5px}.tgb2 .tot td{font-weight:800;background:#f6f8fc}
   .tgset{display:flex;justify-content:space-between;align-items:center;gap:16px;border:1px solid #dfe7f2;border-radius:10px;padding:10px 14px;margin-bottom:12px;background:#f8fbff}.tgset .q{display:block;margin-top:2px}
   html[data-th=midnight] .tgset{background:#18233a;border-color:#24324c}
+  .tgn{display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:18px;border-radius:9px;background:#ffb020;color:#3a2300;font-size:11px;font-weight:800;padding:0 5px;margin-left:2px}
+  .tgb2 tr.cand td{background:#fffaf0;border-bottom:1px dashed #f1d9a8;white-space:normal}.cnew{display:inline-block;background:#ffb020;color:#3a2300;font-size:10px;font-weight:800;border-radius:6px;padding:1px 6px;margin-right:4px;letter-spacing:.03em}
+  .tgnew{background:#fff8ea!important;border-color:#f1d9a8!important}
+  html[data-th=midnight] .tgb2 tr.cand td{background:#2a2414;border-bottom-color:#5a4a20}html[data-th=midnight] .tgnew{background:#2a2414!important;border-color:#5a4a20!important}
   .tgsw{position:relative;display:inline-block;width:38px;height:22px}.tgsw input{opacity:0;width:0;height:0}.tgsw i{position:absolute;inset:0;background:#c9d5e6;border-radius:11px;transition:.15s;cursor:pointer}
   .tgsw i:after{content:'';position:absolute;left:3px;top:3px;width:16px;height:16px;border-radius:50%;background:#fff;transition:.15s}.tgsw input:checked+i{background:#1a8a4a}.tgsw input:checked+i:after{left:19px}
   .tgsw input:focus-visible+i{outline:2px solid #0a6fa8;outline-offset:2px}
@@ -467,7 +471,8 @@ const rgsSel = () => S.rg ? [S.rg] : GR();
 
 /* ---------- data helpers ---------- */
 function actual(doc, rgs, m, fn){ let v = 0; S.d.sales.forEach(a => { if (a[0] === doc && rgs.includes(a[2]) && (m == null || a[1] === m) && (!fn || fn(a))) v += +a[5]; }); return v; }
-function regionT(r){ return S.d.se_t.filter(a => a[0] === r).reduce((s, a) => s + +a[2], 0); }
+// region target: the one set in Targets → Overview (asm_region_cfg.yearly) when there is one, else the sum of its SE targets
+function regionT(r){ if (S.rgT && S.rgT.has(r)) return S.rgT.get(r); return S.d.se_t.filter(a => a[0] === r).reduce((s, a) => s + +a[2], 0); }
 function periodTarget(T, act, months){ const sel = new Set(months); let net = 0, tgt = 0, prevSel = false;
   MONTHS.forEach(m => { const p = plan(T, m), cin = Math.max(0, net); if (sel.has(m)) tgt += p + (prevSel ? 0 : cin); net = net + p - act[m]; prevSel = sel.has(m); });
   return tgt; }
@@ -560,6 +565,7 @@ function render(){
   renderMix(D, rgs, sm, docN);
   renderSE(rgs, sm);
   renderAct(rgs, sm);
+  tgBadge();
   renderPro(rgs);
   // region snapshot
   $('rc').innerHTML = GR().map(r => { const T = regionT(r), ya = actual('OB', [r]), yt = ytdM.reduce((s, m) => s + plan(T, m), 0), p = pc(ya, yt), mo = S.months.reduce((s, m) => s + actual(D, [r], m), 0);
@@ -769,7 +775,7 @@ async function load(quiet){
   const pD = rpc('asm_pipe', { ...args, p_what:'deals' }), pL = rpc('asm_pipe', { ...args, p_what:'leads' });
   try {
     const [d] = await Promise.all([rpc('asm_sales', args), TG.loaded ? null : tgLoad().catch(() => {})]); d.deals = S.deals || []; d.leads = S.leads || [];
-    S.d = d; S.loadedAt = Date.now(); showErr(null);
+    S.d = d; S.loadedAt = Date.now(); showErr(null); if (TG.loaded && !TG.cpSeen) setTimeout(tgLoadCpSeen, 3000);
     if (!S.months.length) S.months = [MONTHS[latestIdx()]];
     const ls = S.d.last_sync; $('asof').textContent = `OB till ${S.d.max_ob || '—'} · invoices till ${S.d.max_inv || '—'}${ls ? ' · Zoho sync ' + new Date(ls.at).toLocaleString('en-IN', { day:'2-digit', month:'short', hour:'2-digit', minute:'2-digit' }) : ''}`;
     render();
@@ -831,22 +837,53 @@ async function tgLoad(){
     tgGet(`asm_se_target?fy=eq.${fy}&select=region,se,yearly,visible,updated_by,updated_at`, `asm_se_target?fy=eq.${fy}&select=region,se,yearly`),
     tgGet(`asm_basket_target?fy=eq.${fy}&select=region,basket,yearly,updated_by,updated_at`, `asm_basket_target?fy=eq.${fy}&select=region,basket,yearly`),
     tgGet(`asm_cp_target?fy=eq.${fy}&select=card,code,region,se,yearly,updated_by,updated_at`, `asm_cp_target?fy=eq.${fy}&select=card,code,region,se,yearly`),
-    tgGet(`asm_region_cfg?fy=eq.${fy}&select=region,visible`),
+    tgGet(`asm_region_cfg?fy=eq.${fy}&select=region,visible,yearly`, `asm_region_cfg?fy=eq.${fy}&select=region,visible`),
     tgGet(`asm_target_log?fy=eq.${fy}&select=at,by_email,kind,region,name,old_value,new_value,note&order=at.desc&limit=200`)]);
   const snap = o => ({ ...o, _o:{ ...o } });
   TG.se = se.map(o => snap({ ...o, visible:o.visible !== false })); TG.bk = bk.map(snap); TG.cp = cp.map(snap);
-  TG.rc = ALL_RG.map(r => { const c = rc.find(x => x.region === r); return snap({ region:r, visible:!c || c.visible !== false }); });
+  TG.rc = ALL_RG.map(r => { const c = rc.find(x => x.region === r); return snap({ region:r, visible:!c || c.visible !== false, yearly:c && c.yearly != null ? +c.yearly : null }); });
   const vc = rc.find(x => x.region === '(VAR)'); TG.vr = snap({ region:'(VAR)', visible:!vc || vc.visible !== false }); S.showVar = TG.vr.visible;
   TG.log = lg; TG.loaded = true;
   S.hideRg = new Set(TG.rc.filter(r => !r.visible).map(r => r.region));
+  S.rgT = new Map(TG.rc.filter(r => r.yearly != null).map(r => [r.region, r.yearly]));
+  setTimeout(tgBadge, 0); if (!TG.cpSeen && S.d) tgLoadCpSeen();
   S.hideSe = new Set(TG.se.filter(r => !r.visible).map(r => nk(r.se)));
 }
+/* ---------- engineers seen in Zoho / SAP who have no target row yet (08-Dec-2026) ---------- */
+const NOT_SE = /^(billing|\(no se\)|admin|test|system|zoho|unknown|na|n\/a)\b|billing billing/i;
+function tgCandidates(){
+  if (!S.d || !TG.loaded) return [];
+  const have = new Set(TG.se.filter(r => !r._del).map(r => AKEY(r.se)));
+  const M = new Map(), get = n => { const k = AKEY(n); if (!k || have.has(k) || NOT_SE.test(String(n).trim())) return null;
+    if (!M.has(k)) M.set(k, { name:String(n).replace(/\s+/g, ' ').trim(), rg:{}, ob:0, ld:0, dl:0, vs:0, qt:0 }); return M.get(k); };
+  const at = (o, r, w) => { if (r && ALL_RG.includes(r)) o.rg[r] = (o.rg[r] || 0) + w; };
+  S.d.sales.forEach(a => { if (a[0] !== 'OB') return; const o = get(a[3]); if (o) { o.ob += +a[5]; at(o, a[2], +a[5] * 10); } });
+  (S.d.leads || []).forEach(a => { const o = get(a[0]); if (o) { o.ld += +a[4]; at(o, a[1], +a[4]); } });
+  (S.d.deals || []).forEach(a => { const o = get(a[0]); if (o) { o.dl += +a[4]; at(o, a[1], +a[4]); } });
+  if (S.act && S.act.ok) { S.act.d.visits.forEach(a => { const o = get(a[0]); if (o) o.vs += +a[2]; }); S.act.d.quotes.forEach(a => { const o = get(a[0]); if (o) o.qt += +a[2]; }); }
+  return [...M.values()].filter(o => o.ob > 0.05 || o.ld || o.dl || o.qt || o.vs >= 3)
+    .map(o => ({ ...o, region:Object.entries(o.rg).sort((x, y) => y[1] - x[1])[0]?.[0] || 'Other regions' }))
+    .sort((a, b) => b.ob - a.ob || (b.ld + b.dl + b.qt + b.vs) - (a.ld + a.dl + a.qt + a.vs)); }
+// partners / VARs that ordered this FY (all regions, Apr -> latest month) with no target row yet
+async function tgLoadCpSeen(){
+  try { const a = { p_cy:S.fy, p_base:S.fy - 1, p_basket:[], p_series:[], p_region:[...new Set(ALL_RG.flatMap(SAPRG))], p_months:MONTHS.slice(0, latestIdx() + 1), p_doc:'OB' };
+    const [c, v] = await Promise.all([rpc('cp_performance', { ...a, p_acct:['Channel Partners'] }), rpc('cp_performance', { ...a, p_acct:['Value Added Reseller'] })]);
+    const m = new Map(); (c.partners || []).forEach(x => { if (+x.v_cy > 0) m.set(rk(x.card), { card:x.card, region:x.region, ob:+x.v_cy / 1e5, var:false }); });
+    (v.partners || []).forEach(x => { if (+x.v_cy > 0 && !m.has(rk(x.card))) m.set(rk(x.card), { card:x.card, region:x.region, ob:+x.v_cy / 1e5, var:true }); });
+    TG.cpSeen = [...m.values()]; } catch (e) { TG.cpSeen = []; }
+  tgBadge(); if ($('tgO').classList.contains('on')) tgRender(); }
+function cpCandidates(){ if (!TG.cpSeen || !TG.loaded) return []; const have = new Set(TG.cp.filter(r => !r._del).map(r => rk(r.card)));
+  return TG.cpSeen.filter(x => !have.has(rk(x.card))).sort((a, b) => b.ob - a.ob); }
+function tgBadge(){ const b = $('tgBtn'); if (!b) return; const nS = tgAdmin() ? tgCandidates().length : 0, nP = tgAdmin() ? cpCandidates().length : 0, n = nS + nP; let i = b.querySelector('.tgn');
+  if (!n) { if (i) i.remove(); b.title = 'Targets: view and edit region, sales engineer, product and partner targets'; return; }
+  if (!i) { i = document.createElement('span'); i.className = 'tgn'; b.appendChild(i); } i.textContent = n; b.title = `New without a target: ${nS} engineer${nS === 1 ? '' : 's'}, ${nP} partner${nP === 1 ? '' : 's'} / VAR${nP === 1 ? '' : 's'}. Open Targets to add them.`; }
+const candLine = o => [o.ob > 0.05 ? `OB ₹${f1(o.ob)} L` : '', o.ld ? `${o.ld} leads` : '', o.dl ? `${o.dl} deals` : '', o.qt ? `${o.qt} quotes` : '', o.vs ? `${o.vs} visits` : ''].filter(Boolean).join(' · ');
 function tgScopeRegions(){ const v = TG.scope; if (!v) return ALL_RG; if (v.startsWith('gm:')) return GMS[+v.slice(3)].regions; return [v]; }
 function tgDirty(){
   const se = TG.se.filter(r => r._new ? !r._del : (r._del || r.region !== r._o.region || r.se !== r._o.se || +r.yearly !== +r._o.yearly || r.visible !== r._o.visible));
   const bk = TG.bk.filter(r => r._new ? !r._del && +r.yearly > 0 : (r._del || +r.yearly !== +r._o.yearly));
   const cp = TG.cp.filter(r => r._new ? !r._del : (r._del || ['code', 'region', 'se'].some(k => (r[k] || '') !== (r._o[k] || '')) || +r.yearly !== +r._o.yearly));
-  const rc = [...TG.rc, ...(TG.vr ? [TG.vr] : [])].filter(r => r.visible !== r._o.visible);
+  const rc = [...TG.rc, ...(TG.vr ? [TG.vr] : [])].filter(r => r.visible !== r._o.visible || (r.yearly ?? null) !== (r._o.yearly ?? null));
   return { se, bk, cp, rc, n:se.length + bk.length + cp.length + rc.length };
 }
 function tgFoot(){ const d = tgDirty(), ad = tgAdmin();
@@ -864,22 +901,27 @@ function tgRender(){
   const cpIn = (x, r) => SAPRG(r).map(rk).includes(rk(x.region));
   const cpT = r => TG.cp.filter(x => !x._del && cpIn(x, r)).reduce((s, x) => s + (+x.yearly || 0), 0);
   const groups = GMS.map((g, i) => ({ g, rs:g.regions.filter(r => rgs.includes(r)) })).filter(x => x.rs.length);
+  const cands = tgCandidates();
   const upd = o => o.updated_by ? ` title="Last changed by ${esc(o.updated_by)} on ${new Date(o.updated_at).toLocaleString('en-IN', { day:'2-digit', month:'short', year:'numeric', hour:'2-digit', minute:'2-digit' })}"` : '';
   const ch = (o, k) => !o._new && (k === 'yearly' ? +o[k] !== +o._o[k] : (o[k] || '') !== (o._o[k] || '')) ? ' chg' : (o._new ? ' chg' : '');
   let h = '';
   if (TG.tab === 'ov') {
-    let tS = 0, tB = 0, tC = 0;
-    h = `<div class="tgset"><div><b>Value Added Resellers (VARs)</b><span class="q">Show VARs in the Channel partner block of the dashboard (account type "Value Added Reseller", tagged VAR). Their targets can be added under Channel partners.</span></div>${sw('data-var="1"', TG.vr ? TG.vr.visible : true, dis)}</div>` + `<table><thead><tr><th>Region</th><th>Show</th><th>SEs</th><th>SE target</th><th>Q1 20%</th><th>Q2 25%</th><th>Q3 25%</th><th>Q4 30%</th><th>Product target</th><th>Partner target</th></tr></thead><tbody>` +
-      groups.map(({ g, rs }) => `<tr class="gh"><td colspan="10">${esc(g.full)} · ${rs.length} region${rs.length === 1 ? '' : 's'}</td></tr>` + rs.map(r => {
-        const c = TG.rc.find(x => x.region === r), a = seT(r), b = bkT(r), cc = cpT(r), n = TG.se.filter(x => x.region === r && !x._del).length; tS += a; tB += b; tC += cc;
-        return `<tr><td><button class="tglink" data-goto="${esc(r)}">${esc(r)}</button></td><td>${sw(`data-rv="${esc(r)}"`, c.visible, dis)}</td><td>${n}</td><td><b>${f0(a)}</b></td>${qs4(a).map(v => `<td class="q">${f0(v)}</td>`).join('')}<td>${f0(b)}${b && Math.abs(b - a) > 0.5 ? ` <span class="q" title="Product targets do not add up to the SE target">≠</span>` : ''}</td><td>${f0(cc)}</td></tr>`; }).join('')).join('') +
-      `<tr class="tot"><td>Total</td><td></td><td></td><td>${f0(tS)}</td>${qs4(tS).map(v => `<td>${f0(v)}</td>`).join('')}<td>${f0(tB)}</td><td>${f0(tC)}</td></tr></tbody></table>
-      <p class="q" style="margin:10px 2px">SE target = sum of the region's sales engineer targets; it is the region target used on the page. Show off = the region is hidden from GM and region chips and from every module. Click a region to edit its engineers.</p>`;
+    let tS = 0, tU = 0, tB = 0, tC = 0;
+    const pc0 = cpCandidates();
+    h = (cands.length ? `<div class="tgset tgnew"><div><b>${cands.length} engineer${cands.length === 1 ? '' : 's'} found in Zoho / SAP without a target</b><span class="q">${cands.slice(0, 6).map(c => esc(c.name) + ' (' + esc(c.region) + ')').join(', ')}${cands.length > 6 ? '…' : ''}</span></div><button class="tgadd" data-review="1">Review engineers</button></div>` : '') +
+      (pc0.length ? `<div class="tgset tgnew"><div><b>${pc0.length} channel partner${pc0.length === 1 ? '' : 's'} / VAR${pc0.length === 1 ? '' : 's'} ordered this FY without a target</b><span class="q">${pc0.slice(0, 5).map(c => esc(c.card) + (c.var ? ' (VAR)' : '')).join(', ')}${pc0.length > 5 ? '…' : ''}</span></div><button class="tgadd" data-reviewcp="1">Review partners</button></div>` : '') + `<div class="tgset"><div><b>Value Added Resellers (VARs)</b><span class="q">Show VARs in the Channel partner block of the dashboard (account type "Value Added Reseller", tagged VAR). Their targets can be added under Channel partners.</span></div>${sw('data-var="1"', TG.vr ? TG.vr.visible : true, dis)}</div>` + `<table><thead><tr><th>Region</th><th>Show</th><th>SEs</th><th>Region target</th><th>SE total</th><th>Not assigned</th><th>Q1 20%</th><th>Q2 25%</th><th>Q3 25%</th><th>Q4 30%</th><th>Product target</th><th>Partner target</th></tr></thead><tbody>` +
+      groups.map(({ g, rs }) => `<tr class="gh"><td colspan="12">${esc(g.full)} · ${rs.length} region${rs.length === 1 ? '' : 's'}</td></tr>` + rs.map(r => {
+        const c = TG.rc.find(x => x.region === r), a = seT(r), rt = c.yearly != null ? +c.yearly : a, b = bkT(r), cc = cpT(r), n = TG.se.filter(x => x.region === r && !x._del).length, un = rt - a; tS += rt; tU += a; tB += b; tC += cc;
+        const rch = (c.yearly ?? null) !== (c._o.yearly ?? null) ? ' chg' : '';
+        return `<tr><td><button class="tglink" data-goto="${esc(r)}">${esc(r)}</button></td><td>${sw(`data-rv="${esc(r)}"`, c.visible, dis)}</td><td>${n}</td><td><input type="number" min="0" step="1" class="${rch}" data-rt="${esc(r)}" value="${c.yearly != null ? +c.yearly : ''}" placeholder="${f0(a)}" title="Region yearly target. Empty = the sum of its engineers' targets." aria-label="Region target for ${esc(r)}" ${dis}></td><td>${f0(a)}</td><td class="${Math.abs(un) < 0.5 ? 'q' : un > 0 ? 'dneg' : 'dpos'}" title="Region target minus the engineers' total">${Math.abs(un) < 0.5 ? '—' : (un > 0 ? '' : '−') + f0(Math.abs(un))}</td>${qs4(rt).map(v => `<td class="q">${f0(v)}</td>`).join('')}<td>${f0(b)}${b && Math.abs(b - rt) > 0.5 ? ` <span class="q" title="Product targets do not add up to the region target">≠</span>` : ''}</td><td>${f0(cc)}</td></tr>`; }).join('')).join('') +
+      `<tr class="tot"><td>Total</td><td></td><td></td><td>${f0(tS)}</td><td>${f0(tU)}</td><td>${Math.abs(tS - tU) < 0.5 ? '—' : f0(tS - tU)}</td>${qs4(tS).map(v => `<td>${f0(v)}</td>`).join('')}<td>${f0(tB)}</td><td>${f0(tC)}</td></tr></tbody></table>
+      <p class="q" style="margin:10px 2px">Region target = the yearly target the whole page uses for that region (KPI cards, month chart, region snapshot). Leave it empty to use the sum of its engineers' targets. Not assigned = region target − engineers' total (red = still to be given to engineers). Show off = the region is hidden from GM and region chips and from every module. Click a region to edit its engineers.</p>`;
   } else if (TG.tab === 'se') {
     h = `<table><thead><tr><th>Sales engineer</th><th>Region</th><th>Yearly ₹ L</th><th>Q1</th><th>Q2</th><th>Q3</th><th>Q4</th><th>Show</th><th></th></tr></thead><tbody>` +
       groups.map(({ g, rs }) => `<tr class="gh"><td colspan="9">${esc(g.full)}</td></tr>` + rs.map(r => {
         const rows = TG.se.map((o, i) => ({ o, i })).filter(x => x.o.region === r && (!q || nk(x.o.se).includes(q)));
         return `<tr class="rh"><td colspan="2">${esc(r)} · ${rows.filter(x => !x.o._del).length} SEs</td><td>${f0(seT(r))}</td>${qs4(seT(r)).map(v => `<td class="q">${f0(v)}</td>`).join('')}<td colspan="2">${ad ? `<button class="tgadd" data-addse="${esc(r)}">+ Add engineer</button>` : ''}</td></tr>` +
+          (cands.filter(c => c.region === r && (!q || nk(c.name).includes(q))).map(c => `<tr class="cand"><td colspan="7"><span class="cnew">New in Zoho</span> <b>${esc(c.name)}</b> <span class="q">${esc(candLine(c))} · no target yet</span></td><td colspan="2">${ad ? `<button class="tgadd" data-cadd="${esc(c.name)}|${esc(r)}">+ Add</button> <button class="tglink" data-cign="${esc(c.name)}|${esc(r)}" title="Add with no target and hidden, so it stops showing here">Not an SE</button>` : ''}</td></tr>`).join('')) +
           rows.map(({ o, i }) => `<tr${o._del ? ' class="del"' : ''}${upd(o)}><td><input type="text" class="nm${ch(o, 'se')}" data-se="${i}" data-k="se" value="${esc(o.se)}" aria-label="Sales engineer name" ${dis}></td>
             <td><select data-se="${i}" data-k="region" class="${ch(o, 'region')}" aria-label="Region" ${dis}>${ALL_RG.map(x => `<option ${x === o.region ? 'selected' : ''}>${esc(x)}</option>`).join('')}</select></td>
             <td><input type="number" min="0" step="0.5" data-se="${i}" data-k="yearly" class="${ch(o, 'yearly')}" value="${+o.yearly || 0}" aria-label="Yearly target" ${dis}></td>${qs4(o.yearly).map(v => `<td class="q">${f0(v)}</td>`).join('')}
@@ -900,7 +942,9 @@ function tgRender(){
   } else if (TG.tab === 'cp') {
     const rows = TG.cp.map((o, i) => ({ o, i })).filter(({ o }) => rgs.some(r => cpIn(o, r)) || (o._new && !TG.scope)).filter(({ o }) => !q || nk(o.card).includes(q) || nk(o.se).includes(q) || nk(o.code).includes(q)).sort((a, b) => (+b.o.yearly || 0) - (+a.o.yearly || 0));
     const sapR = [...new Set(rgs.flatMap(SAPRG))];
+    const pcs = cpCandidates().filter(c => rgs.some(r => cpIn(c, r)) && (!q || nk(c.card).includes(q)));
     h = (ad ? `<div style="margin:0 2px 10px"><button class="tgadd" id="tgAddCp">+ Add channel partner / VAR</button></div>` : '') +
+      (pcs.length ? `<table class="cpc"><thead><tr><th>New in SAP: ordered this FY, no target yet (${pcs.length})</th><th>SAP region</th><th>OB Apr → now ₹ L</th><th></th></tr></thead><tbody>` + pcs.map(c => `<tr class="cand"><td><span class="cnew">${c.var ? 'New VAR' : 'New partner'}</span> <b>${esc(c.card)}</b></td><td>${esc(c.region || '')}</td><td>${f0(c.ob)}</td><td>${ad ? `<button class="tgadd" data-cpadd="${esc(c.card)}">+ Add</button> <button class="tglink" data-cpign="${esc(c.card)}" title="Add with a zero target, so it stops showing here">Not tracked</button>` : ''}</td></tr>`).join('') + `</tbody></table><div style="height:14px"></div>` : '') +
       `<table><thead><tr><th>Channel partner</th><th>Code</th><th>SAP region</th><th>Sales engineer</th><th>Yearly ₹ L</th><th>Q1</th><th>Q2</th><th>Q3</th><th>Q4</th><th></th></tr></thead><tbody>` +
       rows.map(({ o, i }) => `<tr${o._del ? ' class="del"' : ''}${upd(o)}><td>${o._new ? `<input type="text" class="nm chg" data-cp="${i}" data-k="card" value="${esc(o.card)}" placeholder="Partner name as in SAP" aria-label="Partner name">` : `<b>${esc(o.card)}</b>`}</td>
         <td><input type="text" style="width:100px" data-cp="${i}" data-k="code" class="${ch(o, 'code')}" value="${esc(o.code || '')}" aria-label="Partner code" ${dis}></td>
@@ -937,7 +981,7 @@ async function tgSave(){
     se:d.se.map(r => r._del ? { region:r._o.region, se:r._o.se, old_region:r._o.region, old_se:r._o.se, del:true } : { region:r.region, se:String(r.se).trim(), yearly:+r.yearly || 0, visible:r.visible, old_region:r._new ? undefined : r._o.region, old_se:r._new ? undefined : r._o.se }),
     basket:d.bk.map(r => r._del ? { region:r.region, basket:r.basket, del:true } : { region:r.region, basket:r.basket, yearly:+r.yearly || 0 }),
     cp:d.cp.map(r => r._del ? { card:r._o.card, del:true } : { card:String(r.card).trim(), code:r.code, region:r.region, se:r.se, yearly:+r.yearly || 0 }),
-    regions:d.rc.map(r => ({ region:r.region, visible:r.visible })) };
+    regions:d.rc.map(r => ({ region:r.region, visible:r.visible, yearly:r.region === '(VAR)' ? undefined : (r.yearly ?? null) })) };
   $('tgSave').disabled = true; $('tgMsg').className = 'tgmsg'; $('tgMsg').textContent = 'Saving…';
   try { const r = await fetch('/api/user-permissions', { method:'POST', headers:{ 'Content-Type':'application/json' }, body:JSON.stringify(body) });
     const j = await r.json().catch(() => ({ error:'Server error ' + r.status })); if (!r.ok || !j.ok) throw new Error(j.error || 'Server error ' + r.status);
@@ -955,6 +999,7 @@ $('tgDis').onclick = () => { TG.loaded = false; $('tgMsg').textContent = ''; tgL
 $('tgSave').onclick = tgSave;
 $('tgB').addEventListener('change', e => { const t = e.target;
   if (t.dataset.var != null) { TG.vr.visible = t.checked; return tgRender(); }
+  if (t.dataset.rt != null) { const c = TG.rc.find(x => x.region === t.dataset.rt); c.yearly = t.value === '' ? null : Math.max(0, +t.value || 0); return tgRender(); }
   if (t.dataset.rv != null) { TG.rc.find(x => x.region === t.dataset.rv).visible = t.checked; return tgRender(); }
   if (t.dataset.se != null) { const o = TG.se[+t.dataset.se]; o[t.dataset.k] = t.type === 'checkbox' ? t.checked : t.type === 'number' ? Math.max(0, +t.value || 0) : t.value; return tgRender(); }
   if (t.dataset.cp != null) { const o = TG.cp[+t.dataset.cp]; o[t.dataset.k] = t.type === 'number' ? Math.max(0, +t.value || 0) : t.value; return tgRender(); }
@@ -963,6 +1008,14 @@ $('tgB').addEventListener('change', e => { const t = e.target;
     else { const o = TG.bk[i]; if (v == null) { if (o._new) TG.bk.splice(i, 1); else o._del = true; } else { o.yearly = v; o._del = false; } }
     return tgRender(); } });
 $('tgB').addEventListener('click', e => { const t = e.target.closest('button'); if (!t) return;
+  if (t.dataset.review) { TG.scope = ''; $('tgRg').value = ''; TG.tab = 'se'; tgRender(); const c = $('tgB').querySelector('tr.cand'); if (c) c.scrollIntoView({ block:'center' }); return; }
+  if (t.dataset.cadd || t.dataset.cign) { const [n, r] = (t.dataset.cadd || t.dataset.cign).split('|'), ign = !!t.dataset.cign;
+    TG.se.push({ region:r, se:n, yearly:0, visible:!ign, _new:true, _o:{} }); tgRender();
+    if (!ign) { const ins = [...$('tgB').querySelectorAll('input[data-k="yearly"]')].find(x => +x.dataset.se === TG.se.length - 1); if (ins) { ins.focus(); ins.select(); } } return; }
+  if (t.dataset.reviewcp) { TG.scope = ''; $('tgRg').value = ''; TG.tab = 'cp'; return tgRender(); }
+  if (t.dataset.cpadd || t.dataset.cpign) { const card = t.dataset.cpadd || t.dataset.cpign, c = (TG.cpSeen || []).find(x => x.card === card) || { card, region:'' };
+    TG.cp.unshift({ card:c.card, code:'', region:c.region || '', se:'', yearly:0, _new:true, _o:{} }); tgRender();
+    if (t.dataset.cpadd) { const ins = [...$('tgB').querySelectorAll('input[data-cp="0"][data-k="yearly"]')][0]; if (ins) { ins.focus(); ins.select(); } } return; }
   if (t.dataset.goto) { TG.scope = t.dataset.goto; $('tgRg').value = TG.scope; TG.tab = 'se'; return tgRender(); }
   if (t.dataset.addse) { TG.se.push({ region:t.dataset.addse, se:'', yearly:0, visible:true, _new:true, _o:{} }); tgRender(); const ins = $('tgB').querySelectorAll(`input[data-k="se"]`); const last = [...ins].find(x => +x.dataset.se === TG.se.length - 1); if (last) last.focus(); return; }
   if (t.dataset.delse != null) { const i = +t.dataset.delse, o = TG.se[i]; if (o._new) TG.se.splice(i, 1); else o._del = !o._del; return tgRender(); }

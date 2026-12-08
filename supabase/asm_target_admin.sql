@@ -37,3 +37,9 @@ grant select on public.asm_target_log
 select (select count(*) from asm_se_target where fy = 2026) se,
        (select count(*) from asm_basket_target where fy = 2026) bk,
        (select count(*) from asm_cp_target where fy = 2026) cp;
+
+-- ============ PART 10C (8 Dec, run after 10A) : region target ============
+-- Region yearly target set in Targets -> Overview. Empty = sum of the
+-- region's sales engineer targets (as before).
+alter table public.asm_region_cfg
+  add column if not exists yearly numeric;

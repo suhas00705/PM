@@ -65,6 +65,7 @@ async function saveTargets(b, me) {
   const take = (a, max) => (Array.isArray(a) ? a : []).slice(0, max);
   // check every number first, so a bad value saves nothing
   [...take(b.se, 400), ...take(b.basket, 400), ...take(b.cp, 600)].forEach(r => { if (r && !r.del) num(r.yearly); });
+  take(b.regions, 60).forEach(r => { if (r && r.yearly != null && r.yearly !== '') num(r.yearly); });
   let n = 0;
   for (const r of take(b.se, 400)) {
     const region = clean(r.region), se = clean(r.se); if (!region || !se) continue;
@@ -97,9 +98,14 @@ async function saveTargets(b, me) {
   }
   for (const r of take(b.regions, 60)) {
     const region = clean(r.region); if (!region) continue;
-    await sb('asm_region_cfg?on_conflict=fy,region', { method: 'POST', headers: { Prefer: 'resolution=merge-duplicates' },
-      body: JSON.stringify({ fy, region, visible: r.visible !== false, updated_by: me, updated_at: now }) });
-    log.push({ by_email: me, kind: 'region', fy, region, name: region, note: r.visible !== false ? 'shown' : 'hidden' }); n++;
+    const [old] = await sb(`asm_region_cfg?fy=eq.${fy}&region=eq.${q(region)}&select=*`);
+    const row = { fy, region, visible: r.visible !== false, updated_by: me, updated_at: now };
+    if ('yearly' in r && region !== '(VAR)') row.yearly = r.yearly == null || r.yearly === '' ? null : num(r.yearly);   // empty = sum of SE targets
+    await sb('asm_region_cfg?on_conflict=fy,region', { method: 'POST', headers: { Prefer: 'resolution=merge-duplicates' }, body: JSON.stringify(row) });
+    const oy = old && old.yearly != null ? +old.yearly : null, ny = 'yearly' in row ? row.yearly : oy;
+    if (oy !== ny) log.push({ by_email: me, kind: 'region', fy, region, name: region, old_value: oy, new_value: ny, note: ny == null ? 'region target cleared (= SE total)' : 'region target' });
+    if (!old || (old.visible !== false) !== row.visible) log.push({ by_email: me, kind: 'region', fy, region, name: region, note: row.visible ? 'shown' : 'hidden' });
+    n++;
   }
   if (log.length) await sb('asm_target_log', { method: 'POST', body: JSON.stringify(log) });
   return { ok: true, saved: n, at: now };
