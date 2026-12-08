@@ -138,6 +138,44 @@
   .ft .f{background:var(--tbg)!important;border:1px solid var(--tbd);border-left:4px solid var(--tac);color:var(--ttx)}
   .ft .f .n{color:var(--tmu);opacity:1}.ft .f .v{color:var(--tac)}.ft .f .rw{color:var(--tmu);opacity:1}
   .ft .f .cp{background:var(--tch);color:var(--tac)}.ft .f .rk{color:var(--tac);opacity:.12}
+  /* ---------- targets panel ---------- */
+  .tgb{display:inline-flex;align-items:center;gap:6px}
+  .tgo{position:fixed;inset:0;background:rgba(10,25,45,.42);z-index:60;display:none;justify-content:flex-end}.tgo.on{display:flex}
+  .tgd{width:min(960px,100%);height:100%;background:#fff;display:flex;flex-direction:column;box-shadow:-12px 0 40px rgba(0,0,0,.25);color:#1c2b45}
+  .tgh{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:14px 18px;background:var(--hs,#0079b3);color:#fff}
+  .tgh h3{margin:0;font-size:17px;display:flex;align-items:center;gap:8px}.tgh .s{font-size:12px;opacity:.85;margin-top:3px}
+  .tgh .x{background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.35);color:#fff;border-radius:8px;width:34px;height:34px;cursor:pointer;font-size:15px}
+  .tgbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:10px 18px;border-bottom:1px solid #e3eaf4}
+  .tgbar label{font-size:12px;font-weight:700;color:#5b6f93;display:flex;align-items:center;gap:6px}
+  .tgbar select,.tgbar input{border:1px solid #c9d5e6;border-radius:8px;padding:7px 9px;font:inherit;font-size:13px;min-height:36px}.tgbar input{flex:1;min-width:200px}
+  .tglock{font-size:12px;color:#a8650a;background:#fff1d9;border-radius:8px;padding:4px 9px}.tglock:empty{display:none}
+  .tgtabs{display:flex;gap:4px;padding:8px 18px 0;border-bottom:1px solid #e3eaf4;overflow-x:auto}
+  .tgtabs button{border:0;background:none;padding:9px 14px;font:inherit;font-size:13.5px;font-weight:700;color:#5b6f93;cursor:pointer;border-bottom:3px solid transparent;white-space:nowrap}
+  .tgtabs button.on{color:#0a3d6b;border-bottom-color:var(--tac,#0a6fa8)}
+  .tgb2{flex:1;overflow:auto;padding:12px 18px 20px}
+  .tgb2 table{width:100%;border-collapse:collapse;font-size:12.5px}
+  .tgb2 thead{background:none!important}.tgb2 thead th{position:sticky;top:-12px;z-index:2;background:#f3f6fb!important;color:#5b6f93;font-size:11px;text-transform:uppercase;letter-spacing:.03em;padding:8px;text-align:right;border-bottom:1px solid #dfe7f2}
+  .tgb2 th:first-child,.tgb2 td:first-child{text-align:left}.tgb2 td{padding:5px 8px;border-bottom:1px solid #eef2f8;text-align:right;white-space:nowrap}
+  .tgb2 tr.rh td{background:#eaf3fb;font-weight:800;color:#0a3d6b;padding:8px}.tgb2 tr.gh td{background:#0a3d6b;color:#fff;font-weight:800;font-size:11.5px;letter-spacing:.04em;text-transform:uppercase;padding:6px 8px}
+  .tgb2 input[type=number],.tgb2 input[type=text],.tgb2 select{border:1px solid #c9d5e6;border-radius:6px;padding:5px 7px;font:inherit;font-size:12.5px;min-height:32px}
+  .tgb2 input[type=number]{width:92px;text-align:right}.tgb2 input.nm{width:190px}.tgb2 .mx input[type=number]{width:78px}
+  .tgb2 .chg{background:#fff4d6!important;border-color:#e0a11b!important}.tgb2 tr.del td{opacity:.45;text-decoration:line-through}
+  .tgb2 .q{color:#7c93b8;font-size:11.5px}.tgb2 .tot td{font-weight:800;background:#f6f8fc}
+  .tgsw{position:relative;display:inline-block;width:38px;height:22px}.tgsw input{opacity:0;width:0;height:0}.tgsw i{position:absolute;inset:0;background:#c9d5e6;border-radius:11px;transition:.15s;cursor:pointer}
+  .tgsw i:after{content:'';position:absolute;left:3px;top:3px;width:16px;height:16px;border-radius:50%;background:#fff;transition:.15s}.tgsw input:checked+i{background:#1a8a4a}.tgsw input:checked+i:after{left:19px}
+  .tgsw input:focus-visible+i{outline:2px solid #0a6fa8;outline-offset:2px}
+  .tgadd{border:1px dashed #9fb3d1;background:#f7faff;color:#0a5fb4;border-radius:8px;padding:6px 12px;font:inherit;font-size:12.5px;font-weight:700;cursor:pointer;min-height:34px}
+  .tgdel{border:0;background:none;color:#b42323;cursor:pointer;font-size:15px;width:32px;height:32px;border-radius:6px}.tgdel:hover{background:#ffe3e6}
+  .tglink{border:0;background:none;color:#0a5fb4;font:inherit;font-weight:700;cursor:pointer;padding:0;text-decoration:underline dotted}
+  .tgf{display:flex;align-items:center;gap:10px;padding:12px 18px;border-top:1px solid #e3eaf4;background:#fafcff}.tgf .sp{flex:1}
+  #tgDirty{font-size:13px;font-weight:700;color:#5b6f93}#tgDirty.on{color:#a8650a}.tgmsg{font-size:12.5px;color:#1a8a4a}.tgmsg.err{color:#b42323}
+  .tgbtn{border:1px solid #c9d5e6;background:#fff;border-radius:8px;padding:9px 16px;font:inherit;font-size:13.5px;font-weight:700;cursor:pointer;color:#1c2b45;min-height:40px}
+  .tgbtn.pri{background:var(--hs,#0079b3);border-color:transparent;color:#fff}.tgbtn:disabled{opacity:.45;cursor:not-allowed}
+  html[data-th=midnight] .tgd{background:#141e31;color:#d6e2f5}html[data-th=midnight] .tgb2 thead th{background:#1b2840!important;color:#8fb3e8;border-bottom-color:#24324c}
+  html[data-th=midnight] .tgb2 td{border-bottom-color:#22304a}html[data-th=midnight] .tgb2 tr.rh td{background:#1d2a44;color:#e6efff}html[data-th=midnight] .tgf{background:#111b2d;border-top-color:#24324c}
+  html[data-th=midnight] .tgbar,html[data-th=midnight] .tgtabs{border-color:#24324c}html[data-th=midnight] .tgtabs button.on{color:#e6efff}
+  html[data-th=midnight] .tgb2 input,html[data-th=midnight] .tgb2 select,html[data-th=midnight] .tgbar input,html[data-th=midnight] .tgbar select{background:#0f1a2c;color:#e6efff;border-color:#2c3d5e}
+  html[data-th=midnight] .tgbtn{background:#1b2840;color:#e6efff;border-color:#2c3d5e}
   /* ---------- theme picker (only this tab; saved per browser) ---------- */
   .thp{position:relative}.thp .tb{display:flex;align-items:center;gap:6px}.thp .tb i{width:12px;height:12px;border-radius:50%;background:var(--sw,#00a3a3);border:2px solid #fff}
   .thm{position:absolute;right:0;top:calc(100% + 6px);background:#fff;border-radius:12px;box-shadow:0 12px 30px rgba(0,0,0,.25);padding:8px;z-index:50;display:none;min-width:220px}.thm.on{display:block}
@@ -239,7 +277,7 @@
 <body>
 <div class="wrap">
   <div class="gmh"><div><h1 id="h1">Sales Review</h1><div class="s" id="sub"></div></div>
-    <div class="r"><span class="s" id="asof"></span><button class="btnw" id="mzAll" title="Minimise or expand every module">⊟ Minimise all</button><button class="btnw" id="refreshBtn">↻ Refresh</button><div class="thp"><button class="btnw tb" id="thBtn" title="Change the colour theme of this tab"><i id="thSw"></i>Theme ▾</button><div class="thm" id="thMenu"></div></div></div></div>
+    <div class="r"><span class="s" id="asof"></span><button class="btnw tgb" id="tgBtn" title="Targets: view and edit region, sales engineer, product and partner targets"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/></svg>Targets</button><button class="btnw" id="mzAll" title="Minimise or expand every module">⊟ Minimise all</button><button class="btnw" id="refreshBtn">↻ Refresh</button><div class="thp"><button class="btnw tb" id="thBtn" title="Change the colour theme of this tab"><i id="thSw"></i>Theme ▾</button><div class="thm" id="thMenu"></div></div></div></div>
   <div class="err" id="errBox"></div>
   <div class="fl">
     <span class="lb">VIEW</span><div class="seg" id="docSeg"><button data-d="OB" class="on">Order booking</button><button data-d="INV">Invoicing</button></div>
@@ -288,6 +326,14 @@
   <div class="card" style="margin-top:16px"><div class="card-h">Region snapshot<span>click a region to filter the tab</span></div><div class="rc rcw" id="rc"></div>
       <div class="sec">YTD ach = order booking Apr → latest month ÷ plan for the same months. Collections and overdue (SAP) will be added once linked.</div></div>
 </div>
+<div class="tgo" id="tgO"><div class="tgd" role="dialog" aria-modal="true" aria-labelledby="tgH">
+  <div class="tgh"><div><h3 id="tgH"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/></svg>Targets · <span id="tgFy"></span></h3>
+    <div class="s" id="tgSub">Yearly ₹ L · split 20 / 25 / 25 / 30 % by quarter automatically</div></div><button class="x" id="tgX" aria-label="Close targets">✕</button></div>
+  <div class="tgbar"><label>Region <select id="tgRg"></select></label><input id="tgQ" type="search" placeholder="Search sales engineer, basket or partner" aria-label="Search"><span class="tglock" id="tgLock"></span></div>
+  <div class="tgtabs" id="tgTabs"><button data-t="ov" class="on">Overview</button><button data-t="se">Sales engineers</button><button data-t="bk">Product baskets</button><button data-t="cp">Channel partners</button><button data-t="lg">History</button></div>
+  <div class="tgb2" id="tgB"></div>
+  <div class="tgf"><span id="tgDirty">No changes</span><span class="sp"></span><span class="tgmsg" id="tgMsg"></span><button class="tgbtn" id="tgDis">Discard</button><button class="tgbtn pri" id="tgSave">Save changes</button></div>
+</div></div>
 <div class="ov" id="ov"><div class="box"><div class="hd"><div><h3 id="ovT"></h3><div class="s" id="ovS"></div></div><button class="x" id="ovX">✕</button></div><div class="bd" id="ovB"></div></div></div>
 <div class="loading" id="loading">Loading sales review… (about 15 seconds)</div>
 <script>
@@ -391,7 +437,8 @@ const FAMS = ['Prepaid/Smart', 'LVS', 'ATES', 'Panel Meters', 'ACCL', 'FDP', 'So
 function curMonth(){ return new Date().getMonth() + 1; }
 function latestIdx(){ const md = S.d && (S.doc === 'OB' ? S.d.max_ob : S.d.max_inv); const m = md ? new Date(md).getMonth() + 1 : curMonth(); return IDX(m); }
 function plan(T, m){ return T * QSHARE[Math.floor(IDX(m) / 3)] / 3; }
-const rgsSel = () => S.rg ? [S.rg] : GM.regions;
+const GR = () => GM.regions.filter(r => !(S.hideRg && S.hideRg.has(r)));
+const rgsSel = () => S.rg ? [S.rg] : GR();
 
 /* ---------- data helpers ---------- */
 function actual(doc, rgs, m, fn){ let v = 0; S.d.sales.forEach(a => { if (a[0] === doc && rgs.includes(a[2]) && (m == null || a[1] === m) && (!fn || fn(a))) v += +a[5]; }); return v; }
@@ -406,7 +453,7 @@ function drawFilters(){
   const li = latestIdx();
   $('monSeg').innerHTML = MONTHS.map((m, i) => `<button data-m="${m}" class="${S.months.includes(m) ? 'on' : ''} ${i > li ? 'fut' : ''}">${MN[m]}</button>`).join('');
   $('gmSeg').innerHTML = `<button data-g="" class="${GM === GM_ALL ? 'on' : ''}">All</button>` + GMS.map((g, i) => `<button data-g="${i + 1}" class="${GM === g ? 'on' : ''}" title="${esc(g.full)}">${esc(g.name)} <small>${g.regions.length}</small></button>`).join('');
-  $('rgSeg').innerHTML = `<button data-r="" class="${!S.rg ? 'on' : ''}">All ${GM.regions.length}</button>` + GM.regions.map(r => `<button data-r="${esc(r)}" class="${S.rg === r ? 'on' : ''}">${esc(r)}</button>`).join('');
+  $('rgSeg').innerHTML = `<button data-r="" class="${!S.rg ? 'on' : ''}">All ${GR().length}</button>` + GR().map(r => `<button data-r="${esc(r)}" class="${S.rg === r ? 'on' : ''}">${esc(r)}</button>`).join('');
   document.querySelectorAll('#docSeg button').forEach(b => b.classList.toggle('on', b.dataset.d === S.doc));
 }
 $('docSeg').onclick = e => { const b = e.target.closest('button'); if (!b) return; S.doc = b.dataset.d; render(); };
@@ -460,7 +507,7 @@ function render(){
       <div class="kg"><div><span>Balance due</span><b>—</b></div><div><span>Collected ${perLabel()}</span><b>—</b></div><div><span>Collected last week</span><b>—</b></div></div>
       <div class="kf">SAP receivables and collections will show here once linked.</div></div>` + `<div class="kc" id="kAct"></div>`;
   // month chart + table
-  $('chT').textContent = `${D === 'OB' ? 'Order booking' : 'Invoicing'} — month wise · ${rgs.length === GM.regions.length ? GM.name : rgs[0]}`;
+  $('chT').textContent = `${D === 'OB' ? 'Order booking' : 'Invoicing'} — month wise · ${rgs.length === GR().length ? GM.name : rgs[0]}`;
   // 06-Dec-2026: revised target = plan + shortfall carried from earlier months (per region, excess not carried)
   const acts = {}; rgs.forEach(r => acts[r] = monthActs(D, r));
   const rows = MONTHS.map((m, i) => ({ m, i, q:Math.floor(i / 3) + 1, t:plan(FT, m), rv:rgs.reduce((s, r) => s + periodTarget(regionT(r), acts[r], [m]), 0), a:i <= li ? actual(D, rgs, m) : null }));
@@ -490,7 +537,7 @@ function render(){
   renderAct(rgs, sm);
   renderPro(rgs);
   // region snapshot
-  $('rc').innerHTML = GM.regions.map(r => { const T = regionT(r), ya = actual('OB', [r]), yt = ytdM.reduce((s, m) => s + plan(T, m), 0), p = pc(ya, yt), mo = S.months.reduce((s, m) => s + actual(D, [r], m), 0);
+  $('rc').innerHTML = GR().map(r => { const T = regionT(r), ya = actual('OB', [r]), yt = ytdM.reduce((s, m) => s + plan(T, m), 0), p = pc(ya, yt), mo = S.months.reduce((s, m) => s + actual(D, [r], m), 0);
     return `<div class="deep ck" data-r="${esc(r)}" style="${S.rg === r ? 'box-shadow:0 0 0 2px #5ff5dc' : ''}"><div class="l">${esc(r)}</div><div class="v">${pcs(p)}</div><div class="s">YTD ach · ${docN} ${perLabel()} ₹${f1(mo)} L</div><div class="bar"><i class="${gcl(p)}" style="width:${Math.min(100, p || 0)}%"></i></div></div>`; }).join('');
   loadCP(rgs);
 }
@@ -589,7 +636,7 @@ function renderAct(rgs, sm){
   A.visits.forEach(a => { if (sm.has(a[1]) && rgs.includes(rgOf(a[0]))) get(a[0]).v += +a[2]; });
   A.quotes.forEach(a => { if (sm.has(a[1]) && rgs.includes(rgOf(a[0]))) get(a[0]).q += +a[2]; });
   (S.d.leads || []).forEach(a => { if (sm.has(a[2]) && rgs.includes(a[1])) get(a[0]).l += +a[4]; });
-  const L = [...P.values()].sort((x, y) => (y.v + y.l * 3 + y.q * 5) - (x.v + x.l * 3 + x.q * 5) || x.name.localeCompare(y.name));
+  const L = [...P.values()].filter(o => !seHidden(o.name)).sort((x, y) => (y.v + y.l * 3 + y.q * 5) - (x.v + x.l * 3 + x.q * 5) || x.name.localeCompare(y.name));
   const mv = Math.max(1, ...L.map(o => o.v)), ml = Math.max(1, ...L.map(o => o.l)), mq = Math.max(1, ...L.map(o => o.q));
   const bar = (n, m, c) => `<div class="ab"><b>${n}</b>${n ? `<i style="width:${Math.max(3, n / m * 110)}px;background:${c}"></i>` : ''}</div>`;
   const T = L.reduce((t, o) => ({ v:t.v + o.v, l:t.l + o.l, q:t.q + o.q }), { v:0, l:0, q:0 }), none = L.filter(o => !o.v && !o.l && !o.q).length;
@@ -629,7 +676,7 @@ function renderSE(rgs, sm){
   S.d.sales.forEach(a => { if (!rgs.includes(a[2]) || !sm.has(a[1])) return; const o = get(a[3], a[2]); if (a[0] === 'OB') o.ob += +a[5]; else o.inv += +a[5]; });
   S.d.deals.forEach(a => { if (a[2] === 'Open' && rgs.includes(a[1]) && sm.has(a[3])) get(a[0], a[1]).op += +a[5]; });
   S.d.leads.forEach(a => { if (a[3] !== 'Dropped' && rgs.includes(a[1]) && sm.has(a[2])) get(a[0], a[1]).ld += +a[5]; });
-  const list = [...M.values()].filter(o => o.t || o.ob || o.inv || o.op || o.ld).sort((a, b) => b.ob - a.ob || b.t - a.t);
+  const list = [...M.values()].filter(o => !seHidden(o.name)).filter(o => o.t || o.ob || o.inv || o.op || o.ld).sort((a, b) => b.ob - a.ob || b.t - a.t);
   const T = list.reduce((s, o) => ({ t:s.t + o.t, ob:s.ob + o.ob, inv:s.inv + o.inv, op:s.op + o.op, ld:s.ld + o.ld }), { t:0, ob:0, inv:0, op:0, ld:0 });
   $('seT').textContent = `Sales engineer achievement · ${perLabel()}`;
   const lk = (k, v, se) => v ? `<a class="dd" data-k="${k}" data-se="${esc(se)}">${f1(v)}</a>` : '0';
@@ -695,7 +742,7 @@ async function load(quiet){
   const pM = rpc('asm_mix', args).then(r => ({ ok:true, rows:r || [] })).catch(() => ({ ok:false }));
   const pD = rpc('asm_pipe', { ...args, p_what:'deals' }), pL = rpc('asm_pipe', { ...args, p_what:'leads' });
   try {
-    const d = await rpc('asm_sales', args); d.deals = S.deals || []; d.leads = S.leads || [];
+    const [d] = await Promise.all([rpc('asm_sales', args), TG.loaded ? null : tgLoad().catch(() => {})]); d.deals = S.deals || []; d.leads = S.leads || [];
     S.d = d; S.loadedAt = Date.now(); showErr(null);
     if (!S.months.length) S.months = [MONTHS[latestIdx()]];
     const ls = S.d.last_sync; $('asof').textContent = `OB till ${S.d.max_ob || '—'} · invoices till ${S.d.max_inv || '—'}${ls ? ' · Zoho sync ' + new Date(ls.at).toLocaleString('en-IN', { day:'2-digit', month:'short', hour:'2-digit', minute:'2-digit' }) : ''}`;
@@ -742,6 +789,158 @@ $('mzAll').onclick = () => { const cs = [...document.querySelectorAll('.card[dat
 $('cpMode').onclick = e => { const b = e.target.closest('button'); if (!b) return; S.cpMode = b.dataset.c; loadCP(rgsSel()); };
 $('cpMon').onclick = e => { const b = e.target.closest('button[data-m]'); if (!b || b.disabled) return; S.cpM = +b.dataset.m; loadCP(rgsSel()); };
 $('cpTab').onclick = e => { const tr = e.target.closest('tr[data-cp]'); if (!tr) return; const k = tr.dataset.cp; S.cpOpen = S.cpOpen || new Set(); S.cpOpen.has(k) ? S.cpOpen.delete(k) : S.cpOpen.add(k); drawCP(); };
+/* ---------- Targets panel (08-Dec-2026): view and edit SE, product, partner targets + what is shown ---------- */
+const TG = { se:[], bk:[], cp:[], rc:[], log:[], tab:'ov', scope:'', q:'', loaded:false };
+const seHidden = n => !!(S.hideSe && S.hideSe.has(nk(n)));
+const qs4 = y => [0.20, 0.25, 0.25, 0.30].map(f => (+y || 0) * f);
+const f0 = v => (Math.round((+v || 0) * 10) / 10).toLocaleString('en-IN', { maximumFractionDigits:1 });
+const tgAdmin = () => { try { if (window.parent && window.parent !== window) return !!(window.parent.__userPerms && window.parent.__userPerms.isAdmin); } catch (e) {} return !!tgToken(); };
+const tgToken = () => { try { return localStorage.getItem('pmSess') || ''; } catch (e) { return ''; } };
+async function tgGet(path, alt){ const h = { apikey:KEY, Authorization:'Bearer ' + KEY };
+  let r = await fetch(`${SUPA}/${path}`, { headers:h }); if (!r.ok && alt) r = await fetch(`${SUPA}/${alt}`, { headers:h }); return r.ok ? r.json() : []; }
+async function tgLoad(){
+  const fy = S.fy;
+  const [se, bk, cp, rc, lg] = await Promise.all([
+    tgGet(`asm_se_target?fy=eq.${fy}&select=region,se,yearly,visible,updated_by,updated_at`, `asm_se_target?fy=eq.${fy}&select=region,se,yearly`),
+    tgGet(`asm_basket_target?fy=eq.${fy}&select=region,basket,yearly,updated_by,updated_at`, `asm_basket_target?fy=eq.${fy}&select=region,basket,yearly`),
+    tgGet(`asm_cp_target?fy=eq.${fy}&select=card,code,region,se,yearly,updated_by,updated_at`, `asm_cp_target?fy=eq.${fy}&select=card,code,region,se,yearly`),
+    tgGet(`asm_region_cfg?fy=eq.${fy}&select=region,visible`),
+    tgGet(`asm_target_log?fy=eq.${fy}&select=at,by_email,kind,region,name,old_value,new_value,note&order=at.desc&limit=200`)]);
+  const snap = o => ({ ...o, _o:{ ...o } });
+  TG.se = se.map(o => snap({ ...o, visible:o.visible !== false })); TG.bk = bk.map(snap); TG.cp = cp.map(snap);
+  TG.rc = ALL_RG.map(r => { const c = rc.find(x => x.region === r); return snap({ region:r, visible:!c || c.visible !== false }); });
+  TG.log = lg; TG.loaded = true;
+  S.hideRg = new Set(TG.rc.filter(r => !r.visible).map(r => r.region));
+  S.hideSe = new Set(TG.se.filter(r => !r.visible).map(r => nk(r.se)));
+}
+function tgScopeRegions(){ const v = TG.scope; if (!v) return ALL_RG; if (v.startsWith('gm:')) return GMS[+v.slice(3)].regions; return [v]; }
+function tgDirty(){
+  const se = TG.se.filter(r => r._new ? !r._del : (r._del || r.region !== r._o.region || r.se !== r._o.se || +r.yearly !== +r._o.yearly || r.visible !== r._o.visible));
+  const bk = TG.bk.filter(r => r._new ? !r._del && +r.yearly > 0 : (r._del || +r.yearly !== +r._o.yearly));
+  const cp = TG.cp.filter(r => r._new ? !r._del : (r._del || ['code', 'region', 'se'].some(k => (r[k] || '') !== (r._o[k] || '')) || +r.yearly !== +r._o.yearly));
+  const rc = TG.rc.filter(r => r.visible !== r._o.visible);
+  return { se, bk, cp, rc, n:se.length + bk.length + cp.length + rc.length };
+}
+function tgFoot(){ const d = tgDirty(), ad = tgAdmin();
+  $('tgDirty').textContent = d.n ? `${d.n} unsaved change${d.n === 1 ? '' : 's'}` : 'No changes'; $('tgDirty').classList.toggle('on', !!d.n);
+  $('tgSave').disabled = !d.n || !ad; $('tgDis').disabled = !d.n; }
+const sw = (attr, on, dis) => `<label class="tgsw" title="${on ? 'Shown on the page' : 'Hidden from the page'}"><input type="checkbox" ${attr} ${on ? 'checked' : ''} ${dis}><i></i></label>`;
+function tgRender(){
+  const ad = tgAdmin(), dis = ad ? '' : 'disabled', rgs = tgScopeRegions(), q = nk(TG.q), body = $('tgB'), keep = body.scrollTop;
+  $('tgFy').textContent = `FY ${S.fy}-${String(S.fy + 1).slice(2)}`;
+  $('tgLock').textContent = ad ? '' : 'View only: only the admin can change targets';
+  document.querySelectorAll('#tgTabs button').forEach(b => b.classList.toggle('on', b.dataset.t === TG.tab));
+  const live = a => a.filter(r => !r._del || !r._new);
+  const seT = r => TG.se.filter(x => x.region === r && !x._del).reduce((s, x) => s + (+x.yearly || 0), 0);
+  const bkT = r => TG.bk.filter(x => x.region === r && !x._del).reduce((s, x) => s + (+x.yearly || 0), 0);
+  const cpIn = (x, r) => SAPRG(r).map(rk).includes(rk(x.region));
+  const cpT = r => TG.cp.filter(x => !x._del && cpIn(x, r)).reduce((s, x) => s + (+x.yearly || 0), 0);
+  const groups = GMS.map((g, i) => ({ g, rs:g.regions.filter(r => rgs.includes(r)) })).filter(x => x.rs.length);
+  const upd = o => o.updated_by ? ` title="Last changed by ${esc(o.updated_by)} on ${new Date(o.updated_at).toLocaleString('en-IN', { day:'2-digit', month:'short', year:'numeric', hour:'2-digit', minute:'2-digit' })}"` : '';
+  const ch = (o, k) => !o._new && (k === 'yearly' ? +o[k] !== +o._o[k] : (o[k] || '') !== (o._o[k] || '')) ? ' chg' : (o._new ? ' chg' : '');
+  let h = '';
+  if (TG.tab === 'ov') {
+    let tS = 0, tB = 0, tC = 0;
+    h = `<table><thead><tr><th>Region</th><th>Show</th><th>SEs</th><th>SE target</th><th>Q1 20%</th><th>Q2 25%</th><th>Q3 25%</th><th>Q4 30%</th><th>Product target</th><th>Partner target</th></tr></thead><tbody>` +
+      groups.map(({ g, rs }) => `<tr class="gh"><td colspan="10">${esc(g.full)} · ${rs.length} region${rs.length === 1 ? '' : 's'}</td></tr>` + rs.map(r => {
+        const c = TG.rc.find(x => x.region === r), a = seT(r), b = bkT(r), cc = cpT(r), n = TG.se.filter(x => x.region === r && !x._del).length; tS += a; tB += b; tC += cc;
+        return `<tr><td><button class="tglink" data-goto="${esc(r)}">${esc(r)}</button></td><td>${sw(`data-rv="${esc(r)}"`, c.visible, dis)}</td><td>${n}</td><td><b>${f0(a)}</b></td>${qs4(a).map(v => `<td class="q">${f0(v)}</td>`).join('')}<td>${f0(b)}${b && Math.abs(b - a) > 0.5 ? ` <span class="q" title="Product targets do not add up to the SE target">≠</span>` : ''}</td><td>${f0(cc)}</td></tr>`; }).join('')).join('') +
+      `<tr class="tot"><td>Total</td><td></td><td></td><td>${f0(tS)}</td>${qs4(tS).map(v => `<td>${f0(v)}</td>`).join('')}<td>${f0(tB)}</td><td>${f0(tC)}</td></tr></tbody></table>
+      <p class="q" style="margin:10px 2px">SE target = sum of the region's sales engineer targets; it is the region target used on the page. Show off = the region is hidden from GM and region chips and from every module. Click a region to edit its engineers.</p>`;
+  } else if (TG.tab === 'se') {
+    h = `<table><thead><tr><th>Sales engineer</th><th>Region</th><th>Yearly ₹ L</th><th>Q1</th><th>Q2</th><th>Q3</th><th>Q4</th><th>Show</th><th></th></tr></thead><tbody>` +
+      groups.map(({ g, rs }) => `<tr class="gh"><td colspan="9">${esc(g.full)}</td></tr>` + rs.map(r => {
+        const rows = TG.se.map((o, i) => ({ o, i })).filter(x => x.o.region === r && (!q || nk(x.o.se).includes(q)));
+        return `<tr class="rh"><td colspan="2">${esc(r)} · ${rows.filter(x => !x.o._del).length} SEs</td><td>${f0(seT(r))}</td>${qs4(seT(r)).map(v => `<td class="q">${f0(v)}</td>`).join('')}<td colspan="2">${ad ? `<button class="tgadd" data-addse="${esc(r)}">+ Add engineer</button>` : ''}</td></tr>` +
+          rows.map(({ o, i }) => `<tr${o._del ? ' class="del"' : ''}${upd(o)}><td><input type="text" class="nm${ch(o, 'se')}" data-se="${i}" data-k="se" value="${esc(o.se)}" aria-label="Sales engineer name" ${dis}></td>
+            <td><select data-se="${i}" data-k="region" class="${ch(o, 'region')}" aria-label="Region" ${dis}>${ALL_RG.map(x => `<option ${x === o.region ? 'selected' : ''}>${esc(x)}</option>`).join('')}</select></td>
+            <td><input type="number" min="0" step="0.5" data-se="${i}" data-k="yearly" class="${ch(o, 'yearly')}" value="${+o.yearly || 0}" aria-label="Yearly target" ${dis}></td>${qs4(o.yearly).map(v => `<td class="q">${f0(v)}</td>`).join('')}
+            <td>${sw(`data-se="${i}" data-k="visible"`, o.visible, dis)}</td><td>${ad ? `<button class="tgdel" data-delse="${i}" aria-label="${o._del ? 'Undo remove' : 'Remove'} ${esc(o.se)}" title="${o._del ? 'Undo remove' : 'Remove'}">${o._del ? '↺' : '✕'}</button>` : ''}</td></tr>`).join('');
+      }).join('')).join('') + `</tbody></table><p class="q" style="margin:10px 2px">Quarters are split automatically (20 / 25 / 25 / 30 %), each quarter equally across its 3 months. Show off = the engineer is left out of the SE tables (the target still counts in the region). Move an engineer by changing the region.</p>`;
+  } else if (TG.tab === 'bk') {
+    const names = [...new Set(TG.bk.map(x => x.basket))].sort((a, b) => a.localeCompare(b));
+    const cell = (r, n) => TG.bk.findIndex(x => x.region === r && x.basket === n);
+    h = `<div class="mx"><table><thead><tr><th>Region</th>${names.map(n => `<th>${esc(n)}</th>`).join('')}<th>Total</th><th>vs SE target</th></tr></thead><tbody>` +
+      groups.map(({ g, rs }) => `<tr class="gh"><td colspan="${names.length + 3}">${esc(g.full)}</td></tr>` + rs.map(r => {
+        const tot = bkT(r), d = tot - seT(r);
+        return `<tr><td><b>${esc(r)}</b></td>${names.map(n => { const i = cell(r, n), o = TG.bk[i]; const v = o && !o._del ? +o.yearly : '';
+          return `<td><input type="number" min="0" step="0.5" data-bk="${esc(r)}|${esc(n)}" class="${o && (o._new || +o.yearly !== +o._o.yearly || o._del) ? 'chg' : ''}" value="${v}" placeholder="—" aria-label="${esc(n)} target for ${esc(r)}" ${dis}></td>`; }).join('')}
+          <td><b>${f0(tot)}</b></td><td class="${Math.abs(d) < 0.5 ? 'q' : d > 0 ? 'dpos' : 'dneg'}">${Math.abs(d) < 0.5 ? 'matches' : (d > 0 ? '+' : '−') + f0(Math.abs(d))}</td></tr>`; }).join('')).join('') +
+      `<tr class="tot"><td>Total</td>${names.map(n => `<td>${f0(TG.bk.filter(x => x.basket === n && !x._del && rgs.includes(x.region)).reduce((s, x) => s + (+x.yearly || 0), 0))}</td>`).join('')}<td>${f0(rgs.reduce((s, r) => s + bkT(r), 0))}</td><td></td></tr></tbody></table></div>` +
+      (ad ? `<div style="display:flex;gap:8px;margin:12px 2px;align-items:center"><input type="text" id="tgNewBk" placeholder="New product basket name (as in Zoho)" style="width:280px" aria-label="New product basket"><button class="tgadd" id="tgAddBk">+ Add product column</button></div>` : '') +
+      `<p class="q" style="margin:10px 2px">Yearly ₹ L per region and product basket (Vantage basket names). Leave a cell empty for no target. "vs SE target" compares the row with the region's SE total.</p>`;
+  } else if (TG.tab === 'cp') {
+    const rows = TG.cp.map((o, i) => ({ o, i })).filter(({ o }) => rgs.some(r => cpIn(o, r)) || (o._new && !TG.scope)).filter(({ o }) => !q || nk(o.card).includes(q) || nk(o.se).includes(q) || nk(o.code).includes(q)).sort((a, b) => (+b.o.yearly || 0) - (+a.o.yearly || 0));
+    const sapR = [...new Set(rgs.flatMap(SAPRG))];
+    h = (ad ? `<div style="margin:0 2px 10px"><button class="tgadd" id="tgAddCp">+ Add channel partner</button></div>` : '') +
+      `<table><thead><tr><th>Channel partner</th><th>Code</th><th>SAP region</th><th>Sales engineer</th><th>Yearly ₹ L</th><th>Q1</th><th>Q2</th><th>Q3</th><th>Q4</th><th></th></tr></thead><tbody>` +
+      rows.map(({ o, i }) => `<tr${o._del ? ' class="del"' : ''}${upd(o)}><td>${o._new ? `<input type="text" class="nm chg" data-cp="${i}" data-k="card" value="${esc(o.card)}" placeholder="Partner name as in SAP" aria-label="Partner name">` : `<b>${esc(o.card)}</b>`}</td>
+        <td><input type="text" style="width:100px" data-cp="${i}" data-k="code" class="${ch(o, 'code')}" value="${esc(o.code || '')}" aria-label="Partner code" ${dis}></td>
+        <td><input type="text" style="width:130px" data-cp="${i}" data-k="region" class="${ch(o, 'region')}" value="${esc(o.region || '')}" list="tgSapR" aria-label="SAP region" ${dis}></td>
+        <td><input type="text" style="width:150px" data-cp="${i}" data-k="se" class="${ch(o, 'se')}" value="${esc(o.se || '')}" aria-label="Sales engineer" ${dis}></td>
+        <td><input type="number" min="0" step="0.5" data-cp="${i}" data-k="yearly" class="${ch(o, 'yearly')}" value="${+o.yearly || 0}" aria-label="Yearly target" ${dis}></td>${qs4(o.yearly).map(v => `<td class="q">${f0(v)}</td>`).join('')}
+        <td>${ad ? `<button class="tgdel" data-delcp="${i}" aria-label="${o._del ? 'Undo remove' : 'Remove'}" title="${o._del ? 'Undo remove' : 'Remove'}">${o._del ? '↺' : '✕'}</button>` : ''}</td></tr>`).join('') +
+      `<tr class="tot"><td>Total · ${rows.filter(x => !x.o._del).length} partners</td><td></td><td></td><td></td><td>${f0(rows.filter(x => !x.o._del).reduce((s, x) => s + (+x.o.yearly || 0), 0))}</td><td colspan="5"></td></tr></tbody></table>
+      <datalist id="tgSapR">${sapR.map(x => `<option value="${esc(x)}">`).join('')}</datalist>
+      <p class="q" style="margin:10px 2px">Partner names must match the SAP customer name; region is the SAP region (e.g. KARNATAKA, DELHI NCR).</p>`;
+  } else {
+    h = TG.log.length ? `<table><thead><tr><th>When</th><th>By</th><th>What</th><th>Region</th><th>Name</th><th>Old ₹ L</th><th>New ₹ L</th><th>Note</th></tr></thead><tbody>` +
+      TG.log.map(l => `<tr><td>${new Date(l.at).toLocaleString('en-IN', { day:'2-digit', month:'short', hour:'2-digit', minute:'2-digit' })}</td><td>${esc((l.by_email || '').split('@')[0])}</td><td>${esc({ se:'Engineer', basket:'Product', cp:'Partner', region:'Region' }[l.kind] || l.kind)}</td><td>${esc(l.region || '')}</td><td style="text-align:left">${esc(l.name || '')}</td><td>${l.old_value == null ? '—' : f0(l.old_value)}</td><td>${l.new_value == null ? '—' : f0(l.new_value)}</td><td style="text-align:left">${esc(l.note || '')}</td></tr>`).join('') + '</tbody></table>'
+      : '<p class="q">No changes saved from this panel yet. Targets loaded by SQL (Vantage, 6 Dec 2026) are the starting point.</p>';
+  }
+  body.innerHTML = h; body.scrollTop = keep; tgFoot();
+}
+function tgOpen(){
+  TG.scope = S.rg ? S.rg : (GM === GM_ALL ? '' : 'gm:' + GMS.indexOf(GM));
+  $('tgRg').innerHTML = `<option value="">All regions</option>` + GMS.map((g, i) => `<optgroup label="${esc(g.full)}"><option value="gm:${i}">All of ${esc(g.name)} (${g.regions.length})</option>${g.regions.map(r => `<option value="${esc(r)}">${esc(r)}</option>`).join('')}</optgroup>`).join('');
+  $('tgRg').value = TG.scope; $('tgQ').value = TG.q; $('tgMsg').textContent = '';
+  $('tgO').classList.add('on'); document.body.style.overflow = 'hidden';
+  if (!TG.loaded) { $('tgB').innerHTML = '<p class="q">Loading targets…</p>'; tgLoad().then(tgRender); } else tgRender();
+  setTimeout(() => $('tgX').focus(), 50);
+}
+function tgClose(){ if (tgDirty().n && !confirmLeave()) return; $('tgO').classList.remove('on'); document.body.style.overflow = ''; }
+function confirmLeave(){ const m = $('tgMsg'); if (m.dataset.warn === '1') { m.dataset.warn = ''; return true; } m.dataset.warn = '1'; m.className = 'tgmsg err'; m.textContent = 'Unsaved changes: press Discard, Save, or close again to keep them for later.'; return false; }
+async function tgSave(){
+  const d = tgDirty(); if (!d.n) return;
+  const bad = TG.se.find(r => !r._del && !String(r.se).trim()) || TG.cp.find(r => !r._del && !String(r.card).trim());
+  if (bad) { $('tgMsg').className = 'tgmsg err'; $('tgMsg').textContent = 'Every engineer and partner needs a name.'; return; }
+  const dup = TG.se.filter(r => !r._del).map(r => r.region + '|' + nk(r.se)); if (new Set(dup).size !== dup.length) { $('tgMsg').className = 'tgmsg err'; $('tgMsg').textContent = 'The same engineer is listed twice in one region.'; return; }
+  const body = { action:'targets_save', token:tgToken(), fy:S.fy,
+    se:d.se.map(r => r._del ? { region:r._o.region, se:r._o.se, old_region:r._o.region, old_se:r._o.se, del:true } : { region:r.region, se:String(r.se).trim(), yearly:+r.yearly || 0, visible:r.visible, old_region:r._new ? undefined : r._o.region, old_se:r._new ? undefined : r._o.se }),
+    basket:d.bk.map(r => r._del ? { region:r.region, basket:r.basket, del:true } : { region:r.region, basket:r.basket, yearly:+r.yearly || 0 }),
+    cp:d.cp.map(r => r._del ? { card:r._o.card, del:true } : { card:String(r.card).trim(), code:r.code, region:r.region, se:r.se, yearly:+r.yearly || 0 }),
+    regions:d.rc.map(r => ({ region:r.region, visible:r.visible })) };
+  $('tgSave').disabled = true; $('tgMsg').className = 'tgmsg'; $('tgMsg').textContent = 'Saving…';
+  try { const r = await fetch('/api/user-permissions', { method:'POST', headers:{ 'Content-Type':'application/json' }, body:JSON.stringify(body) });
+    const j = await r.json().catch(() => ({ error:'Server error ' + r.status })); if (!r.ok || !j.ok) throw new Error(j.error || 'Server error ' + r.status);
+    await tgLoad(); tgRender(); $('tgMsg').className = 'tgmsg'; $('tgMsg').textContent = `Saved ${j.saved} change${j.saved === 1 ? '' : 's'}. Page refreshing…`;
+    CPT = null; CPK = ''; loadCPT(); load(true);
+  } catch (e) { $('tgMsg').className = 'tgmsg err'; $('tgMsg').textContent = 'Not saved: ' + e.message; tgFoot(); }
+}
+$('tgBtn').onclick = tgOpen; $('tgX').onclick = tgClose;
+$('tgO').onclick = e => { if (e.target === $('tgO')) tgClose(); };
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('tgO').classList.contains('on')) tgClose(); });
+$('tgTabs').onclick = e => { const b = e.target.closest('button[data-t]'); if (b) { TG.tab = b.dataset.t; tgRender(); } };
+$('tgRg').onchange = () => { TG.scope = $('tgRg').value; tgRender(); };
+$('tgQ').oninput = () => { TG.q = $('tgQ').value; clearTimeout(TG.qt); TG.qt = setTimeout(tgRender, 200); };
+$('tgDis').onclick = () => { TG.loaded = false; $('tgMsg').textContent = ''; tgLoad().then(tgRender); };
+$('tgSave').onclick = tgSave;
+$('tgB').addEventListener('change', e => { const t = e.target;
+  if (t.dataset.rv != null) { TG.rc.find(x => x.region === t.dataset.rv).visible = t.checked; return tgRender(); }
+  if (t.dataset.se != null) { const o = TG.se[+t.dataset.se]; o[t.dataset.k] = t.type === 'checkbox' ? t.checked : t.type === 'number' ? Math.max(0, +t.value || 0) : t.value; return tgRender(); }
+  if (t.dataset.cp != null) { const o = TG.cp[+t.dataset.cp]; o[t.dataset.k] = t.type === 'number' ? Math.max(0, +t.value || 0) : t.value; return tgRender(); }
+  if (t.dataset.bk != null) { const [r, n] = t.dataset.bk.split('|'), i = TG.bk.findIndex(x => x.region === r && x.basket === n), v = t.value === '' ? null : Math.max(0, +t.value || 0);
+    if (i < 0) { if (v != null) TG.bk.push({ region:r, basket:n, yearly:v, _new:true, _o:{} }); }
+    else { const o = TG.bk[i]; if (v == null) { if (o._new) TG.bk.splice(i, 1); else o._del = true; } else { o.yearly = v; o._del = false; } }
+    return tgRender(); } });
+$('tgB').addEventListener('click', e => { const t = e.target.closest('button'); if (!t) return;
+  if (t.dataset.goto) { TG.scope = t.dataset.goto; $('tgRg').value = TG.scope; TG.tab = 'se'; return tgRender(); }
+  if (t.dataset.addse) { TG.se.push({ region:t.dataset.addse, se:'', yearly:0, visible:true, _new:true, _o:{} }); tgRender(); const ins = $('tgB').querySelectorAll(`input[data-k="se"]`); const last = [...ins].find(x => +x.dataset.se === TG.se.length - 1); if (last) last.focus(); return; }
+  if (t.dataset.delse != null) { const i = +t.dataset.delse, o = TG.se[i]; if (o._new) TG.se.splice(i, 1); else o._del = !o._del; return tgRender(); }
+  if (t.dataset.delcp != null) { const i = +t.dataset.delcp, o = TG.cp[i]; if (o._new) TG.cp.splice(i, 1); else o._del = !o._del; return tgRender(); }
+  if (t.id === 'tgAddCp') { const r = tgScopeRegions()[0]; TG.cp.unshift({ card:'', code:'', region:(SAPRG(r)[0] || ''), se:'', yearly:0, _new:true, _o:{} }); return tgRender(); }
+  if (t.id === 'tgAddBk') { const n = String($('tgNewBk').value || '').replace(/\s+/g, ' ').trim(); if (!n) return; const r = tgScopeRegions()[0];
+    if (!TG.bk.some(x => x.basket === n)) TG.bk.push({ region:r, basket:n, yearly:0, _new:true, _o:{} }); return tgRender(); } });
 $('refreshBtn').onclick = () => load();
 let rzT; window.addEventListener('resize', () => { clearTimeout(rzT); rzT = setTimeout(() => { if (S.d) render(); }, 250); });
 window.addEventListener('message', e => { if (e.data && e.data.type === 'pm-tab-shown' && Date.now() - S.loadedAt > 10 * 60 * 1000) load(true); });

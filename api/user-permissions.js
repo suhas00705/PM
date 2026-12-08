@@ -5,6 +5,7 @@
 //   {action:'list',    token}                 → all portal users          (admin only)
 //   {action:'save',    token, email, ...}     → add / approve / edit / block (admin only)
 //   {action:'delete',  token, email}          → remove a user             (admin only)
+//   {action:'targets_save', token, fy, se[], basket[], cp[], regions[]} → Sales Review targets (admin only, 08-Dec-2026)
 // The mobile app (Elmeasure Insights) does NOT use this – it keeps its SMS OTP login (/api/app-otp).
 // Secrets only from Vercel env vars: SUPABASE_SERVICE_KEY (already set). Optional SESSION_SECRET.
 const { sb, body } = require('../lib/appAuth');
@@ -53,6 +54,57 @@ const MSG = { blocked: 'Your access has been blocked. Contact suhas.s@elmeasure.
               pending: 'Your request is waiting for approval by the admin (suhas.s@elmeasure.com).',
               none:    'Your account is not on the list. Sign in again to send an access request.' };
 
+// ---- Sales Review targets (admin only) ------------------------------------------------------------
+// Each list holds changed rows only. A row with del:true is removed; old_region / old_se move or rename an SE.
+// Every change is written to asm_target_log (who, when, old → new).
+const clean = (v, n = 80) => String(v == null ? '' : v).replace(/[<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, n);
+const num = v => { const x = Number(v); if (!isFinite(x) || x < 0 || x > 1e6) throw Object.assign(new Error('Target must be a number between 0 and 10,00,000 (₹ L).'), { code: 400 }); return Math.round(x * 100) / 100; };
+async function saveTargets(b, me) {
+  const fy = parseInt(b.fy, 10); if (!(fy >= 2020 && fy <= 2100)) throw Object.assign(new Error('Bad FY'), { code: 400 });
+  const now = new Date().toISOString(), log = [], q = encodeURIComponent;
+  const take = (a, max) => (Array.isArray(a) ? a : []).slice(0, max);
+  // check every number first, so a bad value saves nothing
+  [...take(b.se, 400), ...take(b.basket, 400), ...take(b.cp, 600)].forEach(r => { if (r && !r.del) num(r.yearly); });
+  let n = 0;
+  for (const r of take(b.se, 400)) {
+    const region = clean(r.region), se = clean(r.se); if (!region || !se) continue;
+    const oldR = clean(r.old_region || region), oldS = clean(r.old_se || se);
+    const [old] = await sb(`asm_se_target?fy=eq.${fy}&region=eq.${q(oldR)}&se=eq.${q(oldS)}&select=yearly,visible`);
+    if (r.del) { await sb(`asm_se_target?fy=eq.${fy}&region=eq.${q(oldR)}&se=eq.${q(oldS)}`, { method: 'DELETE' });
+      log.push({ by_email: me, kind: 'se', fy, region: oldR, name: oldS, old_value: old ? old.yearly : null, new_value: null, note: 'removed' }); n++; continue; }
+    const yearly = num(r.yearly), visible = r.visible !== false;
+    if (old && (oldR !== region || oldS !== se)) await sb(`asm_se_target?fy=eq.${fy}&region=eq.${q(oldR)}&se=eq.${q(oldS)}`, { method: 'DELETE' });
+    await sb('asm_se_target?on_conflict=fy,region,se', { method: 'POST', headers: { Prefer: 'resolution=merge-duplicates' },
+      body: JSON.stringify({ fy, region, se, yearly, visible, updated_by: me, updated_at: now }) });
+    log.push({ by_email: me, kind: 'se', fy, region, name: se, old_value: old ? old.yearly : null, new_value: yearly,
+      note: !old ? 'added' : (oldR !== region ? `moved from ${oldR}` : oldS !== se ? `renamed from ${oldS}` : (old.visible !== visible ? (visible ? 'shown' : 'hidden') : 'target')) }); n++;
+  }
+  for (const r of take(b.basket, 400)) {
+    const region = clean(r.region), basket = clean(r.basket); if (!region || !basket) continue;
+    const [old] = await sb(`asm_basket_target?fy=eq.${fy}&region=eq.${q(region)}&basket=eq.${q(basket)}&select=yearly`);
+    if (r.del) { await sb(`asm_basket_target?fy=eq.${fy}&region=eq.${q(region)}&basket=eq.${q(basket)}`, { method: 'DELETE' }); }
+    else await sb('asm_basket_target?on_conflict=fy,region,basket', { method: 'POST', headers: { Prefer: 'resolution=merge-duplicates' },
+      body: JSON.stringify({ fy, region, basket, yearly: num(r.yearly), updated_by: me, updated_at: now }) });
+    log.push({ by_email: me, kind: 'basket', fy, region, name: basket, old_value: old ? old.yearly : null, new_value: r.del ? null : num(r.yearly), note: r.del ? 'removed' : (old ? 'target' : 'added') }); n++;
+  }
+  for (const r of take(b.cp, 600)) {
+    const card = clean(r.card, 120); if (!card) continue;
+    const [old] = await sb(`asm_cp_target?fy=eq.${fy}&card=eq.${q(card)}&select=yearly`);
+    if (r.del) { await sb(`asm_cp_target?fy=eq.${fy}&card=eq.${q(card)}`, { method: 'DELETE' }); }
+    else await sb('asm_cp_target?on_conflict=fy,card', { method: 'POST', headers: { Prefer: 'resolution=merge-duplicates' },
+      body: JSON.stringify({ fy, card, code: clean(r.code, 20) || null, region: clean(r.region) || null, se: clean(r.se) || null, yearly: num(r.yearly), updated_by: me, updated_at: now }) });
+    log.push({ by_email: me, kind: 'cp', fy, region: clean(r.region) || null, name: card, old_value: old ? old.yearly : null, new_value: r.del ? null : num(r.yearly), note: r.del ? 'removed' : (old ? 'target' : 'added') }); n++;
+  }
+  for (const r of take(b.regions, 60)) {
+    const region = clean(r.region); if (!region) continue;
+    await sb('asm_region_cfg?on_conflict=fy,region', { method: 'POST', headers: { Prefer: 'resolution=merge-duplicates' },
+      body: JSON.stringify({ fy, region, visible: r.visible !== false, updated_by: me, updated_at: now }) });
+    log.push({ by_email: me, kind: 'region', fy, region, name: region, note: r.visible !== false ? 'shown' : 'hidden' }); n++;
+  }
+  if (log.length) await sb('asm_target_log', { method: 'POST', body: JSON.stringify(log) });
+  return { ok: true, saved: n, at: now };
+}
+
 module.exports = async (req, res) => {
   res.setHeader('Cache-Control', 'no-store');
   if (req.method !== 'POST') return res.status(405).json({ error: 'Use POST' });
@@ -88,7 +140,10 @@ module.exports = async (req, res) => {
       return res.status(200).json(perms(u, me));
     }
 
-    if (me !== ADMIN_EMAIL) return res.status(403).json({ error: 'Only the admin can manage users.' });
+    if (me !== ADMIN_EMAIL) return res.status(403).json({ error: 'Only the admin can manage users and targets.' });
+
+    // 08-Dec-2026: Sales Review → Targets panel. Replaces manual SQL for SE / basket / partner targets.
+    if (b.action === 'targets_save') return res.status(200).json(await saveTargets(b, me));
 
     if (b.action === 'list') {
       const users = await sb('user_permissions?select=*');
