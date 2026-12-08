@@ -686,6 +686,13 @@ function renderActKpi(t){
     <div class="kg k4">${go('acCard', 'Leads created', t.l.toLocaleString('en-IN'), 'am')}${go('acCard', 'Quotes created', t.q.toLocaleString('en-IN'), 'mi')}${go('awCard', 'Visits', t.v.toLocaleString('en-IN'))}${go('awCard', 'Avg visits / engineer', avg.toFixed(1))}</div>
     <div class="kf">${t.none} engineer${t.none === 1 ? '' : 's'} with no activity · click a figure to open its block</div>`; }
 
+// 08-Dec-2026: sales engineer's first name written up inside the bar (shortened to fit, skipped when the bar is too short)
+function awName(n, cx, by, room, bw){
+  if (bw < 11 || room < 16) return '';
+  let t = String(n || '').trim().split(/\s+/)[0] || '', max = Math.floor(room / 5.4);
+  if (max < 3) return ''; if (t.length > max) t = t.slice(0, max - 1) + '…';
+  return `<text transform="translate(${cx + 3.2} ${by}) rotate(-90)" font-size="9" font-weight="600" fill="#fff" fill-opacity=".92" style="pointer-events:none;font-family:Inter,'Segoe UI',sans-serif">${esc(t)}</text>`;
+}
 function renderAct(rgs, sm){
   if (!S.act) { $('acTab').innerHTML = '<tbody><tr><td class="sec">Loading activity…</td></tr></tbody>'; renderActKpi(null); return; }
   if (!S.act.ok) { renderActKpi(null); $('acTab').innerHTML = '<tbody><tr><td class="sec">SE activity needs SQL PART 9 (supabase/asm_activity.sql) and the first Zoho Meetings / Quotes sync.</td></tr></tbody>'; $('awC').innerHTML = ''; $('awL').innerHTML = ''; return; }
@@ -718,7 +725,7 @@ function renderAct(rgs, sm){
   let g = '';
   wks.forEach((w, wi) => { const x0 = pad + wi * gw + 6, all = Object.values(W[w]), avg = all.reduce((s, o) => s + o.v, 0) / Math.max(1, all.length);
     K.forEach((k, i) => { const v = (W[w][k] || {}).v || 0, x = x0 + i * (bw + 2);
-      if (v) g += `<rect x="${x}" y="${y(v)}" width="${bw}" height="${H - 46 - y(v)}" rx="2" fill="${ACOL[i]}"><title>${esc(tot[k].n)} · ${v} visits</title></rect>` + (bw >= 9 ? `<text x="${x + bw / 2}" y="${H - 50}" text-anchor="middle" font-size="8.5" font-weight="700" fill="#fff">${v}</text>` : ''); });
+      if (v) g += `<rect x="${x}" y="${y(v)}" width="${bw}" height="${H - 46 - y(v)}" rx="2" fill="${ACOL[i]}"><title>${esc(tot[k].n)} · ${v} visits</title></rect>` + (bw >= 9 ? `<text x="${x + bw / 2}" y="${H - 50}" text-anchor="middle" font-size="8.5" font-weight="700" fill="#fff">${v}</text>` : '') + awName(tot[k].n, x + bw / 2, H - 60, H - 46 - y(v) - 18, bw); });
     g += `<line x1="${x0 - 3}" x2="${x0 + K.length * (bw + 2)}" y1="${y(avg)}" y2="${y(avg)}" stroke="#e04848" stroke-dasharray="4 3" stroke-width="1.2"><title>team average ${avg.toFixed(1)}</title></line>`;
     const sum = all.reduce((s, o) => s + o.v, 0), d = new Date(w);
     g += `<text x="${x0}" y="${H - 28}" font-size="11" font-weight="700" fill="#0a3d6b">${d.getDate()} ${MN[d.getMonth() + 1]}</text><text x="${x0}" y="${H - 14}" font-size="9.5" fill="#7c93b8">${sum} · ${(sum / 7 / Math.max(1, all.length)).toFixed(2)}/SE/day</text>`; });
