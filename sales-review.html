@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<script src="/pm-cache.js?v=1"></script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Sales Review</title>
@@ -297,19 +298,41 @@
   .wpc{display:flex;align-items:center;gap:8px;font-size:12px;color:#3b5384;font-weight:700;margin-left:auto}.mbw{width:120px;height:7px;border-radius:4px;background:#e3e9f3;overflow:hidden}.mbw i{display:block;height:100%;background:linear-gradient(90deg,#00a3a3,#2ee6c9)}
   .wpo{color:#c62828}.wpt{font-size:11px;font-weight:800;color:#b45309;background:#fff4e0;border-radius:999px;padding:2px 8px}tr.wpp td{background:#fffaf0}
   html[data-th=midnight] .wpc{color:#9fb6d9}html[data-th=midnight] .mbw{background:#24324c}html[data-th=midnight] tr.wpp td{background:#2a2414}html[data-th=midnight] .wpt{background:#3a2e10;color:#fbbf24}
+  /* 08-Dec-2026 refined filter bar */
+  .fl.fl2{gap:10px 22px;padding:10px 16px 12px;align-items:flex-start}
+  .fl2 .fg{display:flex;flex-direction:column;gap:5px;min-width:0}
+  .fl2 .lb{font-size:10px;text-transform:uppercase;letter-spacing:.08em;padding-left:4px}
+  .fl2 .prd{display:flex;gap:8px;flex-wrap:wrap}
+  .fl2 .fbr{flex-basis:100%;height:1px;background:#edf1f7;margin:0}
+  .fl2 .seg{background:#f2f5fa;border:1px solid #e3e9f2;border-radius:10px;padding:3px;gap:2px}
+  .fl2 .seg button{padding:5px 11px;font-size:12.5px;border-radius:7px;color:#41557d;transition:background .15s}
+  .fl2 .seg button:not(.on):hover{background:#fff;box-shadow:0 1px 2px rgba(20,40,80,.08)}
+  .fl2 .seg button.on{box-shadow:0 2px 6px rgba(0,95,168,.25)}
+  .fl2 .seg button.on{color:#fff}.fl2 .seg button.fut{color:#b3bfd2}
+  .fl2 .seg.sq{background:#fff}
+  .fl2 #monSeg button{min-width:40px;padding:5px 8px}
+  .fl2 .seg button small{font-size:10px;opacity:.55;margin-left:3px}
+  html[data-th=midnight] .fl2 .fbr{background:#24324c}html[data-th=midnight] .fl2 .seg{background:#111b2d}html[data-th=midnight] .fl2 .seg.sq{background:#141e31}html[data-th=midnight] .fl2 .seg button:not(.on):hover{background:#1d2a44}
+  .fl2,.fl2 .seg button{font-family:Inter,'Segoe UI',system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+  .fl2 .seg button{font-weight:500;font-size:12.5px;letter-spacing:-.005em;color:#3d4f6e;padding:6px 12px}
+  .fl2 .seg button.on{font-weight:600}
+  .fl2 .lb{font-weight:600;color:#8090ab;font-size:10px}
+  .fl2 .seg button small{font-weight:500;font-size:10.5px}
+  .fl2 #monSeg button{padding:6px 9px}
 </style>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 </head>
 <body>
 <div class="wrap">
   <div class="gmh"><div><h1 id="h1">Sales Review</h1><div class="s" id="sub"></div></div>
     <div class="r"><span class="s" id="asof"></span><button class="btnw tgb" id="tgBtn" title="Targets: view and edit region, sales engineer, product and partner targets"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/></svg>Targets</button><button class="btnw" id="mzAll" title="Minimise or expand every module">⊟ Minimise all</button><button class="btnw" id="refreshBtn">↻ Refresh</button><div class="thp"><button class="btnw tb" id="thBtn" title="Change the colour theme of this tab"><i id="thSw"></i>Theme ▾</button><div class="thm" id="thMenu"></div></div></div></div>
   <div class="err" id="errBox"></div>
-  <div class="fl">
-    <span class="lb">VIEW</span><div class="seg" id="docSeg"><button data-d="OB" class="on">Order booking</button><button data-d="INV">Invoicing</button></div>
-    <span class="lb">QUICK</span><div class="seg" id="quickSeg"><button data-q="cur">This month</button><button data-q="qtr">This quarter</button><button data-q="ytd">Apr → now</button></div>
-    <span class="lb">MONTHS</span><div class="seg" id="monSeg"></div>
-    <span class="lb">GM</span><div class="seg" id="gmSeg"></div>
-    <span class="lb">REGION</span><div class="seg" id="rgSeg"></div>
+  <div class="fl fl2">
+    <div class="fg"><span class="lb">View</span><div class="seg" id="docSeg"><button data-d="OB" class="on">Order booking</button><button data-d="INV">Invoicing</button></div></div>
+    <div class="fg"><span class="lb">Period</span><div class="prd"><div class="seg sq" id="quickSeg"><button data-q="cur">This month</button><button data-q="qtr">This quarter</button><button data-q="ytd">Apr → now</button></div><div class="seg" id="monSeg"></div></div></div>
+    <div class="fbr"></div>
+    <div class="fg"><span class="lb">GM</span><div class="seg" id="gmSeg"></div></div>
+    <div class="fg"><span class="lb">Region</span><div class="seg" id="rgSeg"></div></div>
   </div>
   <div class="hero" id="hero"></div>
   <div class="grid" style="grid-template-columns:1.25fr 1fr">

@@ -43,6 +43,12 @@ async function zohoCreateLead(req, res) {
   }
 }
 
+// 08-Dec-2026 (egress): ?fmt=c → rows as arrays (keys sent once), &since=ISO → only rows changed since then, plus the total
+// row count so the browser can tell when rows were deleted. Without fmt=c the old full JSON is returned unchanged.
+const pack = (objs, cols) => ({ cols, rows: objs.map(o => cols.map(c => o[c] === undefined ? null : o[c])) });
+const validSince = s => typeof s === 'string' && /^\d{4}-\d{2}-\d{2}T[\d:.]+(Z|[+-]\d{2}:?\d{2})?$/.test(s) ? s : null;
+const POT_C = ['id','Deal_Name','AccountName','OwnerName','Region','Amount','Probability','Stage','Closing_Date','Qty','Product_Solution_Type_Multi_Select','Created_Time','_m'];
+
 module.exports = async (req, res) => {
   res.setHeader('Cache-Control', 'no-store');
   res.setHeader('Access-Control-Allow-Origin', '*');
@@ -67,6 +73,17 @@ module.exports = async (req, res) => {
 
 
   try {
+    if (req.query && req.query.fmt === 'c') {
+      const cookieHeader = req.headers.cookie || '';
+      const rc = cookieHeader.split(';').find(c => c.trim().startsWith('pm_regions='));
+      const regions = rc ? decodeURIComponent(rc.split('=')[1].trim()).split(',').filter(Boolean) : [];
+      const since = validSince(req.query.since);
+      const [rows, total] = await Promise.all([
+        supabasePotentials.getPotentialsCompact(regions, since, req.query.fresh === '1'),
+        supabasePotentials.countPotentials(regions).catch(() => null)
+      ]);
+      return sendJson(req, res, 200, { fmt:'c', since, total, now:new Date().toISOString(), ...pack(rows, POT_C) });
+    }
     const cookieHeader = req.headers.cookie || '';
     const regionCookie = cookieHeader.split(';').find(c => c.trim().startsWith('pm_regions='));
     const allowedRegions = regionCookie

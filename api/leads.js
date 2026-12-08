@@ -337,6 +337,12 @@ async function handleConvertToPotential(req, res) {
   return res.status(200).json({ success: true, deal_id: dealId, deal_name: dealName });
 }
 
+// 08-Dec-2026 (egress): ?fmt=c → rows as arrays (keys sent once), &since=ISO → only rows changed since then, plus the total
+// row count so the browser can tell when rows were deleted. Without fmt=c the old full JSON is returned unchanged.
+const pack = (objs, cols) => ({ cols, rows: objs.map(o => cols.map(c => o[c] === undefined ? null : o[c])) });
+const validSince = s => typeof s === 'string' && /^\d{4}-\d{2}-\d{2}T[\d:.]+(Z|[+-]\d{2}:?\d{2})?$/.test(s) ? s : null;
+const LEAD_C = ['id','Full_Name','Company','AccountName','OwnerName','Lead_Status','Order_Value','Region','Product_Solution_Type_Multi_Select','Created_Time','_m'];
+
 // ── Main handler ──────────────────────────────────────────────────────────────
 
 module.exports = async (req, res) => {
@@ -378,6 +384,18 @@ module.exports = async (req, res) => {
 
   // Normal leads + engineers mode
   try {
+    if (req.query && req.query.fmt === 'c') {
+      const cookieHeader = req.headers.cookie || '';
+      const rc = cookieHeader.split(';').find(c => c.trim().startsWith('pm_regions='));
+      const regions = rc ? decodeURIComponent(rc.split('=')[1].trim()).split(',').filter(Boolean) : [];
+      const since = validSince(req.query.since);
+      const [rows, total, eng] = await Promise.all([
+        supabaseLeads.getLeadsCompact(regions, since, req.query.fresh === '1'),
+        supabaseLeads.countLeads(regions).catch(() => null),
+        supabaseLeads.getCachedEngineers().catch(() => [])
+      ]);
+      return sendJson(req, res, 200, { fmt:'c', since, total, now:new Date().toISOString(), ...pack(rows, LEAD_C), engineers: eng });
+    }
     const cookieHeader = req.headers.cookie || '';
     const regionCookie = cookieHeader.split(';').find(c => c.trim().startsWith('pm_regions='));
     const allowedRegions = regionCookie
