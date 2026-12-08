@@ -292,6 +292,11 @@
   .box .bd{overflow:auto}
   .box th,.box td{text-align:left}.box th:last-child,.box td:last-child{text-align:right}
   @media(max-width:1000px){.ft{grid-template-columns:repeat(2,minmax(0,1fr))}.dn{flex-direction:column}.br{grid-template-columns:110px 1fr 54px 50px}.hero{grid-template-columns:repeat(2,minmax(0,1fr))}.grid{grid-template-columns:1fr!important}.bk,.bt,.xb{grid-template-columns:repeat(2,minmax(0,1fr))}.rc{grid-template-columns:1fr}}
+  .kg.k4{grid-template-columns:repeat(4,1fr)}.kwn{cursor:pointer;border-radius:6px;margin:-3px -5px;padding:3px 5px}.kwn:hover{background:rgba(255,255,255,.09)}.kg .kwn b{color:#d8c8ff}
+  .wpb{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:10px 14px 4px}.wps button small{font-weight:600;opacity:.75}
+  .wpc{display:flex;align-items:center;gap:8px;font-size:12px;color:#3b5384;font-weight:700;margin-left:auto}.mbw{width:120px;height:7px;border-radius:4px;background:#e3e9f3;overflow:hidden}.mbw i{display:block;height:100%;background:linear-gradient(90deg,#00a3a3,#2ee6c9)}
+  .wpo{color:#c62828}.wpt{font-size:11px;font-weight:800;color:#b45309;background:#fff4e0;border-radius:999px;padding:2px 8px}tr.wpp td{background:#fffaf0}
+  html[data-th=midnight] .wpc{color:#9fb6d9}html[data-th=midnight] .mbw{background:#24324c}html[data-th=midnight] tr.wpp td{background:#2a2414}html[data-th=midnight] .wpt{background:#3a2e10;color:#fbbf24}
 </style>
 </head>
 <body>
@@ -515,7 +520,7 @@ function render(){
   const today = new Date(), cm = today.getMonth() + 1, dim = (m) => new Date(m <= 3 ? S.fy + 1 : S.fy, m, 0).getDate();
   const pDays = S.months.reduce((a, m) => a + dim(m), 0);
   const eDays = S.months.reduce((a, m) => IDX(m) < IDX(cm) ? a + dim(m) : m === cm ? a + Math.max(1, today.getDate()) : a, 0);
-  const card = (doc, ttl, foot) => {
+  const card = (doc, ttl, foot, wonT) => {
     const act = S.months.reduce((s, m) => s + actual(doc, rgs, m), 0);
     const cum = rgs.reduce((s, r) => s + periodTarget(regionT(r), monthActs(doc, r), S.months), 0), plan = tSel, car = Math.max(0, cum - plan);
     const p = pc(act, cum), gap = Math.max(0, cum - act), left = Math.max(1, pDays - eDays), doing = eDays ? act / eDays : 0;
@@ -525,11 +530,11 @@ function render(){
       <div class="kv">₹${f1(act)} <small>L of ₹${f1(cum)} L</small><span class="kp">${pcs(p)}</span></div>
       <div class="kb"><i class="a" style="width:${w(act / Math.max(cum, 1e-9) * 100)}"></i><i class="pl" style="width:${w(plan / Math.max(cum, 1e-9) * 100)}"></i><i class="mk" style="left:${w(eDays / Math.max(1, pDays) * 100)}"></i></div>
       <div class="kl"><span><i class="q1"></i>Plan ₹${f1(plan)}</span><span><i class="q2"></i>Carried ₹${f1(car)}</span><span style="margin-left:auto">day ${eDays}/${pDays}</span></div>
-      <div class="kg"><div><span>Gap</span><b>₹${f1(gap)}</b></div><div><span>Need/day</span><b class="am">₹${f1(gap / left)}</b></div><div><span>Doing/day</span><b class="mi">₹${f1(doing)}</b></div></div>
+      <div class="kg${wonT != null ? ' k4' : ''}"><div><span>Gap</span><b>₹${f1(gap)}</b></div><div><span>Need/day</span><b class="am">₹${f1(gap / left)}</b></div><div><span>Doing/day</span><b class="mi">₹${f1(doing)}</b></div>${wonT != null ? `<div class="ck2 kwn" data-k="won" title="Closed-won potentials · click for OA status"><span>Closed won ›</span><b>₹${f1(wonT)}</b></div>` : ''}</div>
       <div class="kf">${foot(act, cum)}</div></div>`; };
   const fyInvT = ytdT;
   $('hero').innerHTML = card('OB', 'Order booking', (a, c) => `At this pace: <b>₹${f1(eDays ? a / eDays * pDays : 0)} L</b> (${pcs(pc(eDays ? a / eDays * pDays : 0, c))}) by the end of ${MN[S.months[S.months.length - 1]]}<br>
-        Closed won (potentials) <b class="ck2" data-k="won">₹${f1(won)} L</b> · FY OB <b>₹${f1(fyOB)} L</b> of ₹${f1(FT)} L (${pcs(p1)})`) +
+        FY OB <b>₹${f1(fyOB)} L</b> of ₹${f1(FT)} L (${pcs(p1)})`, won) +
     card('INV', 'Invoicing', (a, c) => `YTD invoiced <b>₹${f1(fyINV)} L</b> of ₹${f1(fyInvT)} L (${pcs(p4)}, Apr → ${MN[MONTHS[li]]})<br>FY invoiced vs FY target ${pcs(pc(fyINV, FT))}`) +
     `<div class="kc nl"><div class="kh"><span class="l">Payment overdue &amp; collected</span><span class="st">NOT LINKED</span></div>
       <div class="kv">— <small>overdue &gt;60 days</small></div>
@@ -737,6 +742,7 @@ async function openList(kind, se, months){
   const T = { OB:'Order booking (OAs)', INV:'Invoices', won:'Closed-won potentials', open:'Open potentials', leads:'Open leads' }[kind];
   $('ovT').textContent = `${T}${se ? ' · ' + se : ''}`; $('ovS').textContent = `${rgs.join(', ')} · ${months.length === 1 ? MN[months[0]] : MN[months[0]] + '–' + MN[months[months.length - 1]]} · links open in Zoho CRM`;
   $('ovB').innerHTML = '<div class="sec">Loading…</div>'; $('ov').classList.add('on');
+  if (kind === 'won') { const ok = await wonPop(rgs, months, se); if (ok) return; }
   try {
     const r = await rpc('asm_list', { p_cy:S.fy, p_rgs:rgs, p_kind:kind, p_months:months, p_se:se || null });
     let h;
@@ -755,6 +761,27 @@ async function openList(kind, se, months){
     $('ovB').innerHTML = `<div class="sec"><b>${r.length}</b> ${r.length >= 400 ? '(top 400 by value) ' : ''}· total ₹${f1(sum)} L${kind === 'OB' || kind === 'INV' ? ' · Excel-era documents (before 29 Sep) have no Zoho link' : ''}</div><div class="tw"><table>${h}</tbody></table></div>`;
   } catch (e) { $('ovB').innerHTML = `<div class="sec" style="color:#b42323">Could not load — ${esc(e.message)}</div>`; }
 }
+/* 08-Dec-2026: closed-won potentials with OA status (asm_won_oa, Part 12A). Falls back to the plain list if the SQL is not run yet. */
+const WP = { r:[], t:'pend' };
+async function wonPop(rgs, months, se){
+  let r; try { r = await rpc('asm_won_oa', { p_cy:S.fy, p_rgs:rgs, p_months:months, p_se:se || null }); } catch (e) { return false; }
+  WP.r = r || []; WP.t = WP.r.some(a => !+a[7]) ? 'pend' : 'all'; $('ovT').textContent = `Closed-won potentials · OA status${se ? ' · ' + se : ''}`; drawWon(); return true;
+}
+function drawWon(){
+  const R = WP.r, pend = R.filter(a => !+a[7]), done = R.filter(a => +a[7]), sv = l => l.reduce((s, a) => s + +a[5], 0);
+  const L = WP.t === 'pend' ? pend : WP.t === 'done' ? done : R, td = new Date();
+  const age = d => d ? Math.max(0, Math.round((td - new Date(d)) / 864e5)) : '';
+  const seg = (k, t, l) => `<button data-wt="${k}" class="${WP.t === k ? 'on' : ''}">${t} <small>${l.length} · ₹${f1(sv(l))} L</small></button>`;
+  const h = `<thead><tr><th>Potential</th><th>Account</th><th>Owner</th><th>Region</th><th>₹ L</th><th>Closed</th><th>${WP.t === 'pend' ? 'Days waiting' : 'OA no.'}</th>${WP.t !== 'pend' ? '<th>OA ₹ L</th>' : ''}</tr></thead><tbody>` +
+    L.map(a => `<tr${!+a[7] && WP.t === 'all' ? ' class="wpp"' : ''}><td><a class="dd" target="_blank" rel="noopener" href="${ZOHO}Potentials/${encodeURIComponent(a[0])}">${esc(a[1] || a[0])} ↗</a></td><td style="text-align:left">${esc(a[2])}</td><td>${esc(a[3])}</td><td>${esc(a[4])}</td><td>${f1(a[5])}</td><td>${esc(a[6] || '')}</td>` +
+      (WP.t === 'pend' ? `<td><b class="${age(a[6]) > 15 ? 'wpo' : ''}">${age(a[6])}</b></td>` : `<td>${+a[7] ? (a[10] ? `<a class="dd" target="_blank" rel="noopener" href="${ZOHO}SalesOrders/${encodeURIComponent(a[10])}">${esc(a[8])} ↗</a>` : esc(a[8])) : '<span class="wpt">Pending</span>'}</td><td>${+a[7] ? f1(a[9]) : '—'}</td>`) + '</tr>').join('') + '</tbody>';
+  const cv = sv(R) ? sv(done) / sv(R) * 100 : 0;
+  $('ovB').innerHTML = `<div class="wpb"><div class="seg wps">${seg('pend', 'Pending OA', pend)}${seg('done', 'Converted to OA', done)}${seg('all', 'All won', R)}</div>
+    <div class="wpc"><span>Converted ${cv.toFixed(0)}% of won value</span><div class="mbw"><i style="width:${cv.toFixed(1)}%"></i></div></div></div>
+    <div class="sec">${WP.t === 'pend' ? 'Won in Zoho but no OA linked yet — chase these for PO / OA. Over 15 days waiting is in red.' : WP.t === 'done' ? 'Won potentials that already have an OA in Zoho (cancelled OAs ignored).' : 'All closed-won potentials closing in the selected months.'}</div>
+    <div class="tw">${L.length ? `<table>${h}</table>` : '<div class="sec">Nothing here.</div>'}</div>`;
+}
+document.addEventListener('click', e => { const b = e.target.closest('[data-wt]'); if (b) { WP.t = b.dataset.wt; drawWon(); } });
 document.addEventListener('click', e => {
   const g = e.target.closest('[data-go]'); if (g) { goCard(g.dataset.go); return; }
   const a = e.target.closest('a.dd[data-k]'); if (a) { e.preventDefault(); openList(a.dataset.k, a.dataset.se || null, a.dataset.m ? [+a.dataset.m] : null); return; }
