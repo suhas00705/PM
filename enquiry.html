@@ -187,6 +187,7 @@ tfoot td{position:sticky;bottom:0;background:#0b2942;color:#fff;font-weight:800;
     <div class="logo"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#5ff5dc" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h10l6 6v10H4z"/><path d="M14 4v6h6"/><circle cx="10.5" cy="14.5" r="2.6"/><path d="M12.4 16.4 15 19"/></svg></div>
     <div><h1>Enquiry Decoder</h1><p class="sub">Drop any enquiry or BOQ: it's split by our basket, matched to our cat codes and made quote-ready</p></div>
     <div class="sp"></div>
+    <button class="hbtn" id="refreshBtn" title="Reload the latest product data and saved enquiries" onclick="(function(b){var busy=(document.getElementById('pasteText')||{}).value||!(document.getElementById('res')||{classList:{contains:function(){return true}}}).classList.contains('hide');if(busy&&!b.dataset.ok){b.dataset.ok=1;b.textContent='⟳ Click again · clears this enquiry';setTimeout(function(){delete b.dataset.ok;b.textContent='⟳ Refresh'},4000);return;}location.reload()})(this)">⟳ Refresh</button>
     <button class="hbtn" id="bNew" title="Clear everything and check the next enquiry">&#8635; Reset · next enquiry</button>
     <button class="hbtn" id="bSaved"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg> Saved enquiries</button>
   </div>

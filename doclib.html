@@ -224,6 +224,7 @@ a{color:inherit}
 .toast.on{opacity:1;transform:translateX(-50%)}
 @media(max-width:760px){.doc{grid-template-columns:1fr}.acts{justify-content:flex-start}.kd{justify-self:start}.stats{margin-left:0}.cv3{width:200px;height:290px}.cf{height:380px}.cfa{display:none}.seg button{padding:7px 10px}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}.rv{opacity:1;translate:none;scale:1}}
+.rfb{font:inherit;font-size:13px;font-weight:700;cursor:pointer;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.45);color:#fff;border-radius:10px;padding:8px 13px;white-space:nowrap}.rfb:hover{background:rgba(255,255,255,.24)}
 </style></head>
 <body><div class="wrap">
 <div class="hero" id="hero">
@@ -232,6 +233,7 @@ a{color:inherit}
     <div class="logo">📚</div>
     <div><h1 id="h1">Doc Library</h1><p class="sub">Catalogues, datasheets, Modbus register maps, programming guides, manuals and software from elmeasure.com</p></div>
     <div class="stats" id="stats"></div>
+    <button class="rfb" id="refreshBtn" title="Fetch the latest library" onclick="try{sessionStorage.setItem('pmFresh',Date.now())}catch(e){};location.reload()">⟳ Refresh</button>
   </div>
   <form class="sbox" id="sform" autocomplete="off">
     <span class="mg">🔍</span>

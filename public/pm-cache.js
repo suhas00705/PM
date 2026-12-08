@@ -8,6 +8,7 @@
   const MAX_AGE = 6 * 36e5, FRESH_MS = 20000, DB = 'pm-rpc', ST = 'r';
   const realFetch = window.fetch.bind(window);
   let freshAt = 0, verP = null, verAt = 0;
+  try { const f = +sessionStorage.getItem('pmFresh'); if (f && Date.now() - f < 15000) { freshAt = Date.now(); sessionStorage.removeItem('pmFresh'); } } catch (e) {}   // Refresh buttons that reload the page
   document.addEventListener('click', e => { const b = e.target && e.target.closest && e.target.closest('button,a');
     if (b && (/refresh/i.test(b.id || '') || /refresh|↻|⟳/i.test(b.textContent || ''))) freshAt = Date.now(); }, true);
   const idb = () => new Promise((res, rej) => { const r = indexedDB.open(DB, 1); r.onupgradeneeded = () => r.result.createObjectStore(ST); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });

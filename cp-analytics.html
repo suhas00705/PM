@@ -154,6 +154,7 @@
       <div class="sub" id="pageSub">What channel partners buy, how their basket mix is shifting, and the discounts they get — value = DocTotalFC</div>
     </div>
     <div style="display:flex;gap:14px;align-items:center;flex-wrap:wrap">
+      <button class="btn" id="refreshBtn" title="Fetch the latest synced data" onclick="try{sessionStorage.setItem('pmFresh',Date.now())}catch(e){};location.reload()">⟳ Refresh</button>
       <div class="toggle" id="viewToggle">
         <button data-v="cp" class="on">Channel Partner Analytics</button>
         <button data-v="perf">Partners Performance</button>
