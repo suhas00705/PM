@@ -322,6 +322,11 @@
   .ft .f .pr{position:absolute;top:6px;right:7px;font-size:10px;font-weight:800;background:#fff;color:#0a3d6b;border-radius:8px;padding:1px 6px;box-shadow:0 1px 3px rgba(10,40,80,.15);z-index:2}
   .ft .f .pr small{font-size:9px;font-weight:600;opacity:.65;margin-left:1px}.ft .f .pr.p1{background:#ffd75e;color:#5a3d00}.ft .f .pr.p2{background:#e3e8ef;color:#2b3a52}.ft .f .pr.p3{background:#f3c9a0;color:#5a3010}
   .ft .f:has(.pr) .n{padding-right:52px}
+  #proT tr.prg{cursor:pointer}#proT tr.prg td:first-child{font-weight:700}#proT tr.prg:hover td{background:rgba(0,137,184,.05)}
+  #proT .pcar{display:inline-block;width:14px;color:#5b6f93;font-size:11px}#proT .pcn{font-weight:500;color:#8a9bb8;font-size:11px;margin-left:4px}
+  #proT tr.pse td{font-size:12.5px;color:#3d4f6e;padding-top:5px;padding-bottom:5px}#proT tr.pse td:first-child{padding-left:30px}#proT tr.pse .bar2{height:10px}
+  html[data-th=midnight] #proT tr.pse td{color:#b9c9e2}
+  #kAct .vbad{color:#ffb3b3}#kAct .vlo{display:block;color:#ffd6a0;cursor:pointer;line-height:1.5}#kAct .vlo b{color:#fff}#kAct .vok{color:#5ff5dc}#kAct .vnote{opacity:.7;font-size:10.5px}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 </head>
@@ -367,7 +372,7 @@
     <div class="aw"><table id="acTab"></table></div>
     <div class="sec">Visits = Zoho Meetings by start date in the selected months (scheduled meetings later in the month count, as in Vantage) · Leads = leads created · Quotes = distinct quote numbers created (revisions not counted twice).</div>
 </div>
-    <div class="card prx"><div class="card-h">Lead proactiveness · Apr → now<span>how early orders entered Zoho</span></div>
+    <div class="card prx"><div class="card-h"><b id="proH">Lead proactiveness</b><span>how early orders entered Zoho</span></div>
       <div class="tw prw"><table id="proT"></table></div>
       <div class="lg" style="padding-top:8px;flex-wrap:wrap"><span><i class="b0"></i>no deal</span><span><i class="b1"></i>same day</span><span><i class="b2"></i>1–7 days</span><span><i class="b3"></i>8–30</span><span><i class="b4"></i>31–90</span><span><i class="b5"></i>90+ days</span></div>
       <div class="sec" id="proS"></div></div>
@@ -689,15 +694,25 @@ function seRegionMap(){
   const V = {}; S.d.sales.forEach(a => { if (a[0] !== 'OB') return; const k = AKEY(a[3]); (V[k] = V[k] || {})[a[2]] = (V[k][a[2]] || 0) + +a[5]; });
   Object.entries(V).forEach(([k, o]) => { if (!M.has(k)) M.set(k, Object.entries(o).sort((x, y) => y[1] - x[1])[0][0]); });
   return M; }
+// 09-Dec-2026: working days (Mon–Sat) in the selected months, up to today
+function workDays(){ const t = new Date(); t.setHours(0, 0, 0, 0); let n = 0;
+  S.months.forEach(m => { const y = m <= 3 ? S.fy + 1 : S.fy, dim = new Date(y, m, 0).getDate();
+    for (let d = 1; d <= dim; d++) { const x = new Date(y, m - 1, d); if (x > t) break; if (x.getDay() !== 0) n++; } });
+  return Math.max(1, n); }
+const VISIT_MIN = 3;   // visits per engineer per working day
 function renderActKpi(t){
   const el = $('kAct'); if (!el) return;
   const go = (id, lab, val, cls) => `<div class="go" data-go="${id}"><span>${lab}</span><b class="${cls || ''}">${val}</b></div>`;
   if (!t) { el.innerHTML = `<div class="kh"><span class="l">${perLabel()} · SE activity</span><span class="st">ZOHO</span></div><div class="kv">— <small>${S.act && !S.act.ok ? 'needs SQL PART 9 + first sync' : 'loading…'}</small></div>`; return; }
-  const avg = t.n ? t.v / t.n : 0;
+  const avg = t.n ? t.v / t.n : 0, wd = workDays(), perDay = avg / wd;
+  const low = (t.list || []).map(o => ({ n:o.name, d:o.v / wd })).filter(o => o.d < VISIT_MIN).sort((x, y) => x.d - y.d || x.n.localeCompare(y.n));
+  const nm = n => esc(String(n).split(/\s+/).slice(0, 2).join(' ')), SHOW = 6;
+  const lowH = !low.length ? `<span class="vok">✓ Every engineer averages ${VISIT_MIN}+ visits a day</span>`
+    : `<span class="vlo" data-go="awCard" title="${esc(low.map(o => o.n + ' ' + o.d.toFixed(1) + '/day').join(' · '))}">⚠ Below ${VISIT_MIN} visits/day (${low.length}): ${low.slice(0, SHOW).map(o => `${nm(o.n)} <b>${o.d.toFixed(1)}</b>`).join(' · ')}${low.length > SHOW ? ` · +${low.length - SHOW} more` : ''}</span>`;
   el.innerHTML = `<div class="kh"><span class="l">${perLabel()} · SE activity</span><span class="st">ZOHO</span></div>
     <div class="kv">${t.v.toLocaleString('en-IN')} <small>visits · ${t.n} engineers</small><span class="kp">${avg.toFixed(1)}/eng</span></div>
-    <div class="kg k4">${go('acCard', 'Leads created', t.l.toLocaleString('en-IN'), 'am')}${go('acCard', 'Quotes created', t.q.toLocaleString('en-IN'), 'mi')}${go('awCard', 'Visits', t.v.toLocaleString('en-IN'))}${go('awCard', 'Avg visits / engineer', avg.toFixed(1))}</div>
-    <div class="kf">${t.none} engineer${t.none === 1 ? '' : 's'} with no activity · click a figure to open its block</div>`; }
+    <div class="kg k4">${go('acCard', 'Leads created', t.l.toLocaleString('en-IN'), 'am')}${go('acCard', 'Quotes created', t.q.toLocaleString('en-IN'), 'mi')}${go('awCard', 'Visits', t.v.toLocaleString('en-IN'))}${go('awCard', 'Visits / eng / day', perDay.toFixed(1), perDay < VISIT_MIN ? 'vbad' : '')}</div>
+    <div class="kf">${lowH}<br><small class="vnote">${wd} working days (Mon–Sat) so far · ${t.none} engineer${t.none === 1 ? '' : 's'} with no activity · click a figure to open its block</small></div>`; }
 
 // 08-Dec-2026: sales engineer's first name written up inside the bar (shortened to fit, skipped when the bar is too short)
 function awName(n, cx, by, room, bw){
@@ -719,7 +734,7 @@ function renderAct(rgs, sm){
   const mv = Math.max(1, ...L.map(o => o.v)), ml = Math.max(1, ...L.map(o => o.l)), mq = Math.max(1, ...L.map(o => o.q));
   const bar = (n, m, c) => `<div class="ab"><b>${n}</b>${n ? `<i style="width:${Math.max(3, n / m * 110)}px;background:${c}"></i>` : ''}</div>`;
   const T = L.reduce((t, o) => ({ v:t.v + o.v, l:t.l + o.l, q:t.q + o.q }), { v:0, l:0, q:0 }), none = L.filter(o => !o.v && !o.l && !o.q).length;
-  renderActKpi({ v:T.v, l:T.l, q:T.q, n:L.length, none });
+  renderActKpi({ v:T.v, l:T.l, q:T.q, n:L.length, none, list:L });
   $('acT').textContent = `Visits · Leads · Quotes per sales engineer`;
   $('acS').textContent = `${perLabel()} FY ${S.fy}-${String(S.fy + 1).slice(2)} · counts${S.act.d.last_sync ? ' · Zoho sync ' + new Date(S.act.d.last_sync).toLocaleString('en-IN', { day:'2-digit', month:'short', hour:'2-digit', minute:'2-digit' }) : ''}`;
   $('acTab').innerHTML = `<thead><tr><th>Sales engineer</th><th>Region</th><th style="text-align:left">Visits</th><th style="text-align:left">Leads created</th><th style="text-align:left">Quotes created</th></tr></thead><tbody>` +
@@ -767,16 +782,31 @@ function renderSE(rgs, sm){
 
 /* ---------- lead proactiveness (ptt_proactive) ---------- */
 function renderPro(rgs){
+  // 09-Dec-2026: follows the period filter on top, with an engineer-wise split under each region (click a region to open / close)
+  $('proH').textContent = 'Lead proactiveness · ' + perLabel();
   if (!S.pro) { $('proT').innerHTML = '<tbody><tr><td class="q">Loading…</td></tr></tbody>'; return; }
-  const by = {}; let tot = Array(6).fill(0), totN = 0;
-  S.pro.forEach(a => { if (!rgs.includes(a[0])) return; const k = a[0]; by[k] = by[k] || { v:Array(6).fill(0), n:0 }; by[k].v[a[2]] += +a[5]; by[k].n += +a[4]; tot[a[2]] += +a[5]; totN += +a[4]; });
-  const line = (name, o) => { const s = o.v.reduce((x, y) => x + y, 0) || 1, pro = (o.v[4] + o.v[5]) / s * 100;
-    return `<tr><td>${esc(name)}</td><td><div class="bar2">${o.v.map((v, i) => `<i class="b${i}" style="width:${v / s * 100}%" title="${['No deal','Same day','1–7 days','8–30 days','31–90 days','90+ days'][i]}: ₹${f1(v)} L (${Math.round(v / s * 100)}%)"></i>`).join('')}</div></td><td>${o.n}</td><td>₹${f1(s)}</td><td><span class="pill ${pro >= 30 ? 'pg' : pro >= 20 ? 'pa' : 'pr'}">${Math.round(pro)}%</span></td></tr>`; };
-  $('proT').innerHTML = `<thead><tr><th>Region</th><th>Split by value</th><th>OAs</th><th>₹ L</th><th>Proactive</th></tr></thead><tbody>` +
-    rgs.filter(r => by[r]).map(r => line(r, by[r])).join('') + (rgs.length > 1 ? line('Total', { v:tot, n:totN }).replace('<tr>', '<tr class="tot">') : '') + '</tbody>';
-  const s = tot.reduce((x, y) => x + y, 0) || 1;
-  $('proS').textContent = `${Math.round((tot[0] + tot[1] + tot[2]) / s * 100)}% of the value entered Zoho at order time (no deal, same day or within a week); ${Math.round((tot[4] + tot[5]) / s * 100)}% was in the funnel 31+ days before the OA. Approved OAs, FY to date.`;
+  const sm = new Set(S.months), Z = () => ({ v:Array(6).fill(0), n:0 }), by = {}, se = {}, tot = Z();
+  S.pro.forEach(a => { if (!rgs.includes(a[0]) || !sm.has(+a[3])) return; const r = a[0], o = String(a[1] || '').trim() || '(no owner)';
+    if (seHidden(o)) return;
+    const R = by[r] = by[r] || Z(), E = (se[r] = se[r] || {})[o] = (se[r][o] || Z());
+    [R, E, tot].forEach(x => { x.v[a[2]] += +a[5]; x.n += +a[4]; }); });
+  S.proOpen = S.proOpen || new Set();
+  const sum = o => o.v.reduce((x, y) => x + y, 0);
+  const line = (name, o, cls, attr) => { const s = sum(o) || 1, pro = (o.v[4] + o.v[5]) / s * 100;
+    return `<tr class="${cls || ''}"${attr || ''}><td>${name}</td><td><div class="bar2">${o.v.map((v, i) => `<i class="b${i}" style="width:${v / s * 100}%" title="${['No deal','Same day','1–7 days','8–30 days','31–90 days','90+ days'][i]}: ₹${f1(v)} L (${Math.round(v / s * 100)}%)"></i>`).join('')}</div></td><td>${o.n}</td><td>₹${f1(sum(o))}</td><td><span class="pill ${pro >= 30 ? 'pg' : pro >= 20 ? 'pa' : 'pr'}">${Math.round(pro)}%</span></td></tr>`; };
+  const one = rgs.filter(r => by[r]).length === 1;
+  let h = '';
+  rgs.filter(r => by[r]).sort((x, y) => sum(by[y]) - sum(by[x])).forEach(r => {
+    const open = one || S.proOpen.has(r), es = Object.entries(se[r]).sort((x, y) => sum(y[1]) - sum(x[1]));
+    h += line(`<span class="pcar">${open ? '▾' : '▸'}</span>${esc(r)} <small class="pcn">${es.length} SE${es.length === 1 ? '' : 's'}</small>`, by[r], 'prg' + (open ? ' open' : ''), ` data-prg="${esc(r)}"`);
+    if (open) es.forEach(([n, o]) => { h += line(esc(n), o, 'pse'); });
+  });
+  $('proT').innerHTML = `<thead><tr><th>Region / sales engineer</th><th>Split by value</th><th>OAs</th><th>₹ L</th><th>Proactive</th></tr></thead><tbody>` +
+    (h || `<tr><td colspan="5" class="q">No approved OAs in ${esc(perLabel())}.</td></tr>`) + (rgs.filter(r => by[r]).length > 1 ? line('Total', tot, 'tot') : '') + '</tbody>';
+  const s = sum(tot) || 1;
+  $('proS').textContent = `${Math.round((tot.v[0] + tot.v[1] + tot.v[2]) / s * 100)}% of the value entered Zoho at order time (no deal, same day or within a week); ${Math.round((tot.v[4] + tot.v[5]) / s * 100)}% was in the funnel 31+ days before the OA. Approved OAs, ${perLabel()}.${one ? '' : ' Click a region to see its sales engineers.'}`;
 }
+$('proT').addEventListener('click', e => { const r = e.target.closest('tr[data-prg]'); if (!r) return; const k = r.dataset.prg; S.proOpen = S.proOpen || new Set(); S.proOpen.has(k) ? S.proOpen.delete(k) : S.proOpen.add(k); renderPro(rgsSel()); });
 
 /* ---------- drill-down lists with Zoho links ---------- */
 async function openList(kind, se, months){
@@ -1146,7 +1176,7 @@ $('ovB').addEventListener('click', e => { if (!BKP.k || !$('ovB').querySelector(
   const dr = e.target.closest('tr.dr'); if (dr) { const k = dr.dataset.doc; BKP.open.has(k) ? BKP.open.delete(k) : BKP.open.add(k); drawBasket(); } });
 $('ovB').addEventListener('input', e => { if (e.target.id !== 'bkQ') return; BKP.q = e.target.value; clearTimeout(BKP.t); BKP.t = setTimeout(() => { const pos = e.target.selectionStart; drawBasket(); const i = $('bkQ'); if (i) { i.focus(); i.setSelectionRange(pos, pos); } }, 250); });
 $('bk').addEventListener('click', e => { const b = e.target.closest('button[data-bkt]'); if (b) openBasket(b.dataset.bkt); });
-$('refreshBtn').onclick = () => load();
+$('refreshBtn').onclick = () => { S.pro = null; load(); };   // 09-Dec-2026: Refresh also re-reads lead proactiveness
 let rzT; window.addEventListener('resize', () => { clearTimeout(rzT); rzT = setTimeout(() => { if (S.d) render(); }, 250); });
 window.addEventListener('message', e => { if (e.data && e.data.type === 'pm-tab-shown' && Date.now() - S.loadedAt > 10 * 60 * 1000) load(true); });
 (() => { const n = new Date(); S.fy = n.getMonth() + 1 >= 4 ? n.getFullYear() : n.getFullYear() - 1; load(); })();
