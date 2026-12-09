@@ -319,6 +319,9 @@
   .fl2 .lb{font-weight:600;color:#8090ab;font-size:10px}
   .fl2 .seg button small{font-weight:500;font-size:10.5px}
   .fl2 #monSeg button{padding:6px 9px}
+  .ft .f .pr{position:absolute;top:6px;right:7px;font-size:10px;font-weight:800;background:#fff;color:#0a3d6b;border-radius:8px;padding:1px 6px;box-shadow:0 1px 3px rgba(10,40,80,.15);z-index:2}
+  .ft .f .pr small{font-size:9px;font-weight:600;opacity:.65;margin-left:1px}.ft .f .pr.p1{background:#ffd75e;color:#5a3d00}.ft .f .pr.p2{background:#e3e8ef;color:#2b3a52}.ft .f .pr.p3{background:#f3c9a0;color:#5a3010}
+  .ft .f:has(.pr) .n{padding-right:52px}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 </head>
@@ -640,11 +643,21 @@ function renderMix(D, rgs, sm, docN){
   $('bkT').textContent = `${docN} achieved — product baskets`;
   $('bkS').textContent = `${perLabel()} · ₹ L · bar = achieved · | = target`;
   const Qb = {}; if (mix) mix.forEach(a => { if (a[0] === D && rgs.includes(a[2]) && sm.has(a[1])) { const k = bkName(a[3]); Qb[k] = (Qb[k] || 0) + +a[5]; } });
-  $('bk').innerHTML = `<div class="ft">` + live.map((k, i) => { const v = A[k] || 0, t = T[k] || 0, p = t ? pc(v, t) : null, c = C[k];
-    return `<button type="button" class="f" data-bkt="${esc(k)}" title="Open ${esc(k)}: OA details and product series"><span class="n">${esc(k)}</span><span class="v">₹${f1(v)} L</span><span class="rw"><span>${t ? 'Target ' + f1(t) : 'No target'}</span><span>${mix ? 'Qty ' + fq(Qb[k] || 0) : ''}</span></span><span class="cp">${t ? Math.round(p) + '% achieved' : (tot ? Math.round(v / tot * 100) : 0) + '% of mix'}</span><span class="rk">${i + 1}</span></button>`; }).join('') +
+  // 09-Dec-2026: PAN-India position of each basket – a region against all regions, a GM against all GMs (All GMs: no rank)
+  const vis = r => !(S.hideRg && S.hideRg.has(r)), unitRg = rgs.length === 1, units = unitRg ? ALL_RG.filter(vis).map(r => ({ n:r, rgs:[r] })) : GM === GM_ALL ? [] : GMS.map(g => ({ n:g.name, rgs:g.regions.filter(vis) })).filter(u => u.rgs.length);
+  const me = unitRg ? rgs[0] : GM.name, U = {};
+  if (units.length) { const r2u = {}; units.forEach(u => u.rgs.forEach(r => (r2u[r] = r2u[r] || []).push(u.n)));
+    const add = (rg, k, v) => (r2u[rg] || []).forEach(n => { const o = U[k] = U[k] || {}; o[n] = (o[n] || 0) + v; });
+    if (mix) mix.forEach(a => { if (a[0] === D && sm.has(a[1])) add(a[2], bkName(a[3]), +a[6]); });
+    else S.d.sales.forEach(a => { if (a[0] === D && sm.has(a[1])) add(a[2], bkName(a[4]), +a[5]); }); }
+  const rankOf = k => { const o = U[k]; if (!o || !(o[me] > 0.05)) return null; const l = Object.entries(o).filter(([, v]) => v > 0.05).sort((x, y) => y[1] - x[1]);
+    return { r:l.findIndex(x => x[0] === me) + 1, n:l.length, top:l.slice(0, 3) }; };
+  const uw = unitRg ? 'regions' : 'GMs';
+  $('bk').innerHTML = `<div class="ft">` + live.map((k, i) => { const v = A[k] || 0, t = T[k] || 0, p = t ? pc(v, t) : null, c = C[k], R = rankOf(k);
+    return `<button type="button" class="f" data-bkt="${esc(k)}" title="Open ${esc(k)}: OA details and product series"><span class="n">${esc(k)}</span><span class="v">₹${f1(v)} L</span><span class="rw"><span>${t ? 'Target ' + f1(t) : 'No target'}</span><span>${mix ? 'Qty ' + fq(Qb[k] || 0) : ''}</span></span><span class="cp">${t ? Math.round(p) + '% achieved' : (tot ? Math.round(v / tot * 100) : 0) + '% of mix'}</span>${R ? `<span class="pr${R.r <= 3 ? ' p' + R.r : ''}" title="${esc(k)} · PAN India ${docN} ${perLabel()} – ${esc(R.top.map((x, j) => (j + 1) + '. ' + x[0] + ' ₹' + f1(x[1]) + ' L').join('  '))}">#${R.r}<small>/${R.n}</small></span>` : ''}<span class="rk">${R ? '#' + R.r : i + 1}</span></button>`; }).join('') +
     (zero.length ? `<div class="zl">No ${docN === 'OB' ? 'orders' : 'billing'}: ${zero.map(esc).join(' · ')}</div>` : '') +
     (live.length ? '' : '<div class="zl">Nothing in this period.</div>') + `</div>`;
-  $('bkS').textContent = `${perLabel()} · ${S.rg ? S.rg : (GM === GM_ALL ? 'All GMs' : GM.name)} · ₹ L · total ₹${f1(tot)} L`;
+  $('bkS').textContent = `${perLabel()} · ${S.rg ? S.rg : (GM === GM_ALL ? 'All GMs' : GM.name)} · ₹ L · total ₹${f1(tot)} L${units.length ? ' · #rank = position among all ' + uw + ' PAN India' : ''}`;
   const scope = S.rg ? S.rg : (GM === GM_ALL ? 'All GMs' : GM.name) + ' · ' + rgs.length + ' region' + (rgs.length === 1 ? '' : 's');
   const need = S.mix ? '<div class="sec">Qty and series split need SQL PART 8 (supabase/asm_mix.sql) to be run in Supabase.</div>' : `<div class="sec">Loading ${docN} · ${perLabel()} · ${esc(scope)}… (product series take about 10 s)</div>`;
   if (!mix) { $('pmS').textContent = `${docN} · ${perLabel()} · ${scope}`; $('tsS').textContent = $('pmS').textContent; }
