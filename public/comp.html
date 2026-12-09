@@ -90,6 +90,33 @@ td .src{display:block;font-size:11px;color:var(--mut);margin-top:2px}
 .pr-h{background:#fde8e8;color:var(--lose)}.pr-m{background:#fff5d9;color:var(--unk)}.pr-l{background:#eef2f6;color:var(--par)}
 .toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#0b2942;color:#fff;border-radius:10px;padding:9px 16px;font-weight:700;opacity:0;transition:.3s;pointer-events:none}.toast.on{opacity:1}
 .rfb{font:inherit;font-size:13px;font-weight:700;cursor:pointer;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.45);color:#fff;border-radius:10px;padding:8px 13px;white-space:nowrap}.rfb:hover{background:rgba(255,255,255,.24)}
+.hero>.fq{display:flex;gap:10px;align-items:center;margin-top:14px;z-index:6}
+.fqb{position:relative;flex:1;min-width:0}
+.fqb input{width:100%;box-sizing:border-box;border:1px solid rgba(255,255,255,.5);background:rgba(255,255,255,.96);color:var(--ink);border-radius:12px;padding:11px 38px 11px 40px;font:inherit;font-size:14px;outline:none;box-shadow:0 6px 18px rgba(0,0,0,.12)}
+.fqb input:focus{border-color:#5ff5dc;box-shadow:0 0 0 3px rgba(95,245,220,.35)}
+.fqi{position:absolute;left:13px;top:50%;transform:translateY(-50%);font-size:15px;z-index:2;pointer-events:none}
+.fqx{position:absolute;right:8px;top:50%;transform:translateY(-50%);border:0;background:none;color:#7c93b8;font-size:15px;cursor:pointer;display:none;z-index:2}.fqb.has .fqx{display:block}
+.fqp{display:none;position:absolute;z-index:40;top:calc(100% + 6px);left:0;right:0;background:#fff;color:var(--ink);border-radius:12px;box-shadow:0 16px 38px rgba(0,0,0,.28);padding:6px;max-height:380px;overflow:auto}.fqp.on{display:block}
+.fqp button{display:grid;grid-template-columns:1fr auto;gap:2px 14px;width:100%;text-align:left;border:0;background:none;padding:9px 11px;border-radius:9px;cursor:pointer;font:inherit}
+.fqp button:hover,.fqp button.k{background:#eef6ff}
+.fqp .cm{font-size:13.5px;font-weight:700;color:#0a3d6b}.fqp .cm small{font-weight:600;color:#5b6f93;margin-left:6px}
+.fqp .fm{grid-column:1;font-size:11.5px;color:#7c93b8}
+.fqp .eq{grid-row:1/3;grid-column:2;align-self:center;font-size:12.5px;font-weight:700;color:#0b7d5c;background:#e8f8f1;border-radius:8px;padding:5px 10px;white-space:nowrap;max-width:320px;overflow:hidden;text-overflow:ellipsis}
+.fqp .nf{padding:12px;color:#7c93b8;font-size:13px}
+.fqp mark{background:#fff1b8;color:inherit;border-radius:3px;padding:0 1px}
+.eqb{display:flex;align-items:center;gap:14px;flex-wrap:wrap;background:linear-gradient(110deg,#e8f8f1,#eef6ff);border:1px solid #bfe9d8}
+.eqb .side{display:flex;flex-direction:column;gap:2px}.eqb .side small{font-size:11px;letter-spacing:.5px;text-transform:uppercase;color:#5b6f93;font-weight:800}
+.eqb .side b{font-size:15.5px;color:#0a3d6b}.eqb .side span{font-size:12px;color:#5b6f93}
+.eqb .ar{font-size:22px;color:#0b7d5c;font-weight:800}.eqb .ours b{color:#0b7d5c}
+.eqb .x{margin-left:auto;border:0;background:none;color:#7c93b8;font-size:16px;cursor:pointer}
+@media(max-width:760px){.fq{flex-wrap:wrap}.fqp .eq{grid-row:auto;grid-column:1;white-space:normal}}
+.fqp button.web{border-top:1px dashed #d6e3f5;border-radius:0 0 9px 9px;margin-top:4px}.fqp button.web .cm{color:#0b5fa8}
+.eqb.web{flex-wrap:wrap}.eqb.web.bad{background:#fff8ec;border-color:#f3d9a8}
+.eqb .wtab{flex-basis:100%;overflow:auto;margin-top:6px}.eqb .wtab table{width:100%;border-collapse:collapse;font-size:13px;background:#fff;border-radius:10px;overflow:hidden}
+.eqb .wtab th{background:#0a4d7a;color:#fff;text-align:left;padding:8px 10px;font-weight:700}.eqb .wtab th small{opacity:.75;font-weight:500}
+.eqb .wtab td{padding:7px 10px;border-bottom:1px solid #eef2f8;vertical-align:top}.eqb .wtab td:first-child{color:#5b6f93;font-weight:600;width:24%}.eqb .wtab td:last-child{color:#0b7d5c;font-weight:600}
+.eqb .wnote{flex-basis:100%;margin:6px 0 0;font-size:12px;color:#8a6d1d}.eqb .wnote a{color:#0b5fa8}
+.eqb .spin{width:22px;height:22px;border:3px solid #cfe3f5;border-top-color:#0b7d5c;border-radius:50%;animation:spn 0.9s linear infinite}@keyframes spn{to{transform:rotate(360deg)}}
 </style></head>
 <body><div class="wrap">
 <div class="hero">
@@ -99,6 +126,9 @@ td .src{display:block;font-size:11px;color:var(--mut);margin-top:2px}
     <div class="views" id="views">
       <button data-v="pitch">🎯 Customer pitch</button><button data-v="real">🔍 Reality check</button><button data-v="design">🛠 Design input</button>
     </div>
+  </div>
+  <div class="fq">
+    <div class="fqb"><span class="fqi">🔎</span><input id="fq" autocomplete="off" spellcheck="false" placeholder="Type a competitor model to find our equivalent — e.g. EM6436H, ATyS p M, TruONE, DM6300, WL4110"><button type="button" class="fqx" id="fqx" title="Clear">✕</button><div class="fqp" id="fqp"></div></div>
     <button class="rfb" id="refreshBtn" title="Fetch the latest data" onclick="try{sessionStorage.setItem('pmFresh',Date.now())}catch(e){};location.reload()">⟳ Refresh</button>
   </div>
   <div class="fams" id="fams"></div>
@@ -238,7 +268,7 @@ function leadsGaps(rs) {
 function render() {
   if (!D) return; renderControls();
   const rs = chosen(), o = ours(), LG = leadsGaps(rs);
-  let h = `<div class="card">${productStrip(rs)}</div>`;
+  let h = eqBanner() + `<div class="card">${productStrip(rs)}</div>`;
   if (S.view === 'pitch') {
     const cards = LG.lead.slice(0, 6).map(x => `<div class="wc"><b>${esc(x.p[1])}</b><span>Elmeasure: ${esc(x.ov.t)}<br>vs ${x.W.map(([r, c]) => esc(bname(r)) + ': ' + esc(c ? c.t : 'not available')).join(' · ')}</span></div>`).join('');
     h += `<div class="card"><p class="h2">Why Elmeasure ${esc(o.name.split(' (')[0])}${lbl() ? ' – ' + esc(lbl()) : ''}</p>${cards ? `<div class="why">${cards}</div>` : '<p class="note">Pick one or more brands to compare.</p>'}</div>`;
@@ -359,6 +389,90 @@ document.addEventListener('change', e => {
     const fl = FL(); if (fl.length && !fl.includes(S.fam)) { S.fam = fl[0]; pickDefault(); } render(); return; }
   if (e.target.id === 'famSel') { S.fam = +e.target.value; pickDefault(); render(); }
 });
+/* ---------- 09-Dec-2026: competitor model → our equivalent ---------- */
+const nz = t => String(t || '').toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, '');
+let IDX = null;
+function buildIdx(){ IDX = []; D.families.forEach((f, fi) => { const o = f.ranges.find(r => r.ours); f.ranges.forEach(r => { if (r.ours) return;
+  IDX.push({ fi, r, o, f, hay: nz(r.brand + ' ' + r.name), name: nz(r.name), words: (r.brand + ' ' + r.name).toLowerCase().split(/[^a-z0-9µ+]+/).filter(Boolean) }); }); }); }
+function search(q){
+  if (!IDX) buildIdx(); const toks = q.toLowerCase().split(/[\s,/·]+/).map(nz).filter(Boolean); if (!toks.length) return [];
+  const out = [];
+  IDX.forEach(x => { if (!toks.every(t => x.hay.includes(t))) return;
+    let sc = 0; toks.forEach(t => { if (x.name.startsWith(t)) sc += 4; if (x.words.some(w => nz(w).startsWith(t))) sc += 3; if (x.words.some(w => nz(w) === t)) sc += 3; sc += t.length / 10; });
+    out.push({ x, sc }); });
+  return out.sort((a, b) => b.sc - a.sc).slice(0, 12).map(o => o.x);
+}
+const hl = (txt, q) => { let h = esc(txt); q.split(/[\s,/·]+/).filter(t => t.length > 1).forEach(t => { const re = new RegExp('(' + t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ')', 'ig'); h = h.replace(re, '<mark>$1</mark>'); }); return h; };
+const rng = (f, r) => !f.byRating || f.unit !== 'A' ? '' : `${r.min} – ${r.max} A`;
+let KSEL = 0, HITS = [];
+function drawHits(){
+  const q = $('fq').value.trim(), p = $('fqp'); $('fq').parentNode.classList.toggle('has', !!q);
+  if (!q) { p.classList.remove('on'); p.innerHTML = ''; return; }
+  HITS = search(q); KSEL = Math.min(KSEL, Math.max(0, HITS.length - 1));
+  p.innerHTML = HITS.length ? HITS.map((x, i) => `<button type="button" data-hit="${i}" class="${i === KSEL ? 'k' : ''}"><span class="cm">${hl(x.r.brand, q)}<small>${hl(x.r.name, q)}</small></span><span class="eq">→ Elmeasure ${esc(x.o ? x.o.name : '—')}</span><span class="fm">${esc(x.f.name)}${rng(x.f, x.r) ? ' · ' + rng(x.f, x.r) : ''}</span></button>`).join('')
+    : `<div class="nf">Not in our comparison data yet.</div>`;
+  if (q.length >= 3) p.innerHTML += `<button type="button" class="web" data-web><span class="cm">🌐 Search the web for “${esc(q)}”<small>finds the datasheet and our equivalent · Gemini + Google Search</small></span></button>`;
+  p.classList.add('on');
+}
+function pickHit(i){
+  const x = HITS[i]; if (!x) return; S.fb.clear(); S.fs.clear(); S.fam = x.fi; pickDefault();
+  const f = fam(), o = ours();
+  if (f.byRating && !covers(x.r, S.A)) { const v = (o.variants || []).map(v => +v[0]).find(a => a >= (x.r.min || 0) && a <= (x.r.max || 1e9)); if (v != null) { S.A = v; autoSel(); } }
+  S.sel.add(x.r.id); S.hit = { fi:x.fi, id:x.r.id }; S.web = null;
+  $('fqp').classList.remove('on'); $('fq').blur(); render();
+  const b = document.querySelector('.eqb'); if (b) b.scrollIntoView({ behavior:'smooth', block:'center' });
+}
+function eqBanner(){
+  if (S.web) return webCard();
+  if (!S.hit || S.hit.fi !== S.fam) return ''; const f = fam(), r = f.ranges.find(z => z.id === S.hit.id), o = ours(); if (!r || !o) return '';
+  return `<div class="card eqb"><div class="side"><small>Competitor model</small><b>${esc(bname(r))} · ${esc(rname(r).replace(bname(r) + ' – ', ''))}</b><span>${esc(f.name)}${rng(f, r) ? ' · ' + rng(f, r) : ''}</span></div>
+    <div class="ar">→</div><div class="side ours"><small>Our equivalent</small><b>Elmeasure · ${esc(o.name)}</b><span>${rng(f, o) ? rng(f, o) + ' · ' : ''}${lbl() ? 'shown at ' + esc(lbl()) + ' · ' : ''}compared side-by-side below</span></div>
+    <button class="x" data-eqx title="Close">✕</button></div>`;
+}
+$('fq').addEventListener('input', () => { KSEL = 0; drawHits(); });
+$('fq').addEventListener('focus', () => { if ($('fq').value.trim()) drawHits(); });
+$('fq').addEventListener('keydown', e => {
+  if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); if (!HITS.length) return; KSEL = (KSEL + (e.key === 'ArrowDown' ? 1 : -1) + HITS.length) % HITS.length; drawHits(); const k = $('fqp').querySelector('.k'); if (k) k.scrollIntoView({ block:'nearest' }); }
+  else if (e.key === 'Enter') { e.preventDefault(); HITS.length ? pickHit(KSEL) : webSearch($('fq').value.trim()); }
+  else if (e.key === 'Escape') { $('fqp').classList.remove('on'); }
+});
+$('fqx').onclick = () => { $('fq').value = ''; drawHits(); $('fq').focus(); };
+document.addEventListener('click', e => {
+  const h = e.target.closest('[data-hit]'); if (h) { pickHit(+h.dataset.hit); return; }
+  if (e.target.closest('[data-web]')) { webSearch($('fq').value.trim()); return; }
+  if (e.target.closest('[data-webx]')) { S.web = null; render(); return; }
+  if (e.target.closest('[data-eqx]')) { S.hit = null; render(); return; }
+  if (!e.target.closest('.fqb')) $('fqp').classList.remove('on');
+});
+/* 09-Dec-2026: model not in our data → ask the server (Gemini + Google Search, saved in Supabase comp_web) */
+async function webSearch(q){
+  if (!q || q.length < 3) return; $('fqp').classList.remove('on'); $('fq').blur(); S.hit = null;
+  S.web = { loading:true, q }; render(); const top = document.querySelector('.eqb'); if (top) top.scrollIntoView({ behavior:'smooth', block:'center' });
+  let tok = null; try { tok = localStorage.getItem('pmSess'); } catch (e) {}
+  try {
+    const r = await fetch('/api/potentials?mode=comp-web', { method:'POST', headers:{ 'Content-Type':'application/json' }, body:JSON.stringify({ token:tok, q }) });
+    const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error || 'HTTP ' + r.status);
+    if (j.found && j.family_id) { const fi = D.families.findIndex(f => f.id === j.family_id);
+      if (fi >= 0) { S.fb.clear(); S.fs.clear(); S.fam = fi; pickDefault();
+        const o = ours(), want = nz(j.our_option), v = (o.variants || []).find(v => nz(v[1]) === want) || (o.variants || []).find(v => want && (nz(v[1]).includes(want) || want.includes(nz(v[1]))));
+        if (v) { S.A = +v[0]; autoSel(); } } }
+    S.web = j;
+  } catch (e) { S.web = { err:e.message, q }; }
+  render();
+}
+function webCard(){
+  const w = S.web, x = '<button class="x" data-webx title="Close">✕</button>';
+  if (w.loading) return `<div class="card eqb web"><div class="side"><small>Searching the web</small><b>“${esc(w.q)}”</b><span>Finding the datasheet and our equivalent… this takes 10–30 seconds</span></div><div class="spin"></div>${x}</div>`;
+  if (w.err) return `<div class="card eqb web bad"><div class="side"><small>Web search</small><b>Could not search “${esc(w.q)}”</b><span>${esc(w.err)}</span></div>${x}</div>`;
+  if (!w.found || !w.family_id || w.family_id !== fam().id) return `<div class="card eqb web bad"><div class="side"><small>Web search</small><b>${w.found ? esc(w.brand + ' ' + w.model) + ' — no matching Elmeasure family' : 'No product found for “' + esc(w.q) + '”'}</b><span>${esc(w.type || '')}${w.summary ? ' · ' + esc(w.summary) : ''}${w.found ? '' : ' Check the spelling or try the brand + model, e.g. “Rishabh RISH Master 3440”.'}</span></div>${x}</div>`;
+  const o = ours(), f = fam(), rows = f.params.filter(p => w.values[p[0]] || val(o, p[0])).map(p => { const ov = val(o, p[0]);
+    return `<tr><td>${esc(p[1])}</td><td>${esc(w.values[p[0]] || 'not found')}</td><td>${esc(ov ? ov.t : 'not published')}</td></tr>`; }).join('');
+  const src = (w.src || []).filter(s => /^https?:/.test(s.u)).map(s => `<a href="${esc(s.u)}" target="_blank" rel="noopener">${esc(s.t || 'source')} ↗</a>`).join(' · ');
+  return `<div class="card eqb web"><div class="side"><small>Competitor model · from the web</small><b>${esc(w.brand)} · ${esc(w.model)}</b><span>${esc(w.type)}${w.summary ? ' · ' + esc(w.summary) : ''}</span></div>
+    <div class="ar">→</div><div class="side ours"><small>Our equivalent</small><b>Elmeasure · ${esc(o.name)}</b><span>${lbl() ? 'shown at ' + esc(lbl()) + ' · ' : ''}${esc(w.why || '')}</span></div>${x}
+    <div class="wtab"><table><thead><tr><th>Parameter</th><th>${esc(w.brand)} ${esc(w.model)} <small>(web)</small></th><th>Elmeasure ${esc(o.name.split(' (')[0])}${lbl() ? ' · ' + esc(lbl()) : ''}</th></tr></thead><tbody>${rows}</tbody></table></div>
+    <p class="wnote">⚠ Found on the web by AI (Gemini + Google Search) — check the datasheet before sharing with customers.${w.cached ? ' Saved answer from ' + esc(String(w.at || '').slice(0, 10)) + '.' : ''}${src ? '<br>Sources: ' + src : ''}</p></div>`;
+}
 $('var').onchange = () => { S.A = +$('var').value; autoSel(); render(); };
 $('mask').onchange = () => { S.mask = $('mask').checked; render(); };
 $('pdfPitch').onclick = () => pdf('pitch'); $('pdfReal').onclick = () => pdf('real'); $('csv').onclick = csv;

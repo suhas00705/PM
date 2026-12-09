@@ -5,6 +5,8 @@
 // (builder-projects and jarvis-ask were removed on 14-Oct-2026 with the AI Agents / Jarvis tabs.)
 const supabasePotentials = require('../lib/supabasePotentials');
 const { sendJson } = require('../lib/gzipJson');
+const { compWeb } = require('../lib/compWeb');
+const { readToken } = require('../lib/portalSession');
 
 const N8N_ZOHO_LEAD_ENDPOINT = 'https://suhas00705.app.n8n.cloud/webhook/zoho-lead-create';
 
@@ -55,6 +57,16 @@ module.exports = async (req, res) => {
   res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
   res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
   if (req.method === 'OPTIONS') return res.status(200).end();
+
+  // 09-Dec-2026: Competitor Analysis → "Search the web" for a competitor model (POST {token, q}). Signed-in portal users only.
+  if (req.query && req.query.mode === 'comp-web') {
+    if (req.method !== 'POST') return res.status(405).json({ error: 'POST required' });
+    let b = req.body;
+    if (!b || typeof b !== 'object') { let raw = ''; await new Promise(r => { req.on('data', c => { raw += c; }); req.on('end', r); }); try { b = JSON.parse(raw || '{}'); } catch { b = {}; } }
+    if (!readToken(b.token)) return res.status(401).json({ error: 'Please sign in to the portal again.' });
+    try { return res.status(200).json(await compWeb(b.q)); }
+    catch (err) { return res.status(err.code >= 400 && err.code < 600 ? err.code : 500).json({ error: err.message }); }
+  }
 
   if (req.query && req.query.mode === 'zoho-lead') {
     if (req.method !== 'POST') {

@@ -8,6 +8,9 @@
     },
     "api/sync-potentials.js": {
       "maxDuration": 60
+    },
+    "api/potentials.js": {
+      "maxDuration": 60
     }
   },
   "crons": [
