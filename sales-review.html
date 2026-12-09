@@ -326,7 +326,7 @@
   #proT .pcar{display:inline-block;width:14px;color:#5b6f93;font-size:11px}#proT .pcn{font-weight:500;color:#8a9bb8;font-size:11px;margin-left:4px}
   #proT tr.pse td{font-size:12.5px;color:#3d4f6e;padding-top:5px;padding-bottom:5px}#proT tr.pse td:first-child{padding-left:30px}#proT tr.pse .bar2{height:10px}
   html[data-th=midnight] #proT tr.pse td{color:#b9c9e2}
-  #kAct .vbad{color:#ffb3b3}#kAct .vlo{display:block;color:#ffd6a0;cursor:pointer;line-height:1.5}#kAct .vlo b{color:#fff}#kAct .vok{color:#5ff5dc}#kAct .vnote{opacity:.7;font-size:10.5px}
+  #kAct .vbad{color:#ffb3b3}#kAct .vlo{display:block;color:#ffd6a0;cursor:pointer;line-height:1.5}#kAct .vlo b{color:#fff}#kAct .vok{color:#5ff5dc}#kAct .vlo i{font-style:normal;opacity:.75;font-size:11px;margin-left:4px}#kAct [data-vtog]{cursor:pointer}#kAct .go[data-vtog]:hover{background:rgba(255,255,255,.08);border-radius:6px}#kAct .vnote{opacity:.7;font-size:10.5px}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 </head>
@@ -694,6 +694,7 @@ function seRegionMap(){
   const V = {}; S.d.sales.forEach(a => { if (a[0] !== 'OB') return; const k = AKEY(a[3]); (V[k] = V[k] || {})[a[2]] = (V[k][a[2]] || 0) + +a[5]; });
   Object.entries(V).forEach(([k, o]) => { if (!M.has(k)) M.set(k, Object.entries(o).sort((x, y) => y[1] - x[1])[0][0]); });
   return M; }
+document.addEventListener('click', e => { if (e.target.closest('#kAct [data-vtog]')) { S.vOpen = !S.vOpen; render(); } });
 // 09-Dec-2026: working days (Mon–Sat) in the selected months, up to today
 function workDays(){ const t = new Date(); t.setHours(0, 0, 0, 0); let n = 0;
   S.months.forEach(m => { const y = m <= 3 ? S.fy + 1 : S.fy, dim = new Date(y, m, 0).getDate();
@@ -706,12 +707,13 @@ function renderActKpi(t){
   if (!t) { el.innerHTML = `<div class="kh"><span class="l">${perLabel()} · SE activity</span><span class="st">ZOHO</span></div><div class="kv">— <small>${S.act && !S.act.ok ? 'needs SQL PART 9 + first sync' : 'loading…'}</small></div>`; return; }
   const avg = t.n ? t.v / t.n : 0, wd = workDays(), perDay = avg / wd;
   const low = (t.list || []).map(o => ({ n:o.name, d:o.v / wd })).filter(o => o.d < VISIT_MIN).sort((x, y) => x.d - y.d || x.n.localeCompare(y.n));
-  const nm = n => esc(String(n).split(/\s+/).slice(0, 2).join(' ')), SHOW = 6;
+  const nm = n => esc(String(n).split(/\s+/).slice(0, 2).join(' '));
   const lowH = !low.length ? `<span class="vok">✓ Every engineer averages ${VISIT_MIN}+ visits a day</span>`
-    : `<span class="vlo" data-go="awCard" title="${esc(low.map(o => o.n + ' ' + o.d.toFixed(1) + '/day').join(' · '))}">⚠ Below ${VISIT_MIN} visits/day (${low.length}): ${low.slice(0, SHOW).map(o => `${nm(o.n)} <b>${o.d.toFixed(1)}</b>`).join(' · ')}${low.length > SHOW ? ` · +${low.length - SHOW} more` : ''}</span>`;
+    : !S.vOpen ? `<span class="vlo vmin" data-vtog>⚠ ${low.length} engineer${low.length === 1 ? '' : 's'} below ${VISIT_MIN} visits/day <i>▸ show</i></span>`
+    : `<span class="vlo" data-vtog title="${esc(low.map(o => o.n + ' ' + o.d.toFixed(1) + '/day').join(' · '))}">⚠ Below ${VISIT_MIN} visits/day (${low.length}): ${low.map(o => `${nm(o.n)} <b>${o.d.toFixed(1)}</b>`).join(' · ')} <i>▾ hide</i></span>`;
   el.innerHTML = `<div class="kh"><span class="l">${perLabel()} · SE activity</span><span class="st">ZOHO</span></div>
     <div class="kv">${t.v.toLocaleString('en-IN')} <small>visits · ${t.n} engineers</small><span class="kp">${avg.toFixed(1)}/eng</span></div>
-    <div class="kg k4">${go('acCard', 'Leads created', t.l.toLocaleString('en-IN'), 'am')}${go('acCard', 'Quotes created', t.q.toLocaleString('en-IN'), 'mi')}${go('awCard', 'Visits', t.v.toLocaleString('en-IN'))}${go('awCard', 'Visits / eng / day', perDay.toFixed(1), perDay < VISIT_MIN ? 'vbad' : '')}</div>
+    <div class="kg k4">${go('acCard', 'Leads created', t.l.toLocaleString('en-IN'), 'am')}${go('acCard', 'Quotes created', t.q.toLocaleString('en-IN'), 'mi')}${go('awCard', 'Visits', t.v.toLocaleString('en-IN'))}<div class="go" data-vtog title="Show / hide engineers below ${VISIT_MIN} visits a day"><span>Visits / eng / day</span><b class="${perDay < VISIT_MIN ? 'vbad' : ''}">${perDay.toFixed(1)}</b></div></div>
     <div class="kf">${lowH}<br><small class="vnote">${wd} working days (Mon–Sat) so far · ${t.none} engineer${t.none === 1 ? '' : 's'} with no activity · click a figure to open its block</small></div>`; }
 
 // 08-Dec-2026: sales engineer's first name written up inside the bar (shortened to fit, skipped when the bar is too short)
