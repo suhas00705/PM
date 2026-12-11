@@ -124,6 +124,13 @@
   .cvmod tr.mt td{font-weight:800;background:#f7faff;color:var(--volt)}
   .cvmod td.md{text-align:left!important}.cvmod td.n{text-align:right!important}.cvmod th{text-align:right!important}.cvmod th:nth-child(-n+2){text-align:left!important}
   .cvmod td.gr-up{color:#0f7a36;font-weight:700}.cvmod td.gr-dn{color:#b42323;font-weight:700}
+  .cvmod .tbl{display:inline-block;max-width:100%}
+  .cvmod table.cvmt{width:auto;min-width:640px}
+  .cvmod table.cvmt th,.cvmod table.cvmt td{padding:5px 14px}
+  .cvmod table.cvmt thead tr.g1 th{text-align:center!important;border-right:2px solid rgba(255,255,255,.35)}
+  .cvmod table.cvmt thead tr.g2 th{background:#eef2f8;color:var(--t2);text-align:right!important}
+  .cvmod table.cvmt td.md{min-width:150px}.cvmod table.cvmt td.n{min-width:78px}
+  .cvmod table.cvmt td:nth-child(n+3):not(.md){border-left:0}
   .cvempty{padding:24px;text-align:center;color:var(--t3)}
 </style>
 
@@ -184,11 +191,12 @@
     <div class="card">
       <div class="card-h"><div><h2>Customer-wise</h2><div class="sub" id="cvSub"></div></div><button class="btn" id="cvCsv">Download CSV</button></div>
       <div class="gfilters">
+        <div class="f"><label>Document</label><div class="toggle" id="cvMdoc"><button data-d="INV" class="on">Billing</button><button data-d="OB">Booking</button></div></div>
         <div class="f ms2 cvc"><label>Customers</label><div id="cvCust"></div></div>
         <div class="f ms2"><label>Months</label><div id="cvMonths"></div></div>
         <div class="f ms2"><label>Product series</label><div id="cvSeries"></div></div>
         <div class="f"><label>Charts show</label><div class="toggle" id="cvMetric"><button data-k="v" class="on">Value (Rs L)</button><button data-k="q">Qty (pcs)</button></div></div>
-        <div class="f"><label>Model table</label><div class="toggle" id="cvMdoc"><button data-d="INV" class="on">Billing</button><button data-d="OB">Booking</button></div></div>
+        
         <button class="btn" id="cvReset" style="border-color:transparent">Reset</button>
       </div>
     </div>
@@ -261,11 +269,14 @@ async function load(resetFilters, quiet){
     S.data = await rpc('pm_oem', { p_cy: S.fy }); S.loadedAt = Date.now();
     // 20-Nov-2026: full last-year month for the running month (dashed outline in the month chart); never breaks the page
     try { S.lyf = await rpc('pm_oem_lyfull', { p_cy: S.fy }); } catch (e) { S.lyf = null; }
+    // 11-Dec-2026: Customer-wise shows last year's running month in full (Part 15A, pm_oem_lyrest); missing SQL → same days as before
+    try { S.lyrest = await rpc('pm_oem_lyrest', { p_cy: S.fy }); if (!Array.isArray(S.lyrest)) S.lyrest = null; } catch (e) { S.lyrest = null; }
     // merge customer names that differ only in capitals / spacing — most-used spelling wins
     const ck = c => String(c).trim().replace(/\s+/g, ' ').replace(/[.,]+$/,'').toUpperCase();
     const tot = {}; S.data.rows.forEach(r => { const k = ck(r.c); (tot[k] = tot[k] || {})[r.c] = (tot[k][r.c] || 0) + Math.abs(+r.v || 0); });
     const canon = {}; Object.entries(tot).forEach(([k, vs]) => canon[k] = Object.entries(vs).sort((a,b) => b[1] - a[1])[0][0]);
     S.data.rows.forEach(r => { r.c = canon[ck(r.c)]; r.v = +r.v || 0; r.q = +r.q || 0; });
+    if (S.lyrest) S.lyrest.forEach(r => { r.c = canon[ck(r.c)] || r.c; r.v = +r.v || 0; r.q = +r.q || 0; });
     S.series = [...new Set(S.data.rows.map(r => r.s))].sort((a,b) => a.localeCompare(b));
     const fys = S.data.fys || [];
     for (const id of ['fySel','cFy']) { $(id).innerHTML = fys.map(f => `<option value="${f}">${fyLabel(f)} vs ${fyLabel(f - 1)}</option>`).join(''); $(id).value = S.fy; }
@@ -438,7 +449,8 @@ function cvAgg(cust){
   const mset = new Set(CV.months), ss = new Set(CV.series), cy = S.data.cy;
   const M = { OB:{}, INV:{} }, T = { OB:blank(), INV:blank() }, MOD = { OB:{}, INV:{} };
   CV.months.forEach(m => { M.OB[m] = blank(); M.INV[m] = blank(); });
-  S.data.rows.forEach(r => { if (r.c !== cust || !mset.has(r.m) || (ss.size && !ss.has(r.s)) || !M[r.d]) return;
+  const src = S.lyrest ? S.data.rows.concat(S.lyrest) : S.data.rows;
+  src.forEach(r => { if (r.c !== cust || !mset.has(r.m) || (ss.size && !ss.has(r.s)) || !M[r.d]) return;
     const w = r.fy === cy ? 'cy' : 'ly', v = L(r.v), q = r.q;
     [M[r.d][r.m], T[r.d]].forEach(o => { o['v' + w] += v; o['q' + w] += q; });
     const mk = itemOf(r.k).m || r.k, mm = (MOD[r.d][r.m] = MOD[r.d][r.m] || {}), o = (mm[mk] = mm[mk] || blank()); o['v' + w] += v; o['q' + w] += q; });
@@ -447,20 +459,20 @@ function cvAgg(cust){
 const cvG = (cy, ly) => !ly ? (cy ? 'new' : '—') : ((cy - ly) / ly * 100).toFixed(1);
 const cvGc = (cy, ly) => !ly ? '' : cy >= ly ? 'up' : 'dn';
 function cvLabels(){ const md = S.data.max_date ? new Date(S.data.max_date) : null, till = md ? ' (till ' + md.toLocaleDateString('en-IN', {day:'2-digit', month:'short'}) + ')' : '';
-  return { ly: fyLabel(S.data.base) + (md ? ' (same days)' : ''), cy: fyLabel(S.data.cy) + till }; }
+  return { ly: fyLabel(S.data.base) + (S.lyrest ? ' (full months)' : md ? ' (same days)' : ''), cy: fyLabel(S.data.cy) + till }; }
 function cvSummary(a){
   const lb = cvLabels(), mo = MONTHS.filter(m => CV.months.includes(m)), per = perLabel(CV.months);
   const row = (lab, o, cls) => `<tr class="${cls || ''}"><td>${lab}</td><td>${fq(o.qly)}</td><td>${f2(o.vly)}</td><td>${fq(o.qcy)}</td><td>${f2(o.vcy)}</td><td class="gp ${cvGc(o.qcy, o.qly)}">${cvG(o.qcy, o.qly)}</td></tr>`;
   const sec = (name, d) => row(`${name} ${esc(per)}`, a.T[d], 'sec') + mo.map(m => row(MNAME[m], a.M[d][m])).join('');
   return `<table class="cvsum"><thead><tr><th class="l"></th><th colspan="2">${esc(lb.ly)}</th><th colspan="2">${esc(lb.cy)}</th><th rowspan="2">% Growth<br>(Qty)</th></tr>
-    <tr><th class="l"></th><th>Quantity</th><th>Value (L)</th><th>Quantity</th><th>Value (L)</th></tr></thead><tbody>${sec('Billing', 'INV')}${sec('Booking', 'OB')}</tbody></table>`;
+    <tr><th class="l"></th><th>Quantity</th><th>Value (L)</th><th>Quantity</th><th>Value (L)</th></tr></thead><tbody>${CV.mdoc === 'INV' ? sec('Billing', 'INV') : sec('Booking', 'OB')}</tbody></table>`;
 }
 function cvModels(a, idx){
   const d = CV.mdoc, mo = MONTHS.filter(m => CV.months.includes(m) && a.MOD[d][m]), lb = cvLabels(), nm = d === 'INV' ? 'Billing' : 'Booking';
   if (!mo.length) return `<div class="cvempty">No ${nm.toLowerCase()} in the selected months.</div>`;
-  let h = `<table><thead><tr><th>Month</th><th>Model</th><th>${esc(lb.ly)} Qty</th><th>Total (L)</th><th>${esc(lb.cy)} Qty</th><th>Total (L)</th><th>Growth (Qty)</th></tr></thead><tbody>`;
+  let h = `<table class="cvmt"><thead><tr class="g1"><th rowspan="2">Month</th><th rowspan="2">Model</th><th colspan="2">${esc(lb.ly)}</th><th colspan="2">${esc(lb.cy)}</th><th rowspan="2">Growth<br>(Qty %)</th></tr><tr class="g2"><th>Qty</th><th>Value (L)</th><th>Qty</th><th>Value (L)</th></tr></thead><tbody>`;
   mo.forEach(m => { const mods = Object.entries(a.MOD[d][m]).sort((x, y) => (y[1].vcy + y[1].vly) - (x[1].vcy + x[1].vly)), t = a.M[d][m];
-    mods.forEach(([k, o], i) => { h += `<tr>${i === 0 ? `<td class="mo" rowspan="${mods.length + 1}">${MNAME[m]}</td>` : ''}<td class="md">${esc(k)}</td><td class="n">${o.qly ? fq(o.qly) : ''}</td><td class="n">${o.vly ? f2(o.vly) : ''}</td><td class="n">${o.qcy ? fq(o.qcy) : ''}</td><td class="n">${o.vcy ? f2(o.vcy) : ''}</td><td class="n "${cvGc(o.qcy, o.qly) === 'up' ? 'gr-up' : cvGc(o.qcy, o.qly) === 'dn' ? 'gr-dn' : ''}">${o.qly || o.qcy ? cvG(o.qcy, o.qly) : ''}</td></tr>`; });
+    mods.forEach(([k, o], i) => { h += `<tr>${i === 0 ? `<td class="mo" rowspan="${mods.length + 1}">${MNAME[m]}</td>` : ''}<td class="md">${esc(k)}</td><td class="n">${o.qly ? fq(o.qly) : ''}</td><td class="n">${o.vly ? f2(o.vly) : ''}</td><td class="n">${o.qcy ? fq(o.qcy) : ''}</td><td class="n">${o.vcy ? f2(o.vcy) : ''}</td><td class="n ${cvGc(o.qcy, o.qly) === 'up' ? 'gr-up' : cvGc(o.qcy, o.qly) === 'dn' ? 'gr-dn' : ''}">${o.qly || o.qcy ? cvG(o.qcy, o.qly) : ''}</td></tr>`; });
     h += `<tr class="mt"><td class="md">Total</td><td class="n">${fq(t.qly)}</td><td class="n">${f2(t.vly)}</td><td class="n">${fq(t.qcy)}</td><td class="n">${f2(t.vcy)}</td><td class="n">${cvG(t.qcy, t.qly)}</td></tr>`; });
   return h + '</tbody></table>';
 }
@@ -473,11 +485,10 @@ function renderCV(){
     const open = CV.cust.length <= 2 || CV.open.has(c);
     return `<div class="card cvcard"><div class="cvhead"><h2>${esc(c)}</h2><div class="k">Billing <b>₹${f2(T.INV.vcy)} L</b> · ${fq(T.INV.qcy)} pcs (${grPlain(T.INV.qcy, T.INV.qly)} qty) · Booking <b>₹${f2(T.OB.vcy)} L</b> · ${fq(T.OB.qcy)} pcs (${grPlain(T.OB.qcy, T.OB.qly)} qty)</div></div>
       <div class="cvgrid"><div class="tbl">${cvSummary(a)}</div>
-        <div><div class="cvbox"><h3>Billing by month</h3><div class="glegend"><span><span class="sw" style="background:${C_LY}"></span>${esc(fyLabel(S.data.base))}</span> <span><span class="sw" style="background:${C_CY}"></span>${esc(fyLabel(S.data.cy))}</span></div><div class="chart" id="cvc${i}i"></div></div>
-          <div class="cvbox"><h3>Booking by month</h3><div class="chart" id="cvc${i}o"></div></div></div></div>
+        <div><div class="cvbox"><h3>${CV.mdoc === 'INV' ? 'Billing' : 'Booking'} by month · ${CV.metric === 'v' ? 'value (Rs L)' : 'qty (pcs)'}</h3><div class="glegend"><span><span class="sw" style="background:${C_LY}"></span>${esc(fyLabel(S.data.base))}</span> <span><span class="sw" style="background:${C_CY}"></span>${esc(fyLabel(S.data.cy))}</span></div><div class="chart" id="cvc${i}"></div></div></div></div>
       <details class="cvmod" data-c="${esc(c)}"${open ? ' open' : ''}><summary>Model-wise ${CV.mdoc === 'INV' ? 'billing' : 'booking'} by month</summary><div class="tbl" style="max-height:520px;overflow:auto">${cvModels(a, i)}</div></details></div>`; }).join('');
   CV.cust.forEach((c, i) => { const a = cvAgg(c);
-    vbar($('cvc' + i + 'i'), mo, m => MNAME[m], a.M.INV, CV.metric); vbar($('cvc' + i + 'o'), mo, m => MNAME[m], a.M.OB, CV.metric); });
+    vbar($('cvc' + i), mo, m => MNAME[m], a.M[CV.mdoc], CV.metric); });
   $('cvBody').querySelectorAll('details.cvmod').forEach(d => d.ontoggle = () => { d.open ? CV.open.add(d.dataset.c) : CV.open.delete(d.dataset.c); });
 }
 function setView(v){ VIEW = v; document.querySelectorAll('.card.ovw').forEach(x => x.style.display = v === 'all' ? '' : 'none'); $('cvWrap').style.display = v === 'cust' ? '' : 'none';
@@ -487,7 +498,7 @@ toggle('cvMetric', d => { CV.metric = d.k; renderCV(); });
 toggle('cvMdoc', d => { CV.mdoc = d.d; renderCV(); });
 $('cvReset').onclick = () => { CV.months = ytd(); CV.series = []; Object.values(CV.draw).forEach(d => d()); renderCV(); };
 $('cvCsv').onclick = () => { const lb = cvLabels(), out = [['Customer', 'Document', 'Month', 'Model', lb.ly + ' Qty', lb.ly + ' Value (L)', lb.cy + ' Qty', lb.cy + ' Value (L)', 'Growth Qty %']];
-  CV.cust.forEach(c => { const a = cvAgg(c); ['INV', 'OB'].forEach(d => { const nm = d === 'INV' ? 'Billing' : 'Booking';
+  CV.cust.forEach(c => { const a = cvAgg(c); [CV.mdoc].forEach(d => { const nm = d === 'INV' ? 'Billing' : 'Booking';
     out.push([c, nm, 'Total', '', Math.round(a.T[d].qly), a.T[d].vly.toFixed(2), Math.round(a.T[d].qcy), a.T[d].vcy.toFixed(2), cvG(a.T[d].qcy, a.T[d].qly)]);
     MONTHS.filter(m => CV.months.includes(m)).forEach(m => { const t = a.M[d][m]; out.push([c, nm, MNAME[m], 'Month total', Math.round(t.qly), t.vly.toFixed(2), Math.round(t.qcy), t.vcy.toFixed(2), cvG(t.qcy, t.qly)]);
       Object.entries(a.MOD[d][m] || {}).forEach(([k, o]) => out.push([c, nm, MNAME[m], k, Math.round(o.qly), o.vly.toFixed(2), Math.round(o.qcy), o.vcy.toFixed(2), cvG(o.qcy, o.qly)])); }); }); });
