@@ -176,7 +176,9 @@ td .src{display:block;font-size:11px;color:var(--mut);margin-top:2px}
       <label><input type="checkbox" id="rxIcomp" checked> Compliance statement (bidder to fill)</label>
       <label><input type="checkbox" id="rxIwhy" checked> Why specify this (value to project)</label>
       <label><input type="checkbox" id="rxIdocs" checked> Reference documents</label>
+      <label id="rxIparL"><input type="checkbox" id="rxIpar" checked> Measured &amp; displayed parameters (standard / optional)</label>
       <label title="Brand-by-brand comparison – usually NOT sent to consultants"><input type="checkbox" id="rxIann"> Annexure: comparison with other brands</label></div>
+    <div class="rxk" id="rxG" style="max-height:240px"></div>
     <div class="rxk" id="rxK"></div>
   </div>
   <div class="rxf"><p class="note">★ / green rows = key requirement where Elmeasure leads the compared brands — keep these in the tender so equivalents must comply. Untick any clause you don't want.</p><button class="btn pri" id="rxGo">⬇ Download prescription PDF</button></div>
@@ -407,6 +409,15 @@ function rxRows() {   // our value of every parameter at the chosen rating + whe
     let t = ov.t; if (p[0] === 'range' && F.byRating && S.A) t = `${lbl()} (range available ${ov.t})`;
     rows.push({ p, ov:Object.assign({}, ov, { t }), key: win > 0 && !lose && p[3] !== 'info', win, of: others.length }); });
   S.pdfKind = keep; return rows; }
+// Product Finder guide (d = standard/default, s = user selectable – any 3 groups, o = optional) for the chosen variant
+const GCODE = { d:'Standard', s:'User selectable', o:'Optional' };
+function rxGuide() { const g = fam().guide; if (!g) return null;
+  const v = vlab(), m = /\(([^)]+)\)\s*$/.exec(v), nk = x => String(x).toUpperCase().replace(/[^A-Z0-9]/g, '');
+  let cols = []; if (m) m[1].split('/').map(x => x.trim()).forEach(x => { const i = g.cols.findIndex(c => nk(c) === nk(x) || nk(c).startsWith(nk(x))); if (i >= 0 && !cols.includes(i)) cols.push(i); });
+  if (!cols.length) cols = (g.hl && g.hl.length ? g.hl : g.cols).map(c => g.cols.indexOf(c)).filter(i => i >= 0).slice(0, 4);
+  const rows = g.rows.map(r => { const [grp, name] = String(r[0]).includes(' · ') ? String(r[0]).split(' · ') : ['', r[0]]; return { grp:grp.replace(/^Group [IVX]+:\s*/i, ''), name, v:cols.map(i => String(r[i + 1] || '').toLowerCase()) }; })
+    .filter(r => r.v.some(Boolean));
+  return rows.length ? { cols:cols.map(i => g.cols[i]), rows } : null; }
 function rxOpen() {
   const o = ours(); $('rxSub').textContent = `${fam().name} · ${o.name}`;
   $('rxVar').innerHTML = (o.variants || [[0, o.name]]).map(([a, l]) => `<option value="${a}"${+a === +S.A ? ' selected' : ''}>${esc(o.name.split(' (')[0])} · ${esc(l)}</option>`).join('');
@@ -415,7 +426,10 @@ function rxOpen() {
 function rxDraw() { if (fam().byRating) { S.A = +$('rxVar').value; }
   const R = rxRows(); $('rxK').innerHTML = `<table><thead><tr><th style="width:30px"><input type="checkbox" id="rxAll" checked></th><th>Parameter</th><th>Elmeasure value (goes in the spec)</th></tr></thead><tbody>` +
     R.map((r, i) => `<tr class="${r.key ? 'key' : ''}"><td><input type="checkbox" class="rxc1" data-i="${i}" checked></td><td><b>${r.key ? '<span class="st">★</span> ' : ''}${esc(r.p[1])}</b><br><small style="color:#7c93b8">${esc(r.p[2])}</small></td><td>${esc(r.ov.t)}</td></tr>`).join('') + '</tbody></table>';
-  $('rxAll').onchange = e => document.querySelectorAll('.rxc1').forEach(c => c.checked = e.target.checked); }
+  $('rxAll').onchange = e => document.querySelectorAll('.rxc1').forEach(c => c.checked = e.target.checked);
+  const G = rxGuide(); $('rxIparL').style.display = G ? '' : 'none'; $('rxG').style.display = G ? '' : 'none';
+  if (G) $('rxG').innerHTML = `<table><thead><tr><th>Measured &amp; displayed parameters (Product Finder)</th>${G.cols.map(c => `<th>${esc(c)}</th>`).join('')}</tr></thead><tbody>` +
+    G.rows.map(r => `<tr><td>${r.grp ? `<small style="color:#7c93b8">${esc(r.grp)} · </small>` : ''}${esc(r.name)}</td>${r.v.map(x => `<td>${x ? `<span style="font-weight:700;color:${x === 'o' ? '#b45309' : x === 's' ? '#5b3bd6' : '#0f7a36'}">${GCODE[x] || x}</span>` : '<span style="color:#c3ccdb">—</span>'}</td>`).join('')}</tr>`).join('') + '</tbody></table>'; }
 async function rxBuild() {
   if (!window.jspdf) { toast('PDF library did not load – check the connection'); return; }
   const o = ours(), F = fam(), all = rxRows(), pick = new Set([...document.querySelectorAll('.rxc1')].filter(c => c.checked).map(c => +c.dataset.i)), R = all.filter((r, i) => pick.has(i));
@@ -465,8 +479,17 @@ async function rxBuild() {
   if (inc('rxIdata')) { sec(++n, 'Technical data (as per Elmeasure datasheet)'); const body = []; let g = '';
     R.forEach(r => { if (r.p[2] !== g) { g = r.p[2]; body.push([{ content:T(g.toUpperCase()), colSpan:2, styles:{ fillColor:[234, 243, 251], textColor:BLUE, fontStyle:'bold', fontSize:8 } }]); } body.push([T(r.p[1]), T(r.ov.t)]); });
     tbl({ head:[['Parameter', `Elmeasure ${T(short)}${rating ? ' - ' + T(rating) : ''}`]], body, columnStyles:{ 0:{ cellWidth:62, fontStyle:'bold' } } }); }
+  const G = inc('rxIpar') ? rxGuide() : null;
+  if (G) { sec(++n, 'Measured & displayed parameters');
+    para(`Parameters available on ${G.cols.join(' / ')}. Standard = available as supplied; User selectable = any 3 groups selectable by the user; Optional = available on order.`, 8.6);
+    const body = []; let g0 = null; G.rows.forEach(r => { if (r.grp !== g0) { g0 = r.grp; if (r.grp) body.push([{ content:T(r.grp.toUpperCase()), colSpan:G.cols.length + 1, styles:{ fillColor:[234, 243, 251], textColor:BLUE, fontStyle:'bold', fontSize:7.8 } }]); }
+      body.push([T(r.name)].concat(r.v.map(x => x ? GCODE[x] || x : '-'))); });
+    tbl({ head:[['Parameter'].concat(G.cols.map(T))], body, styles:{ fontSize:8, cellPadding:1.8 }, columnStyles:{ 0:{ cellWidth:G.cols.length > 2 ? 80 : 110 } },
+      didParseCell:d => { if (d.section !== 'body' || d.column.index === 0) return; const t = String(d.cell.raw); if (t === 'Standard') d.cell.styles.textColor = GREEN; else if (t === 'Optional') d.cell.styles.textColor = [180, 83, 9]; else if (t === 'User selectable') d.cell.styles.textColor = [91, 59, 214]; if (t !== '-') d.cell.styles.fontStyle = 'bold'; } }); }
   if (inc('rxIspec')) { sec(++n, 'Specification clauses for tender / BOQ'); para(`The ${F.name.replace(/\s*\(.*\)/, '').toLowerCase()} shall be of Elmeasure make or equivalent and shall comply with each of the following minimum requirements:`, 9.2);
-    tbl({ head:[['Cl.', 'Parameter', 'Requirement (shall be)']], body:R.map((r, i) => [`${n}.${i + 1}`, T(r.p[1]) + (r.key ? '\n(Key requirement)' : ''), T(/^yes$/i.test(r.ov.t) ? 'Required' : /^yes\s*[-–]\s*/i.test(r.ov.t) ? 'Required - ' + r.ov.t.replace(/^yes\s*[-–]\s*/i, '') : r.ov.t)]),
+    const GX = G || rxGuide(), mp = GX ? [['Measured & displayed parameters (standard)', GX.rows.filter(r => r.v.some(x => x === 'd' || x === 's')).map(r => r.name)], ['Optional parameters (on order)', GX.rows.filter(r => r.v.some(x => x === 'o') && !r.v.some(x => x === 'd' || x === 's')).map(r => r.name)]].filter(x => x[1].length) : [];
+    const RS = R.concat(mp.map(([l, a]) => ({ p:[null, l], ov:{ t:(/Optional/.test(l) ? 'Available on order: ' : 'Shall measure and display: ') + a.join('; ') }, key:false })));
+    tbl({ head:[['Cl.', 'Parameter', 'Requirement (shall be)']], body:RS.map((r, i) => [`${n}.${i + 1}`, T(r.p[1]) + (r.key ? '\n(Key requirement)' : ''), T(/^yes$/i.test(r.ov.t) ? 'Required' : /^yes\s*[-–]\s*/i.test(r.ov.t) ? 'Required - ' + r.ov.t.replace(/^yes\s*[-–]\s*/i, '') : r.ov.t)]),
       columnStyles:{ 0:{ cellWidth:12 }, 1:{ cellWidth:58, fontStyle:'bold' } }, didParseCell:d => { if (d.section === 'body' && /Key requirement/.test(String(R[d.row.index] && R[d.row.index].key ? 'Key requirement' : ''))) { d.cell.styles.fillColor = [233, 248, 241]; if (d.column.index === 1) d.cell.styles.textColor = GREEN; } } }); }
   if (inc('rxIcomp')) { sec(++n, 'Clause-wise compliance statement (to be filled by bidder)'); para('Bidders shall submit this statement duly filled, signed and stamped along with the manufacturer\'s datasheet. Deviations against Key requirements shall not be accepted.', 9);
     tbl({ head:[['Cl.', 'Parameter', 'Specified', "Bidder's offer", 'Complied (Y/N)']], body:R.map((r, i) => [`${inc('rxIspec') ? (n - 1) + '.' + (i + 1) : i + 1}`, T(r.p[1]) + (r.key ? ' *' : ''), T(r.ov.t), '', '']),
