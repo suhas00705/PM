@@ -68,6 +68,15 @@ module.exports = async (req, res) => {
     catch (err) { return res.status(err.code >= 400 && err.code < 600 ? err.code : 500).json({ error: err.message }); }
   }
 
+  // 14-Dec-2026: Competitor Analysis → Field intelligence uploads (POST {token, action: sign|ingest|list|file|review, …}).
+  if (req.query && req.query.mode === 'comp-kb') {
+    if (req.method !== 'POST') return res.status(405).json({ error: 'POST required' });
+    let b = req.body;
+    if (!b || typeof b !== 'object') { let raw = ''; await new Promise(r => { req.on('data', c => { raw += c; }); req.on('end', r); }); try { b = JSON.parse(raw || '{}'); } catch { b = {}; } }
+    try { return res.status(200).json(await require('../lib/compKb').handle(b)); }
+    catch (err) { return res.status(err.code >= 400 && err.code < 600 ? err.code : 500).json({ error: err.message }); }
+  }
+
   if (req.query && req.query.mode === 'zoho-lead') {
     if (req.method !== 'POST') {
       return res.status(405).json({ error: 'POST required for zoho-lead' });

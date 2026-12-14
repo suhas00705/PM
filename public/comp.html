@@ -130,6 +130,29 @@ td .src{display:block;font-size:11px;color:var(--mut);margin-top:2px}
 .rxk table{width:100%;border-collapse:collapse;font-size:12.5px}.rxk th{position:sticky;top:0;background:#f3f6fb;color:#4c628a;font-size:10.5px;text-transform:uppercase;letter-spacing:.05em;text-align:left;padding:7px 9px}
 .rxk td{padding:6px 9px;border-top:1px solid #eef2f7;vertical-align:top}.rxk tr.key td{background:#effaf4}.rxk .st{color:#0f7a36;font-weight:800;white-space:nowrap}
 .rxf{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 18px;border-top:1px solid #e3e9f3;background:#f8fafd;flex-wrap:wrap}.rxf .note{margin:0}
+/* ---------- field intelligence (uploads by sales engineers) ---------- */
+.kb{border:1px solid #d9e6f5;background:linear-gradient(180deg,#f5f9ff,#fff 60%)}.kb.min{display:none}
+.kbmin{border:1px solid #cfe0f3;background:#fff;color:#0a3d6b;border-radius:10px;padding:6px 10px;font:inherit;font-size:12.5px;font-weight:700;cursor:pointer}
+.kbpill{display:none;align-items:center;gap:6px;border:0;border-radius:999px;padding:7px 14px;font:inherit;font-size:13px;font-weight:800;cursor:pointer;background:rgba(255,255,255,.16);color:#fff;border:1px solid rgba(255,255,255,.4)}.kbpill.on{display:inline-flex}.kbpill i{font-style:normal;background:#fff1d9;color:#a8650a;border-radius:999px;padding:1px 8px;font-size:11px}
+.kbh{display:flex;align-items:center;gap:12px;flex-wrap:wrap;cursor:pointer}.kbh h3{margin:0;font-size:16px;color:#0a3d6b}.kbh .sub{font-size:12.5px;color:#5b6f93}
+.kbh .cnt{margin-left:auto;display:flex;gap:6px}.kbh .cnt span{font-size:11.5px;font-weight:800;border-radius:999px;padding:3px 10px;background:#eef3fa;color:#3b5384}.kbh .cnt span.p{background:#fff1d9;color:#a8650a}.kbh .cnt span.a{background:#dff7ea;color:#0f7a36}
+.kbb{display:none;grid-template-columns:minmax(0,.9fr) minmax(0,1.3fr);gap:16px;margin-top:14px}.kb.open .kbb{display:grid}@media(max-width:1000px){.kbb{grid-template-columns:1fr}}
+.kdrop{border:2px dashed #9cc3e8;border-radius:14px;background:#f4f9ff;padding:18px;text-align:center;cursor:pointer;transition:background .15s,border-color .15s}.kdrop:hover,.kdrop.on{background:#e8f3ff;border-color:#0b74b8}
+.kdrop b{display:block;color:#0a3d6b;font-size:14.5px}.kdrop small{color:#5b6f93}.kdrop .fn{margin-top:8px;font-weight:700;color:#0b7d5c;font-size:13px}
+.kform{display:grid;gap:9px}.kform .row{display:grid;grid-template-columns:1fr 1fr;gap:9px}.kform input,.kform textarea{font:inherit;font-size:13.5px;border:1px solid #d6dfec;border-radius:9px;padding:8px 10px;width:100%;box-sizing:border-box}.kform textarea{min-height:70px;resize:vertical}
+.kkind{display:flex;flex-wrap:wrap;gap:6px}.kkind button{border:1px solid #cfd6e3;background:#fff;border-radius:999px;padding:5px 12px;font:inherit;font-size:12.5px;font-weight:700;color:#3b5384;cursor:pointer}.kkind button.on{background:#0b74b8;color:#fff;border-color:transparent}
+.kmsg{font-size:12.5px;min-height:18px}.kmsg.e{color:#b42323}.kmsg.o{color:#0f7a36}
+.ktabs{display:flex;gap:6px;margin-bottom:8px;flex-wrap:wrap}.ktabs button{border:1px solid #cfd6e3;background:#fff;border-radius:9px;padding:5px 11px;font:inherit;font-size:12.5px;font-weight:700;color:#3b5384;cursor:pointer}.ktabs button.on{background:#0a3d6b;color:#fff;border-color:transparent}
+.klist{max-height:560px;overflow:auto;display:grid;gap:8px;padding-right:4px}
+.kit{border:1px solid #e3e9f3;border-radius:12px;padding:10px 12px;background:#fff;animation:kin .25s ease both}@keyframes kin{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.kit .t{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.kit .t b{color:#0a3d6b;font-size:14px}.kit .t .m{color:#5b6f93;font-size:12px}
+.kst{font-size:10.5px;font-weight:800;border-radius:999px;padding:2px 9px}.kst.pending{background:#fff1d9;color:#a8650a}.kst.approved{background:#dff7ea;color:#0f7a36}.kst.rejected{background:#ffe3e6;color:#b42323}
+.kkd{font-size:10.5px;font-weight:800;border-radius:6px;padding:2px 7px;background:#eef3fa;color:#3b5384}
+.kit .s{font-size:12.5px;color:#334155;margin:6px 0 4px;line-height:1.45}.kit .nt{font-size:12px;color:#5b6f93;font-style:italic}
+.kit table{width:100%;border-collapse:collapse;font-size:12px;margin-top:6px}.kit th{background:#f3f6fb;color:#4c628a;font-size:10px;text-transform:uppercase;letter-spacing:.05em;text-align:left;padding:5px 7px}.kit td{border-top:1px solid #eef2f7;padding:5px 7px;vertical-align:top}
+.kit .acts{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}.kit .acts button{width:auto;flex:none}.kit .acts button{font:inherit;font-size:12px;font-weight:700;border-radius:8px;padding:5px 11px;cursor:pointer;border:1px solid #cfd6e3;background:#fff;color:#0a3d6b}
+.kit .acts .ap{background:#0f7a36;color:#fff;border-color:transparent}.kit .acts .rj{color:#b42323;border-color:#f3c0c0}
+.fi{border:1px solid #bfe9d8;background:linear-gradient(110deg,#f2fcf7,#fff)}.fi table{width:100%;border-collapse:collapse;font-size:13px}.fi th{background:#0b7d5c;color:#fff;text-align:left;padding:7px 9px;font-size:11px;text-transform:uppercase;letter-spacing:.04em}.fi td{border-bottom:1px solid #e3f3ec;padding:7px 9px;vertical-align:top}
 </style></head>
 <body><div class="wrap">
 <div class="hero">
@@ -142,9 +165,26 @@ td .src{display:block;font-size:11px;color:var(--mut);margin-top:2px}
   </div>
   <div class="fq">
     <div class="fqb"><span class="fqi">🔎</span><input id="fq" autocomplete="off" spellcheck="false" placeholder="Type a competitor model to find our equivalent — e.g. EM6436H, ATyS p M, TruONE, DM6300, WL4110"><button type="button" class="fqx" id="fqx" title="Clear">✕</button><div class="fqp" id="fqp"></div></div>
+    <button class="kbpill" id="kbPill" title="Show the Field intelligence block">📤 Field intelligence <i id="kbPillN"></i></button>
     <button class="rfb" id="refreshBtn" title="Fetch the latest data" onclick="try{sessionStorage.setItem('pmFresh',Date.now())}catch(e){};location.reload()">⟳ Refresh</button>
   </div>
   <div class="fams" id="fams"></div>
+</div>
+<div class="card kb" id="kb">
+  <div class="kbh" id="kbH"><div style="font-size:26px">📤</div><div><h3>Field intelligence – share competitor info</h3><div class="sub">Datasheet, price list, catalogue photo or a market price you heard — AI reads it, a PM approves it, and it becomes part of our competitor knowledge.</div></div><div class="cnt" id="kbCnt"></div><span style="color:#7c93b8;font-size:13px" id="kbTg">▾ open</span><button class="kbmin" id="kbMin" title="Hide this block – it moves to a small button at the top">— Minimise</button></div>
+  <div class="kbb">
+    <div class="kform">
+      <div class="kdrop" id="kDrop"><b>Drop a file here or click to choose</b><small>PDF · photo (jpg / png) · Excel / CSV price list · up to 15 MB</small><div class="fn" id="kFn"></div><input type="file" id="kFile" accept=".pdf,.png,.jpg,.jpeg,.webp,.xlsx,.xls,.csv,.txt" hidden></div>
+      <div class="kkind" id="kKind"><button data-k="datasheet" class="on">Datasheet</button><button data-k="price list">Price list</button><button data-k="photo">Photo / catalogue</button><button data-k="market price">Market price / note</button></div>
+      <div class="row"><input id="kBrand" list="kBrands" placeholder="Brand (e.g. Schneider, Rishabh, Selec)"><input id="kModel" placeholder="Model (optional)"></div>
+      <datalist id="kBrands"></datalist>
+      <textarea id="kNote" placeholder="Note (optional) – e.g. 'Selec quoted MFM at ₹4,200 at Prestige site, Dec 2026' or what the customer said"></textarea>
+      <div class="row"><input id="kBy" placeholder="Your name"><button class="btn pri" id="kGo">📤 Share &amp; read with AI</button></div>
+      <div class="kmsg" id="kMsg"></div>
+      <div id="kRes"></div>
+    </div>
+    <div><div class="ktabs" id="kTabs"></div><div class="klist" id="kList"><div class="note">Loading…</div></div></div>
+  </div>
 </div>
 <div class="card">
   <div class="ctl">
@@ -304,7 +344,7 @@ function leadsGaps(rs) {
 function render() {
   if (!D) return; renderControls();
   const rs = chosen(), o = ours(), LG = leadsGaps(rs);
-  let h = eqBanner() + `<div class="card">${productStrip(rs)}</div>`;
+  let h = eqBanner() + `<div class="card">${productStrip(rs)}</div>` + (S.view !== 'design' ? fiCard() : '');
   if (S.view === 'pitch') {
     const cards = LG.lead.slice(0, 6).map(x => `<div class="wc"><b>${esc(x.p[1])}</b><span>Elmeasure: ${esc(x.ov.t)}<br>vs ${x.W.map(([r, c]) => esc(bname(r)) + ': ' + esc(c ? c.t : 'not available')).join(' · ')}</span></div>`).join('');
     h += `<div class="card"><p class="h2">Why Elmeasure ${esc(o.name.split(' (')[0])}${lbl() ? ' – ' + esc(lbl()) : ''}</p>${cards ? `<div class="why">${cards}</div>` : '<p class="note">Pick one or more brands to compare.</p>'}</div>`;
@@ -518,6 +558,77 @@ async function rxBuild() {
 }
 $('rxBtn').onclick = rxOpen; $('rxX').onclick = () => { $('rxo').classList.remove('on'); render(); }; $('rxVar').onchange = rxDraw; $('rxGo').onclick = () => rxBuild().catch(e => toast('Could not build PDF: ' + e.message));
 $('rxo').onclick = e => { if (e.target.id === 'rxo') { $('rxo').classList.remove('on'); render(); } };
+/* ---------- field intelligence: uploads → AI extraction → PM approval → knowledge ---------- */
+const KB = { items:[], pm:false, me:'', tab:'pending', kind:'datasheet', file:null, open:false, loaded:false };
+const kbTok = () => { try { return localStorage.getItem('pmSess'); } catch (e) { return null; } };
+async function kbApi(body) { const r = await fetch('/api/potentials?mode=comp-kb', { method:'POST', headers:{ 'Content-Type':'application/json' }, body:JSON.stringify(Object.assign({ token:kbTok() }, body)) });
+  const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error || 'Server ' + r.status); return j; }
+const famName = id => (D.families.find(f => f.id === id) || {}).name || '';
+const famParam = (id, k) => { const f = D.families.find(x => x.id === id); const p = f && f.params.find(x => x[0] === k); return p ? p[1] : k; };
+async function kbLoad() { try { const j = await kbApi({ action:'list' }); KB.items = j.items || []; KB.pm = j.pm; KB.me = j.me; KB.loaded = true; } catch (e) { KB.err = e.message; } kbDraw(); if (D) render(); }
+function kbDraw() {
+  const P = KB.items.filter(x => x.status === 'pending'), A = KB.items.filter(x => x.status === 'approved'), M = KB.items.filter(x => x.by_email === KB.me);
+  $('kbPillN').textContent = P.length ? P.length + ' pending' : ''; $('kbPillN').style.display = P.length ? '' : 'none';
+  $('kbCnt').innerHTML = `${P.length ? `<span class="p">${P.length} pending</span>` : ''}<span class="a">${A.length} approved</span>`;
+  $('kTabs').innerHTML = [['pending', `Pending review (${P.length})`], ['approved', `Approved (${A.length})`], ['mine', `My uploads (${M.length})`]].map(([k, l]) => `<button data-t="${k}" class="${KB.tab === k ? 'on' : ''}">${l}</button>`).join('');
+  const L = KB.tab === 'pending' ? P : KB.tab === 'approved' ? A : M;
+  $('kList').innerHTML = KB.err && !KB.loaded ? `<div class="note">${esc(KB.err)}</div>` : L.length ? L.map(kbItem).join('') : `<div class="note">${KB.tab === 'pending' ? 'Nothing waiting for review.' : 'Nothing here yet.'}</div>`;
+  const br = new Set(); D && D.families.forEach(f => f.ranges.forEach(r => !r.ours && br.add(r.brand))); $('kBrands').innerHTML = [...br].sort().map(b => `<option value="${esc(b)}">`).join('');
+}
+function kbModels(ai) { const ms = (ai && ai.models) || []; if (!ms.length) return '';
+  return `<table><thead><tr><th>Model</th><th>Our family</th><th>Price</th><th>Key specs</th></tr></thead><tbody>${ms.slice(0, 12).map(m => `<tr><td><b>${esc(m.model)}</b>${m.desc ? `<br><small style="color:#5b6f93">${esc(m.desc)}</small>` : ''}</td><td>${esc(famName(m.family_id) || '—')}</td><td>${esc(m.price || '—')}${m.price_note ? `<br><small style="color:#5b6f93">${esc(m.price_note)}</small>` : ''}</td><td>${Object.entries(m.specs || {}).slice(0, 6).map(([k, v]) => `<small><b>${esc(m.family_id ? famParam(m.family_id, k) : k)}:</b> ${esc(v)}</small>`).join('<br>')}${m.extra ? `<br><small>${esc(m.extra)}</small>` : ''}</td></tr>`).join('')}${ms.length > 12 ? `<tr><td colspan="4" style="color:#7c93b8">+${ms.length - 12} more models</td></tr>` : ''}</tbody></table>`; }
+function kbItem(x, noAct) { const ai = x.ai || {};
+  return `<div class="kit"><div class="t"><span class="kst ${x.status}">${x.status}</span><span class="kkd">${esc(x.kind || 'note')}</span><b>${esc(x.brand || 'Unknown brand')}${x.model ? ' · ' + esc(x.model) : ''}</b><span class="m">by ${esc(x.by_name || x.by_email)} · ${new Date(x.at).toLocaleDateString('en-IN', { day:'2-digit', month:'short', year:'2-digit' })}${x.reviewed_by ? ' · ' + x.status + ' by ' + esc(x.reviewed_by.split('@')[0]) : ''}</span></div>
+    ${ai.summary ? `<div class="s">${esc(ai.summary)}</div>` : ai.error ? `<div class="s" style="color:#b42323">AI could not read it: ${esc(ai.error)}</div>` : ''}${ai.market ? `<div class="s">💬 ${esc(ai.market)}</div>` : ''}${x.note ? `<div class="nt">“${esc(x.note)}”</div>` : ''}${kbModels(ai)}
+    <div class="acts">${x.file_name ? `<button data-kf="${x.id}">📄 ${esc(x.file_name.slice(0, 40))}</button>` : ''}${KB.pm && x.status === 'pending' && !noAct ? `<button class="ap" data-kr="approve|${x.id}">✓ Approve – add to knowledge</button><button class="rj" data-kr="reject|${x.id}">✕ Reject</button>` : ''}</div></div>`; }
+async function kbFileText(f) {   // Excel / CSV → text for the AI (the file itself is stored as well)
+  if (/\.(csv|txt)$/i.test(f.name)) return (await f.text()).slice(0, 120000);
+  if (!/\.xlsx?$/i.test(f.name)) return '';
+  if (!window.XLSX) await new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js'; s.onload = ok; s.onerror = no; document.head.appendChild(s); });
+  const wb = XLSX.read(await f.arrayBuffer(), { type:'array' }); return wb.SheetNames.map(n => '## ' + n + '\n' + XLSX.utils.sheet_to_csv(wb.Sheets[n])).join('\n').slice(0, 120000); }
+async function kbSend() {
+  const f = KB.file, note = $('kNote').value.trim(), msg = t => { $('kMsg').className = 'kmsg'; $('kMsg').textContent = t; };
+  if (!f && !note) { $('kMsg').className = 'kmsg e'; $('kMsg').textContent = 'Add a file or write a note.'; return; }
+  if (f && f.size > 15 * 1024 * 1024) { $('kMsg').className = 'kmsg e'; $('kMsg').textContent = 'File is larger than 15 MB.'; return; }
+  $('kGo').disabled = true; $('kRes').innerHTML = '';
+  try { try { const m = JSON.parse(localStorage.getItem('rxMe') || '{}'); m.by = $('kBy').value.trim(); localStorage.setItem('rxMe', JSON.stringify(m)); } catch (e) {}
+    let path = null, mime = f ? (f.type || '') : '', text = '';
+    if (f) { msg('Uploading ' + f.name + '…'); const sg = await kbApi({ action:'sign', name:f.name, size:f.size });
+      const up = await fetch(sg.url, { method:'PUT', headers:{ 'Content-Type':mime || 'application/octet-stream', 'x-upsert':'true' }, body:f }); if (!up.ok) throw new Error('Upload failed (' + up.status + ')');
+      path = sg.path; text = await kbFileText(f).catch(() => ''); }
+    msg('Reading it with AI… (20–40 s)');
+    const j = await kbApi({ action:'ingest', path, name:f ? f.name : null, mime, size:f ? f.size : 0, kind:KB.kind, brand:$('kBrand').value.trim(), model:$('kModel').value.trim(), note, text, by:$('kBy').value.trim() });
+    $('kMsg').className = 'kmsg o'; $('kMsg').textContent = j.aiError ? 'Saved for PM review (AI could not read it: ' + j.aiError + ')' : 'Thanks! Saved for PM review. This is what the AI understood:';
+    if (j.item) $('kRes').innerHTML = kbItem(Object.assign({}, j.item, { status:'pending' }), true);
+    KB.file = null; $('kFn').textContent = ''; $('kFile').value = ''; $('kNote').value = ''; $('kModel').value = ''; KB.tab = KB.pm ? 'pending' : 'mine'; kbLoad();
+  } catch (e) { $('kMsg').className = 'kmsg e'; $('kMsg').textContent = 'Not saved – ' + e.message; }
+  finally { $('kGo').disabled = false; }
+}
+function kbMinSet(m, save) { $('kb').classList.toggle('min', m); $('kbPill').classList.toggle('on', m); if (save) try { localStorage.setItem('kbMin', m ? '1' : '0'); } catch (e) {} }
+$('kbMin').onclick = e => { e.stopPropagation(); kbMinSet(true, true); };
+$('kbPill').onclick = () => { kbMinSet(false, true); KB.open = true; $('kb').classList.add('open'); $('kbTg').textContent = '▴ close'; if (!KB.loaded) kbLoad(); $('kb').scrollIntoView({ behavior:'smooth', block:'start' }); };
+try { kbMinSet(localStorage.getItem('kbMin') === '1', false); } catch (e) {}
+$('kbH').onclick = () => { KB.open = !KB.open; $('kb').classList.toggle('open', KB.open); $('kbTg').textContent = KB.open ? '▴ close' : '▾ open'; if (KB.open && !KB.loaded) kbLoad();
+  try { const m = JSON.parse(localStorage.getItem('rxMe') || '{}'); if (m.by && !$('kBy').value) $('kBy').value = m.by; } catch (e) {} };
+$('kDrop').onclick = () => $('kFile').click();
+$('kFile').onchange = e => { KB.file = e.target.files[0] || null; $('kFn').textContent = KB.file ? '📎 ' + KB.file.name + ' · ' + (KB.file.size / 1048576).toFixed(1) + ' MB' : ''; if (KB.file && /\.(xlsx?|csv)$/i.test(KB.file.name)) [...$('kKind').children].forEach(b => b.classList.toggle('on', b.dataset.k === (KB.kind = 'price list'))); };
+['dragover', 'dragenter'].forEach(ev => $('kDrop').addEventListener(ev, e => { e.preventDefault(); $('kDrop').classList.add('on'); }));
+['dragleave', 'drop'].forEach(ev => $('kDrop').addEventListener(ev, e => { e.preventDefault(); $('kDrop').classList.remove('on'); }));
+$('kDrop').addEventListener('drop', e => { const f = e.dataTransfer.files[0]; if (f) { KB.file = f; $('kFn').textContent = '📎 ' + f.name + ' · ' + (f.size / 1048576).toFixed(1) + ' MB'; } });
+$('kKind').onclick = e => { const b = e.target.closest('[data-k]'); if (!b) return; KB.kind = b.dataset.k; [...$('kKind').children].forEach(x => x.classList.toggle('on', x === b)); };
+$('kGo').onclick = kbSend;
+$('kTabs').onclick = e => { const b = e.target.closest('[data-t]'); if (b) { KB.tab = b.dataset.t; kbDraw(); } };
+document.addEventListener('click', async e => {
+  const f = e.target.closest('[data-kf]'); if (f) { try { const j = await kbApi({ action:'file', id:+f.dataset.kf }); window.open(j.url, '_blank', 'noopener'); } catch (x) { toast(x.message); } return; }
+  const r = e.target.closest('[data-kr]'); if (r) { const [action, id] = r.dataset.kr.split('|'); r.disabled = true;
+    try { await kbApi({ action:'review', id:+id, decision:action }); toast(action === 'approve' ? 'Approved – added to competitor knowledge' : 'Rejected'); kbLoad(); }
+    catch (x) { r.disabled = false; toast(x.message); } }
+});
+function fiCard() {   // approved field intelligence for the family on screen
+  const rows = []; KB.items.filter(x => x.status === 'approved').forEach(x => ((x.ai || {}).models || []).forEach(m => { if (m.family_id === fam().id) rows.push({ x, m }); }));
+  if (!rows.length) return '';
+  return `<div class="card fi"><p class="h2">🛰 Field intelligence for this family <span class="note">(${rows.length} competitor model${rows.length > 1 ? 's' : ''} from approved uploads)</span></p><div class="tw"><table><thead><tr><th>Brand · model</th><th>Price seen</th><th>Specs</th><th>Shared by</th></tr></thead><tbody>` +
+    rows.map(({ x, m }) => `<tr><td><b>${esc(x.brand || '')} ${esc(m.model)}</b>${m.desc ? `<br><small style="color:#5b6f93">${esc(m.desc)}</small>` : ''}</td><td>${esc(m.price || '—')}${m.price_note ? `<br><small style="color:#5b6f93">${esc(m.price_note)}</small>` : ''}</td><td>${Object.entries(m.specs || {}).map(([k, v]) => `<small><b>${esc(famParam(m.family_id, k))}:</b> ${esc(v)}</small>`).join('<br>') || '—'}</td><td>${esc(x.by_name || x.by_email)}<br><small style="color:#5b6f93">${new Date(x.at).toLocaleDateString('en-IN', { day:'2-digit', month:'short', year:'2-digit' })} · ${esc(x.kind || '')}</small></td></tr>`).join('') + `</tbody></table></div></div>`; }
 function csv() {
   const lines = [['Basket', 'Series', 'Family', 'Parameter', 'Priority', 'Ours', 'Competitor ahead', 'Their value(s)', 'Suggested action']], keep = S.fam, keepA = S.A;
   FL().forEach(i => { S.fam = i; const R = designRows(); R.forEach(e => e.who.forEach((a, w) => lines.push([fam().basket || '', fam().series || '', fam().name, e.p[1], e.p[4] >= 3 ? 'High' : e.p[4] === 2 ? 'Medium' : 'Low', [...e.ours.keys()].join(' / '), w, grp(a).join(' | '), D.action[e.p[0]] || '']))); });
@@ -634,7 +745,7 @@ $('mask').onchange = () => { S.mask = $('mask').checked; render(); };
 $('pdfPitch').onclick = () => pdf('pitch'); $('pdfReal').onclick = () => pdf('real'); $('csv').onclick = csv;
 fetch('/comp.json', { cache:'no-cache' }).then(r => r.json()).then(async j => { D = j;
   try { const im = await fetch('/comp-img.json', { cache:'no-cache' }); if (im.ok) Object.assign(IMG, await im.json()); } catch (e) {}
-  pickDefault(); render(); }).catch(e => { $('out').innerHTML = `<div class="card">Could not load comp.json: ${esc(e.message)}</div>`; });
+  pickDefault(); render(); kbLoad(); }).catch(e => { $('out').innerHTML = `<div class="card">Could not load comp.json: ${esc(e.message)}</div>`; });
 })();
 </script>
 </body></html>
