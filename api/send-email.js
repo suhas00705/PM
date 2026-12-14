@@ -55,11 +55,48 @@ async function hygiene(req, res) {
   return res.status(200).json({ ok: true, id: d.id || null });
 }
 
+// 14-Dec-2026: reassign leads / potentials of engineers who left to an active Zoho user (?mode=reassign).
+// Changes the Owner in Zoho CRM (bulk update, 100 per call), then the portal caches, and logs it in hy_reassign_log.
+async function reassign(req, res) {
+  const b = readBody(req), who = await canUse(b.token);
+  if (!who) return res.status(401).json({ error: 'Please sign in again (this tab is for the PM team).' });
+  const mod = b.module === 'Deals' ? 'Deals' : b.module === 'Leads' ? 'Leads' : null;
+  const ids = [...new Set((Array.isArray(b.ids) ? b.ids : []).map(String).filter(x => /^\d{6,25}$/.test(x)))].slice(0, 2000);
+  if (!mod || !ids.length) return res.status(400).json({ error: 'Nothing to reassign.' });
+  const [to] = await sb(`zoho_users?id=eq.${encodeURIComponent(String(b.to_user_id || ''))}&select=id,full_name,email,active`);
+  if (!to || to.active === false) return res.status(400).json({ error: 'Choose an active Zoho user as the new owner.' });
+  const { getZohoAccessToken } = require('../lib/zohoAuth');
+  const ZOHO_API = process.env.ZOHO_API_DOMAIN || 'https://www.zohoapis.com';
+  const tok = await getZohoAccessToken();
+  const ok = [], bad = [];
+  for (let i = 0; i < ids.length; i += 100) {
+    const chunk = ids.slice(i, i + 100);
+    const r = await fetch(`${ZOHO_API}/crm/v8/${mod}`, { method: 'PUT', headers: { Authorization: `Zoho-oauthtoken ${tok}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ data: chunk.map(id => ({ id, Owner: { id: to.id } })), trigger: [] }) });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok && !Array.isArray(j.data)) { chunk.forEach(id => bad.push([id, (j.message || j.code || ('HTTP ' + r.status))])); continue; }
+    (j.data || []).forEach((x, k) => { const id = (x.details && x.details.id) || chunk[k]; x.code === 'SUCCESS' ? ok.push(String(id)) : bad.push([String(id), x.message || x.code]); });
+  }
+  // update the portal copy at once (the next Zoho sync would do the same)
+  const table = mod === 'Leads' ? 'leads_cache' : 'potentials_cache';
+  for (let i = 0; i < ok.length; i += 100) {
+    try { await sb(`${table}?id=in.(${ok.slice(i, i + 100).join(',')})`, { method: 'PATCH', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({ owner_name: to.full_name, modified_time: new Date().toISOString() }) }); } catch (e) {}
+  }
+  try { await sb('hy_reassign_log', { method: 'POST', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({ by_email: who.me, module: mod,
+    from_owner: String(b.from_owner || '').slice(0, 120), to_owner: to.full_name, to_id: to.id, n_ok: ok.length, n_failed: bad.length,
+    ids: ok, note: bad.length ? bad.slice(0, 5).map(x => x.join(': ')).join(' | ').slice(0, 500) : null }) }); } catch (e) {}
+  return res.status(bad.length && !ok.length ? 502 : 200).json({ ok: ok.length, failed: bad.length, errors: bad.slice(0, 5), to: to.full_name });
+}
+
 module.exports = async (req, res) => {
   res.setHeader('Cache-Control', 'no-store');
   if (req.query && (req.query.mode === 'hygiene' || req.query.mode === 'senders')) {
     if (req.method !== 'POST') return res.status(405).json({ error: 'POST required' });
     try { return await hygiene(req, res); } catch (e) { return res.status(500).json({ error: e.message }); }
+  }
+  if (req.query && req.query.mode === 'reassign') {
+    if (req.method !== 'POST') return res.status(405).json({ error: 'POST required' });
+    try { return await reassign(req, res); } catch (e) { return res.status(500).json({ error: e.message }); }
   }
 
   if (req.method !== 'POST') {

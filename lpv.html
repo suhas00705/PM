@@ -121,7 +121,7 @@
     <div class="fg"><label>Region</label><div class="ms" id="fRg"></div></div>
     <div class="fg"><label>Sales engineer</label><div class="ms" id="fSe"></div></div>
     <div class="fg"><label>Lead not updated for</label><div class="seg" id="fDays"><button data-d="30" class="on">30+ days</button><button data-d="60">60+</button><button data-d="90">90+</button><button data-d="180">180+</button></div></div>
-    <div class="fg"><label>Show engineers</label><div class="seg" id="fShow"><button data-s="all" class="on">All</button><button data-s="due">Reminder due</button><button data-s="no">Not mailed</button><button data-s="wait">Waiting</button></div></div>
+    <div class="fg"><label>Show engineers</label><div class="seg" id="fShow"><button data-s="all" class="on">All</button><button data-s="due">Reminder due</button><button data-s="no">Not mailed</button><button data-s="wait">Waiting</button><button data-s="left">Left / inactive</button></div></div>
   </div>
 
   <div class="kpis" id="kpis"></div>
@@ -177,6 +177,18 @@
     <div class="prev" id="mPrev"></div>
   </div>
   <div class="bf"><span class="msg" id="mMsgS"></span><div style="display:flex;gap:8px"><button class="btn" id="mCancel">Cancel</button><button class="btn p" id="mSend">Send mail</button></div></div>
+</div></div>
+
+<!-- reassign (14-Dec-2026) -->
+<div class="ov" id="rov"><div class="box" style="width:min(760px,100%)">
+  <div class="bh"><b id="rT">Reassign</b><button class="x" id="rX" aria-label="Close">✕</button></div>
+  <div class="bb">
+    <div class="small muted" id="rInfo"></div>
+    <div class="frow"><span>New owner</span><div><input type="search" id="rQ" placeholder="Search active Zoho users…" style="width:100%;margin-bottom:6px"><select id="rTo" size="8" style="width:100%"></select></div></div>
+    <div class="frow"><span>Move</span><div style="display:flex;gap:16px;align-items:center;flex-wrap:wrap"><label><input type="checkbox" id="rL" checked> Leads (<b id="rLn">0</b>)</label><label><input type="checkbox" id="rP" checked> Potentials (<b id="rPn">0</b>)</label><span class="small muted">only the pending items shown in this tab</span></div></div>
+    <label style="display:flex;gap:8px;align-items:flex-start;background:#fff7e6;border:1px solid #f3d9a8;border-radius:10px;padding:10px 12px;font-size:12.5px"><input type="checkbox" id="rOk"> <span>I understand this changes the <b>Owner in Zoho CRM</b> for these records. It can be changed back in Zoho if needed.</span></label>
+  </div>
+  <div class="bf"><span class="msg" id="rMsg"></span><div style="display:flex;gap:8px"><button class="btn" id="rCancel">Cancel</button><button class="btn p" id="rGo">Reassign in Zoho</button></div></div>
 </div></div>
 
 <!-- senders -->
@@ -241,12 +253,14 @@ function prep(){
   (D.leads || []).forEach(a => { const o = get(a[3]); o.L.push(a); if (!o.rg) o.rg = a[4]; });
   (D.pots || []).forEach(a => { const o = get(a[3]); o.Pt.push(a); if (!o.rg) o.rg = a[4]; });
   (D.log || []).forEach(a => { const o = P[nk(a[4])]; if (o) o.mails.push(a); });
-  Object.values(P).forEach(o => { o.rg = o.rg || '(no region)';
+  const act = new Set((D.users || []).map(u => nk(u[1])));
+  Object.values(P).forEach(o => { o.rg = o.rg || '(no region)'; o.left = !!(D.users && D.users.length) && !act.has(nk(o.name));
     const lid = new Set(o.L.map(x => x[0])), pid = new Set(o.Pt.map(x => x[0])), last = o.mails.find(m => m[12] === 'sent');
     o.last = last || null;
     if (last) { const ml = last[8] || [], mp = last[9] || []; o.sinceTot = ml.length + mp.length; o.sincePend = ml.filter(x => lid.has(x)).length + mp.filter(x => pid.has(x)).length; o.sinceDays = ago(last[1]); }
     const pend = o.L.length + o.Pt.length;
     o.status = !pend ? 'ok' : !last ? 'no' : (o.sinceDays >= 7 && o.sincePend > 0) ? 'due' : o.sincePend > 0 ? 'wait' : 'new';
+    if (o.left && pend) o.status = 'reas';
     o.round = last && o.sincePend > 0 ? (last[7] || 1) + 1 : 1; });
   S.byEng = P;
 }
@@ -289,33 +303,34 @@ function renderRegions(){
       return `<tr class="rgn${S.rg.length === 1 && S.rg[0] === k ? ' on' : ''}" data-rg="${esc(k)}"><td class="l"><b>${esc(k)}</b></td><td>${r.e}</td><td>${r.ec}</td><td><b>${fi(r.L.length)}</b></td>${ageCells(r.L)}<td><b>${fi(r.P)}</b></td><td>${f1(r.pv)}</td><td>${r.m}</td><td>${r.due ? `<span class="chip c-due">${r.due}</span>` : '·'}</td><td class="l">${cl == null ? '<span class="muted">not mailed yet</span>' : `<div style="display:flex;gap:8px;align-items:center"><div class="bar"><i style="width:${cl}%"></i></div>${cl}%</div>`}</td></tr>`; }).join('') + '</tbody>';
   $('rgT').querySelectorAll('tr[data-rg]').forEach(t => t.onclick = () => { const k = t.dataset.rg; S.rg = S.rg.length === 1 && S.rg[0] === k ? [] : [k]; S.se = []; drawRg(); drawSe(); render(); });
 }
-const ST = { no:['c-no', 'Not mailed'], new:['c-no', 'New items since mail'], wait:['c-wait', 'Mailed · waiting'], due:['c-due', 'Reminder due'], ok:['c-ok', 'Clean'] };
+const ST = { reas:['c-due', 'Needs reassign'], no:['c-no', 'Not mailed'], new:['c-no', 'New items since mail'], wait:['c-wait', 'Mailed · waiting'], due:['c-due', 'Reminder due'], ok:['c-ok', 'Clean'] };
 function engList(){ return Object.values(S.byEng).filter(inScope).filter(o => o.L.length + o.Pt.length || o.last)
-  .filter(o => S.show === 'all' || o.status === S.show || (S.show === 'no' && o.status === 'new')).filter(o => !S.q || o.name.toLowerCase().includes(S.q))
-  .sort((x, y) => ({ due:0, no:1, new:2, wait:3, ok:4 }[x.status] - { due:0, no:1, new:2, wait:3, ok:4 }[y.status]) || (y.L.length + y.Pt.length) - (x.L.length + x.Pt.length)); }
+  .filter(o => S.show === 'all' || (S.show === 'left' ? o.left : (!o.left && (o.status === S.show || (S.show === 'no' && o.status === 'new'))))).filter(o => !S.q || o.name.toLowerCase().includes(S.q))
+  .sort((x, y) => ({ reas:0, due:1, no:2, new:3, wait:4, ok:5 }[x.status] - { reas:0, due:1, no:2, new:3, wait:4, ok:5 }[y.status]) || (y.L.length + y.Pt.length) - (x.L.length + x.Pt.length)); }
 function renderEng(){
   const list = engList();
   $('engS').textContent = `${list.length} engineers · leads not updated ${S.days}+ days · open potentials past closing`;
   $('engT').innerHTML = `<thead><tr><th><input type="checkbox" id="selAll" title="Select all with pending items"></th><th class="l">Engineer</th><th class="l">Region</th><th class="l">Email</th><th>Leads</th><th>≤90 d</th><th>91–180</th><th>181–365</th><th>1–2 yr</th><th>Potentials</th><th>₹ L</th><th class="l">Last mail</th><th class="l">Since mail</th><th class="l">Status</th><th></th></tr></thead><tbody>` +
     list.map(o => { const k = nk(o.name), op = S.open === k, st = ST[o.status], pend = o.L.length + o.Pt.length;
       return `<tr class="eng${op ? ' open' : ''}" data-k="${k}"><td>${pend ? `<input type="checkbox" class="sel" data-k="${k}"${S.sel.has(k) ? ' checked' : ''}${o.email ? '' : ' disabled title="no email"'}>` : ''}</td>
-        <td class="l"><b>${esc(o.name)}</b></td><td class="l">${esc(o.rg)}</td><td class="l small">${o.email ? esc(o.email) : '<span class="flag">no email</span>'}</td>
+        <td class="l"><b>${esc(o.name)}</b></td><td class="l">${esc(o.rg)}</td><td class="l small">${o.email ? esc(o.email) : o.left ? '<span class="chip c-na">left / inactive in Zoho</span>' : '<span class="flag">no email</span>'}</td>
         <td><b>${o.L.length || '·'}</b></td>${ageCells(o.L)}<td><b>${o.Pt.length || '·'}</b></td><td>${f1(o.Pt.reduce((s, a) => s + (+a[6] || 0), 0))}</td>
         <td class="l small">${o.last ? `${dt(o.last[1])} · round ${o.last[7] || 1}<br><span class="muted">by ${esc(o.last[2] || '')}</span>` : '<span class="muted">—</span>'}</td>
         <td class="l small">${o.last ? `${o.sinceTot - o.sincePend} of ${o.sinceTot} cleaned<br><span class="muted">${o.sinceDays} days ago</span>` : '<span class="muted">—</span>'}</td>
         <td class="l"><span class="chip ${st[0]}">${st[1]}</span></td>
-        <td>${pend ? `<button class="btn ${o.status === 'due' ? 'r' : ''}" data-mail="${k}">${o.status === 'due' || o.status === 'wait' ? '↻ Reminder' : '✉ Mail'}</button>` : ''}</td></tr>` +
+        <td>${pend ? (o.left ? `<button class="btn r" data-reas="${k}" title="Move these records to an active engineer in Zoho">⇄ Reassign</button>` : `<button class="btn ${o.status === 'due' ? 'r' : ''}" data-mail="${k}">${o.status === 'due' || o.status === 'wait' ? '↻ Reminder' : '✉ Mail'}</button>`) : ''}</td></tr>` +
         (op ? `<tr class="det"><td colspan="15">${detail(o)}</td></tr>` : ''); }).join('') + (list.length ? '' : `<tr><td colspan="15" class="l muted">Nothing to show for this filter.</td></tr>`) + '</tbody>';
   $('engT').querySelectorAll('tr.eng').forEach(t => t.onclick = e => { if (e.target.closest('input,button,a')) return; S.open = S.open === t.dataset.k ? null : t.dataset.k; renderEng(); });
   $('engT').querySelectorAll('input.sel').forEach(c => c.onchange = () => { c.checked ? S.sel.add(c.dataset.k) : S.sel.delete(c.dataset.k); bulkLabel(); });
   $('engT').querySelectorAll('[data-mail]').forEach(b => b.onclick = () => openMail(b.dataset.mail));
+  $('engT').querySelectorAll('[data-reas]').forEach(b => b.onclick = () => openReas(b.dataset.reas));
   $('engT').querySelectorAll('[data-dt]').forEach(b => b.onclick = () => { S.dtab = b.dataset.dt; renderEng(); });
   const sa = $('selAll'); if (sa) sa.onchange = () => { list.forEach(o => { const k = nk(o.name); if (o.email && o.L.length + o.Pt.length) sa.checked ? S.sel.add(k) : S.sel.delete(k); }); renderEng(); bulkLabel(); };
   bulkLabel();
 }
 function bulkLabel(){ const n = S.sel.size; $('bulkBtn').disabled = !n; $('bulkBtn').textContent = `✉ Mail selected (${n})`; }
 function detail(o){
-  const tabs = `<div class="dtab"><button class="btn${S.dtab === 'L' ? ' p' : ''}" data-dt="L">Leads (${o.L.length})</button><button class="btn${S.dtab === 'P' ? ' p' : ''}" data-dt="P">Potentials (${o.Pt.length})</button></div>`;
+  const tabs = `<div class="dtab"><button class="btn${S.dtab === 'L' ? ' p' : ''}" data-dt="L">Leads (${o.L.length})</button><button class="btn${S.dtab === 'P' ? ' p' : ''}" data-dt="P">Potentials (${o.Pt.length})</button>${o.L.length + o.Pt.length ? `<button class="btn" data-reas="${nk(o.name)}" style="margin-left:auto">⇄ Reassign to another engineer</button>` : ''}</div>`;
   if (S.dtab === 'L') return tabs + (o.L.length ? `<div class="tw" style="max-height:360px"><table><thead><tr><th class="l">Lead</th><th class="l">Company</th><th class="l">Status</th><th>Created</th><th>Last update</th><th>Days idle</th><th>₹ L</th></tr></thead><tbody>` +
     o.L.map(a => `<tr><td class="l"><a class="z" target="_blank" rel="noopener" href="${ZOHO}Leads/${encodeURIComponent(a[0])}">${esc(a[1] || a[0])} ↗</a></td><td class="l">${esc(a[2])}</td><td class="l">${esc(a[5])}</td><td>${dt(a[6])}</td><td>${dt(a[7])}</td><td><b>${ago(a[7])}</b></td><td>${a[8] ? f1(a[8] / 1e5) : '·'}</td></tr>`).join('') + '</tbody></table></div>' : '<span class="muted">No leads pending.</span>');
   return tabs + (o.Pt.length ? `<div class="tw" style="max-height:360px"><table><thead><tr><th class="l">Potential</th><th class="l">Account</th><th class="l">Stage</th><th>Closing date</th><th>Months overdue</th><th>Last update</th><th>₹ L</th></tr></thead><tbody>` +
@@ -436,6 +451,44 @@ const closeMail = () => { $('mov').classList.remove('on'); if (MQ.length > 1) lo
 $('mX').onclick = closeMail; $('mCancel').onclick = closeMail;
 $('bulkBtn').onclick = () => { const q = engList().map(o => nk(o.name)).filter(k => S.sel.has(k)); if (q.length) openMail(q[0], q); };
 
+/* ---------- reassign (14-Dec-2026): move an engineer's pending records to an active Zoho user ---------- */
+let RK = null;
+function openReas(k){
+  const o = S.byEng[k]; if (!o) return; RK = k;
+  const U = S.D.users || [];
+  $('rT').textContent = `Reassign ${o.name}'s records`;
+  $('rInfo').innerHTML = U.length ? `${o.left ? '<b>' + esc(o.name) + '</b> is not an active Zoho user (left or deactivated). ' : ''}Pick the engineer who takes over. Same-region engineers are listed first.` : '<span class="flag">The active Zoho users list is missing — run SQL Part 16D, then Refresh.</span>';
+  $('rLn').textContent = o.L.length; $('rPn').textContent = o.Pt.length; $('rL').checked = !!o.L.length; $('rP').checked = !!o.Pt.length;
+  $('rOk').checked = false; $('rQ').value = ''; $('rMsg').textContent = ''; $('rMsg').className = 'msg'; $('rGo').disabled = false; drawTo(); $('rov').classList.add('on');
+}
+function drawTo(){
+  const o = S.byEng[RK], q = $('rQ').value.toLowerCase(), rgOf = n => (S.byEng[nk(n)] || {}).rg;
+  const U = (S.D.users || []).filter(u => nk(u[1]) !== nk(o.name) && (!q || (u[1] + ' ' + (u[2] || '')).toLowerCase().includes(q)))
+    .sort((a, b) => ((rgOf(b[1]) === o.rg) - (rgOf(a[1]) === o.rg)) || String(a[1]).localeCompare(String(b[1])));
+  $('rTo').innerHTML = U.map(u => `<option value="${esc(u[0])}">${esc(u[1])}${rgOf(u[1]) ? ' · ' + esc(rgOf(u[1])) : ''}${u[3] ? ' · ' + esc(u[3]) : ''}</option>`).join('');
+}
+$('rQ').oninput = drawTo;
+const closeR = () => $('rov').classList.remove('on'); $('rX').onclick = closeR; $('rCancel').onclick = closeR;
+$('rGo').onclick = async () => {
+  const o = S.byEng[RK], to = $('rTo').value, toName = ($('rTo').selectedOptions[0] || {}).textContent || '';
+  const st = (t, c) => { $('rMsg').textContent = t; $('rMsg').className = 'msg ' + (c || ''); };
+  if (!to) return st('Pick the new owner.', 'e');
+  if (!$('rL').checked && !$('rP').checked) return st('Choose leads and/or potentials.', 'e');
+  if (!$('rOk').checked) return st('Tick the confirmation first.', 'e');
+  $('rGo').disabled = true; let okN = 0, badN = 0, errs = [];
+  const jobs = []; if ($('rL').checked && o.L.length) jobs.push(['Leads', o.L.map(a => a[0])]); if ($('rP').checked && o.Pt.length) jobs.push(['Deals', o.Pt.map(a => a[0])]);
+  try {
+    for (const [mod, ids] of jobs) for (let i = 0; i < ids.length; i += 500) {
+      st(`Moving ${mod === 'Leads' ? 'leads' : 'potentials'} to ${toName.split(' · ')[0]}… ${okN + badN} done`);
+      const r = await fetch('/api/send-email?mode=reassign', { method:'POST', headers:{ 'Content-Type':'application/json' }, body:JSON.stringify({ token:token(), module:mod, ids:ids.slice(i, i + 500), to_user_id:to, from_owner:o.name }) });
+      const j = await r.json().catch(() => ({})); if (!r.ok && !j.ok) throw new Error(j.error || (j.errors && j.errors[0] && j.errors[0][1]) || 'HTTP ' + r.status);
+      okN += j.ok || 0; badN += j.failed || 0; (j.errors || []).forEach(e => errs.push(e[1]));
+    }
+    st(`Done ✓ ${okN} moved to ${toName.split(' · ')[0]}${badN ? ` · ${badN} not moved (${esc(errs[0] || '')})` : ''}`, badN ? 'e' : 'o');
+    setTimeout(() => { closeR(); load(); }, badN ? 3500 : 1200);
+  } catch (e) { $('rGo').disabled = false; st(`Stopped — ${e.message}${okN ? ` (${okN} already moved)` : ''}`, 'e'); }
+};
+
 /* ---------- senders ---------- */
 function senderRow(e, n, b, a){ return `<tr><td><input type="text" value="${esc(n || '')}" placeholder="Name"></td><td><input type="email" value="${esc(e || '')}" placeholder="name@elmeasure.com"></td><td><input type="text" value="${esc(b || '')}" placeholder="e.g. Panel Meters"></td><td><input type="checkbox"${a !== false ? ' checked' : ''}></td></tr>`; }
 $('sendersBtn').onclick = () => { const s = (S.D && S.D.senders) || []; $('sBody').innerHTML = s.map(([e, n, b]) => senderRow(e, n, b, true)).join('') +
@@ -467,7 +520,7 @@ seg('rMin', 'n', v => { S.rmin = +v; render(); });
 seg('rWhat', 'w', v => { S.rwhat = v; render(); });
 $('engQ').oninput = e => { S.q = e.target.value.toLowerCase(); renderEng(); };
 $('refreshBtn').onclick = () => { S.V = null; load(); };
-document.addEventListener('keydown', e => { if (e.key === 'Escape') { $('mov').classList.remove('on'); closeS(); } });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') { $('mov').classList.remove('on'); closeS(); closeR(); } });
 load();
 })();
 </script>
