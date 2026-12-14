@@ -117,6 +117,19 @@ td .src{display:block;font-size:11px;color:var(--mut);margin-top:2px}
 .eqb .wtab td{padding:7px 10px;border-bottom:1px solid #eef2f8;vertical-align:top}.eqb .wtab td:first-child{color:#5b6f93;font-weight:600;width:24%}.eqb .wtab td:last-child{color:#0b7d5c;font-weight:600}
 .eqb .wnote{flex-basis:100%;margin:6px 0 0;font-size:12px;color:#8a6d1d}.eqb .wnote a{color:#0b5fa8}
 .eqb .spin{width:22px;height:22px;border:3px solid #cfe3f5;border-top-color:#0b7d5c;border-radius:50%;animation:spn 0.9s linear infinite}@keyframes spn{to{transform:rotate(360deg)}}
+/* ---------- prescription (consultant specification) ---------- */
+.btn.rx{background:linear-gradient(110deg,#0b74b8,#7c3aed);color:#fff;border-color:transparent}
+.rxo{position:fixed;inset:0;background:rgba(10,30,60,.5);display:none;align-items:flex-start;justify-content:center;z-index:200;padding:28px 14px;overflow:auto}.rxo.on{display:flex}
+.rxb{background:#fff;border-radius:16px;width:min(980px,100%);box-shadow:0 24px 60px rgba(0,0,0,.3);overflow:hidden;animation:rxu .25s ease both}@keyframes rxu{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+.rxh{display:flex;justify-content:space-between;align-items:center;padding:14px 18px;background:linear-gradient(110deg,#0b74b8,#0a4d7a);color:#fff}.rxh b{font-size:16px}.rxh small{display:block;font-size:12px;opacity:.85;font-weight:500}
+.rxh button{border:0;background:none;color:#fff;font-size:20px;cursor:pointer}
+.rxc{padding:14px 18px;display:grid;grid-template-columns:1fr 1fr;gap:10px 16px}.rxc label{display:flex;flex-direction:column;gap:4px;font-size:11px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:#5b6f93}
+.rxc input,.rxc select,.rxc textarea{font:500 13.5px inherit;font-family:inherit;text-transform:none;letter-spacing:0;color:#0a2a4a;border:1px solid #d6dfec;border-radius:9px;padding:8px 10px}
+.rxc .full{grid-column:1/-1}.rxs{display:flex;flex-wrap:wrap;gap:8px 16px;font-size:13px;color:#0a2a4a;text-transform:none;letter-spacing:0;font-weight:600}.rxs label{flex-direction:row;align-items:center;gap:6px;font-size:13px;letter-spacing:0;text-transform:none;color:#0a2a4a;font-weight:600}
+.rxk{grid-column:1/-1;border:1px solid #e3e9f3;border-radius:12px;max-height:300px;overflow:auto}
+.rxk table{width:100%;border-collapse:collapse;font-size:12.5px}.rxk th{position:sticky;top:0;background:#f3f6fb;color:#4c628a;font-size:10.5px;text-transform:uppercase;letter-spacing:.05em;text-align:left;padding:7px 9px}
+.rxk td{padding:6px 9px;border-top:1px solid #eef2f7;vertical-align:top}.rxk tr.key td{background:#effaf4}.rxk .st{color:#0f7a36;font-weight:800;white-space:nowrap}
+.rxf{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 18px;border-top:1px solid #e3e9f3;background:#f8fafd;flex-wrap:wrap}.rxf .note{margin:0}
 </style></head>
 <body><div class="wrap">
 <div class="hero">
@@ -139,6 +152,7 @@ td .src{display:block;font-size:11px;color:var(--mut);margin-top:2px}
     <div><p class="lbl">Compare with</p><div class="chips" id="cmp"></div><p class="note" style="margin:6px 0 0">Faded = that range does not cover the selected rating.</p></div>
     <div class="acts">
       <label class="sw"><input type="checkbox" id="mask"> Mask competitor names</label>
+      <button class="btn rx" id="rxBtn" title="Technical specification (prescription) for consultants – to get Elmeasure specified in the tender">📄 Prescription for consultant</button>
       <button class="btn pri" id="pdfPitch">⬇ Customer pitch PDF</button>
       <button class="btn" id="pdfReal">⬇ Internal reality PDF</button>
       <button class="btn" id="csv">⬇ Design-input Excel (CSV)</button>
@@ -147,6 +161,26 @@ td .src{display:block;font-size:11px;color:var(--mut);margin-top:2px}
 </div>
 <div id="out"></div>
 </div>
+<div class="rxo" id="rxo"><div class="rxb">
+  <div class="rxh"><div><b>📄 Prescription document for consultant</b><small id="rxSub"></small></div><button id="rxX" aria-label="Close">✕</button></div>
+  <div class="rxc">
+    <label>Project name<input id="rxProj" placeholder="e.g. The Trilight Residential Apartments, Kokapet"></label>
+    <label>Consultant / firm <small style="text-transform:none;letter-spacing:0;font-weight:500">(tracking only)</small><input id="rxCons" placeholder="e.g. ABC MEP Consultants Pvt Ltd"></label>
+    <label>Kind attention <small style="text-transform:none;letter-spacing:0;font-weight:500">(tracking only)</small><input id="rxAttn" placeholder="e.g. Mr. Kondal Rao, Sr. Electrical Consultant"></label>
+    <label>Rating / variant<select id="rxVar"></select></label>
+    <label>Prepared by <small style="text-transform:none;letter-spacing:0;font-weight:500">(kept for tracking, not printed)</small><input id="rxBy" placeholder="Your name"></label>
+    <label>Email · mobile <small style="text-transform:none;letter-spacing:0;font-weight:500">(tracking only)</small><input id="rxMail" placeholder="name@elmeasure.com · +91 …"></label>
+    <div class="full rxs"><span style="font-size:11px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:#5b6f93">Include</span>
+      <label><input type="checkbox" id="rxIdata" checked> Technical data sheet</label>
+      <label><input type="checkbox" id="rxIspec" checked> Specification clauses</label>
+      <label><input type="checkbox" id="rxIcomp" checked> Compliance statement (bidder to fill)</label>
+      <label><input type="checkbox" id="rxIwhy" checked> Why specify this (value to project)</label>
+      <label><input type="checkbox" id="rxIdocs" checked> Reference documents</label>
+      <label title="Brand-by-brand comparison – usually NOT sent to consultants"><input type="checkbox" id="rxIann"> Annexure: comparison with other brands</label></div>
+    <div class="rxk" id="rxK"></div>
+  </div>
+  <div class="rxf"><p class="note">★ = key requirement where Elmeasure leads the compared brands — keep these in the tender so equivalents must comply. Untick any clause you don't want.</p><button class="btn pri" id="rxGo">⬇ Download prescription PDF</button></div>
+</div></div>
 <div class="toast" id="toast"></div>
 <script>
 (function () {
@@ -362,6 +396,105 @@ function pdfBuild(kind) {
   const pages = doc.getNumberOfPages(); for (let i = 1; i <= pages; i++) { doc.setPage(i); doc.setFontSize(7.5); doc.setTextColor(140); doc.text(rs4pdf(pitch ? 'Elmeasure India | elmeasure.com' : 'Elmeasure internal | competitor analysis | do not share'), 12, 205); doc.text(i + ' / ' + pages, W - 12, 205, { align:'right' }); }
   doc.save(`${pitch ? 'Elmeasure pitch' : 'Internal reality'} - ${o.name.split(' (')[0]}${lbl() ? ' ' + lbl().replace(/[^\w .-]/g, '') : ''}.pdf`);
 }
+/* ---------- prescription (technical specification) for consultants ---------- */
+let LOGO = null; const RXK = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InhmZGZicmZ1ZHNheHFncHNkYm9hIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODE3OTA1MzgsImV4cCI6MjA5NzM2NjUzOH0.sfUC5Mn_d7-FGkvQHyD01kdGM81TjG4VWzXoFv43n94';   // public anon key (insert-only table)
+const rxLoadLogo = () => LOGO ? Promise.resolve(LOGO) : fetch('/elmeasure-logo.png').then(r => r.blob()).then(b => new Promise(ok => { const f = new FileReader(); f.onload = () => ok(LOGO = f.result); f.readAsDataURL(b); })).catch(() => null);
+const RXSKIP = /commercial|price/i;
+function rxRows() {   // our value of every parameter at the chosen rating + whether we lead all compared brands that publish it
+  const o = ours(), F = fam(), others = fam().ranges.filter(r => !r.ours && covers(r, S.A)), keep = S.pdfKind; S.pdfKind = 'pitch';
+  const rows = []; fam().params.forEach(p => { if (RXSKIP.test(p[2]) || RXSKIP.test(p[1])) return; const ov = val(o, p[0]); if (!ov) return;
+    const vs = others.map(r => verdict(p, ov, val(r, p[0]))), win = vs.filter(v => v === 'w').length, lose = vs.some(v => v === 'l');
+    let t = ov.t; if (p[0] === 'range' && F.byRating && S.A) t = `${lbl()} (range available ${ov.t})`;
+    rows.push({ p, ov:Object.assign({}, ov, { t }), key: win > 0 && !lose && p[3] !== 'info', win, of: others.length }); });
+  S.pdfKind = keep; return rows; }
+function rxOpen() {
+  const o = ours(); $('rxSub').textContent = `${fam().name} · ${o.name}`;
+  $('rxVar').innerHTML = (o.variants || [[0, o.name]]).map(([a, l]) => `<option value="${a}"${+a === +S.A ? ' selected' : ''}>${esc(o.name.split(' (')[0])} · ${esc(l)}</option>`).join('');
+  try { const m = JSON.parse(localStorage.getItem('rxMe') || '{}'); if (m.by) $('rxBy').value = m.by; if (m.mail) $('rxMail').value = m.mail; } catch (e) {}
+  rxDraw(); $('rxo').classList.add('on'); }
+function rxDraw() { if (fam().byRating) { S.A = +$('rxVar').value; }
+  const R = rxRows(); $('rxK').innerHTML = `<table><thead><tr><th style="width:30px"><input type="checkbox" id="rxAll" checked></th><th>Parameter</th><th>Elmeasure value (goes in the spec)</th><th>Edge</th></tr></thead><tbody>` +
+    R.map((r, i) => `<tr class="${r.key ? 'key' : ''}"><td><input type="checkbox" class="rxc1" data-i="${i}" checked></td><td><b>${esc(r.p[1])}</b><br><small style="color:#7c93b8">${esc(r.p[2])}</small></td><td>${esc(r.ov.t)}</td><td>${r.key ? `<span class="st">★ leads ${r.win}/${r.of}</span>` : '<span style="color:#9aa8bd">—</span>'}</td></tr>`).join('') + '</tbody></table>';
+  $('rxAll').onchange = e => document.querySelectorAll('.rxc1').forEach(c => c.checked = e.target.checked); }
+async function rxBuild() {
+  if (!window.jspdf) { toast('PDF library did not load – check the connection'); return; }
+  const o = ours(), F = fam(), all = rxRows(), pick = new Set([...document.querySelectorAll('.rxc1')].filter(c => c.checked).map(c => +c.dataset.i)), R = all.filter((r, i) => pick.has(i));
+  if (!R.length) { toast('Tick at least one clause'); return; }
+  const q = id => $(id).value.trim(), inc = id => $(id).checked, proj = q('rxProj') || 'Project', cons = q('rxCons'), attn = q('rxAttn'), by = q('rxBy'), mail = q('rxMail');
+  try { localStorage.setItem('rxMe', JSON.stringify({ by, mail })); } catch (e) {}
+  const logo = await rxLoadLogo(), T = rs4pdf, short = o.name.split(' (')[0], rating = lbl(), today = new Date(), dstr = today.toLocaleDateString('en-IN', { day:'2-digit', month:'short', year:'numeric' });
+  const ref = `ELM-RX-${F.id.toUpperCase().slice(0, 10)}-${String(today.getFullYear()).slice(2)}${String(today.getMonth() + 1).padStart(2, '0')}${String(today.getDate()).padStart(2, '0')}`;
+  const { jsPDF } = window.jspdf, doc = new jsPDF({ unit:'mm', format:'a4' }), W = 210, H = 297, M = 16;
+  const BLUE = [11, 116, 184], NAVY = [10, 42, 74], GREEN = [15, 122, 54], GREY = [100, 112, 130];
+  const rainbow = (y, h) => { const c = [[230, 57, 70], [247, 127, 0], [252, 191, 73], [42, 157, 143], [11, 116, 184], [124, 58, 237]], w = (W - 2 * M) / c.length; c.forEach((k, i) => { doc.setFillColor(...k); doc.rect(M + i * w, y, w, h, 'F'); }); };
+  const footer = () => { doc.setDrawColor(...BLUE); doc.setLineWidth(.6); doc.line(M, H - 16, W - M, H - 16); doc.setFontSize(7.2); doc.setTextColor(...GREY);
+    doc.text('USA Contact : 4601, Main Street, Lisle, IL 60532, USA . Customer Support - Ph : +91 8032904489 . www.elmeasure.com', W / 2, H - 11.5, { align:'center' }); };
+  const header = () => { if (logo) try { doc.addImage(logo, 'PNG', M, 9, 52, 17); } catch (e) {}
+    doc.setFontSize(9); doc.setTextColor(...NAVY); doc.setFont('helvetica', 'bold'); doc.text('ELMEASURE INDIA PVT LTD', 120, 12); doc.setFont('helvetica', 'normal'); doc.setFontSize(7.6); doc.setTextColor(...GREY);
+    doc.text(['47-P, Hardware Park, KIADB, Huvinayakanahalli,', 'Yelahanka Taluk, Bengaluru, Karnataka, INDIA.', 'T: +91 80 28461777   www.elmeasure.com'], 120, 16);
+    doc.setDrawColor(...BLUE); doc.setLineWidth(.8); doc.line(M, 30, W - M, 30); doc.setFontSize(7.6); doc.setTextColor(...GREY); doc.text('Ref: ' + ref, M, 35); doc.text('Date: ' + dstr, W - M, 35, { align:'right' }); };
+  let y = 0; const sec = (n, t) => { if (y > H - 60) { doc.addPage(); header(); y = 42; } doc.setFillColor(...BLUE); doc.rect(M, y - 4.2, 1.6, 6, 'F'); doc.setFont('helvetica', 'bold'); doc.setFontSize(12); doc.setTextColor(...NAVY); doc.text(`${n}. ${T(t)}`, M + 4, y); doc.setFont('helvetica', 'normal'); y += 5; };
+  const para = (t, sz) => { doc.setFontSize(sz || 9.5); doc.setTextColor(40, 50, 65); const L = doc.splitTextToSize(T(t), W - 2 * M); if (y + L.length * 4.6 > H - 22) { doc.addPage(); header(); y = 42; } doc.text(L, M, y); y += L.length * 4.6 + 2; };
+  const tbl = (opt) => { doc.autoTable(Object.assign({ startY:y, margin:{ left:M, right:M, top:40, bottom:22 }, styles:{ fontSize:8.6, cellPadding:2.2, valign:'top', lineColor:[222, 230, 240], lineWidth:.2, textColor:[30, 41, 59] },
+      headStyles:{ fillColor:NAVY, textColor:255, fontStyle:'bold' }, alternateRowStyles:{ fillColor:[247, 250, 253] }, didDrawPage:() => { header(); } }, opt)); y = doc.lastAutoTable.finalY + 8; };
+  /* ---- cover ---- */
+  doc.setFillColor(...BLUE); doc.rect(0, 0, W, 4, 'F'); rainbow(4, 1.2);
+  if (logo) try { doc.addImage(logo, 'PNG', W / 2 - 50, 50, 100, 32); } catch (e) {}
+  doc.setFillColor(240, 247, 253); doc.roundedRect(M, 100, W - 2 * M, 62, 4, 4, 'F'); doc.setFillColor(...BLUE); doc.rect(M, 100, 2.2, 62, 'F');
+  doc.setFontSize(10); doc.setTextColor(...BLUE); doc.setFont('helvetica', 'bold'); doc.text('TECHNICAL SPECIFICATION  |  PRESCRIPTION FOR TENDER / BOQ', M + 8, 111);
+  doc.setFontSize(20); doc.setTextColor(...NAVY); doc.text(doc.splitTextToSize(T(short + (rating ? ' - ' + rating : '')), W - 2 * M - 16).slice(0, 2), M + 8, 123);
+  doc.setFont('helvetica', 'normal'); doc.setFontSize(11); doc.setTextColor(60, 72, 90); doc.text(doc.splitTextToSize(T(F.name), W - 2 * M - 16).slice(0, 2), M + 8, 140);
+  doc.setFontSize(12.5); doc.setFont('helvetica', 'bold'); doc.setTextColor(...NAVY); doc.text(doc.splitTextToSize(T(proj), W - 2 * M - 16).slice(0, 2), M + 8, 153); doc.setFont('helvetica', 'normal');
+  const im = IMG[o.img]; if (im) try { doc.addImage(im, 'JPEG', W - M - 40, 104, 34, 30); } catch (e) {}
+  const kv = [['Document type', 'Technical Specification (Prescription)'], ['Reference', ref], ['Date', dstr]];
+  doc.setFontSize(10); kv.forEach(([k, v], i) => { doc.setFont('times', 'bold'); doc.setTextColor(...NAVY); doc.text(k + ' :', 100, 182 + i * 7, { align:'right' }); doc.setFont('times', 'normal'); doc.setTextColor(40, 50, 65); doc.text(T(v), 104, 182 + i * 7); });
+  doc.setFont('helvetica', 'normal');
+  const keys = R.filter(r => r.key).slice(0, 4); if (keys.length) { const bw = (W - 2 * M - (keys.length - 1) * 4) / keys.length;
+    keys.forEach((r, i) => { const x = M + i * (bw + 4); doc.setFillColor(233, 248, 241); doc.roundedRect(x, 238, bw, 22, 3, 3, 'F'); doc.setFontSize(7.4); doc.setTextColor(...GREEN); doc.setFont('helvetica', 'bold'); doc.text(doc.splitTextToSize(T(r.p[1].toUpperCase()), bw - 6).slice(0, 2), x + 3, 244);
+      doc.setFont('helvetica', 'normal'); doc.setFontSize(8.2); doc.setTextColor(...NAVY); doc.text(doc.splitTextToSize(T(r.ov.t), bw - 6).slice(0, 2), x + 3, 252); }); }
+  footer();
+  /* ---- letter + overview ---- */
+  doc.addPage(); header(); y = 46;
+  doc.setFont('helvetica', 'bold'); doc.setFontSize(12); doc.setTextColor(...NAVY); doc.text(T(`Technical Specification - ${short}${rating ? ' (' + rating + ')' : ''}`), W / 2, y, { align:'center' }); y += 10;
+  doc.setFont('helvetica', 'normal');
+  para(`Dear Sir / Madam,\nThank you for considering Elmeasure for the ${proj}. As requested, we are pleased to submit the recommended technical specification for the ${F.name} to be included in the project specification / BOQ. The clauses below are written so that they can be copied directly into the tender document. Clauses marked "Key requirement" are essential for the performance and safety of the installation and we request that they are retained, with a clause-wise compliance statement from every bidder.`);
+  y += 2; sec(1, 'Product overview');
+  tbl({ body:[['Recommended product', T(`Elmeasure ${o.name}`)], ['Rating / variant', T(rating || '-')], ['Product family', T(F.name)], ].concat(F.unit === 'A' && o.min && o.max ? [['Range available', T(`${o.min} - ${o.max} A`)]] : []).concat([['Make', 'Elmeasure India Pvt Ltd, Bengaluru (designed & manufactured in India)']]),
+    theme:'plain', styles:{ fontSize:9.2, cellPadding:2.2 }, columnStyles:{ 0:{ cellWidth:48, fontStyle:'bold', textColor:NAVY } } });
+  let n = 1;
+  if (inc('rxIdata')) { sec(++n, 'Technical data (as per Elmeasure datasheet)'); const body = []; let g = '';
+    R.forEach(r => { if (r.p[2] !== g) { g = r.p[2]; body.push([{ content:T(g.toUpperCase()), colSpan:2, styles:{ fillColor:[234, 243, 251], textColor:BLUE, fontStyle:'bold', fontSize:8 } }]); } body.push([T(r.p[1]), T(r.ov.t)]); });
+    tbl({ head:[['Parameter', `Elmeasure ${T(short)}${rating ? ' - ' + T(rating) : ''}`]], body, columnStyles:{ 0:{ cellWidth:62, fontStyle:'bold' } } }); }
+  if (inc('rxIspec')) { sec(++n, 'Specification clauses for tender / BOQ'); para(`The ${F.name.replace(/\s*\(.*\)/, '').toLowerCase()} shall be of Elmeasure make or equivalent and shall comply with each of the following minimum requirements:`, 9.2);
+    tbl({ head:[['Cl.', 'Parameter', 'Requirement (shall be)']], body:R.map((r, i) => [`${n}.${i + 1}`, T(r.p[1]) + (r.key ? '\n(Key requirement)' : ''), T(/^yes$/i.test(r.ov.t) ? 'Required' : /^yes\s*[-–]\s*/i.test(r.ov.t) ? 'Required - ' + r.ov.t.replace(/^yes\s*[-–]\s*/i, '') : r.ov.t)]),
+      columnStyles:{ 0:{ cellWidth:12 }, 1:{ cellWidth:58, fontStyle:'bold' } }, didParseCell:d => { if (d.section === 'body' && /Key requirement/.test(String(R[d.row.index] && R[d.row.index].key ? 'Key requirement' : ''))) { d.cell.styles.fillColor = [233, 248, 241]; if (d.column.index === 1) d.cell.styles.textColor = GREEN; } } }); }
+  if (inc('rxIcomp')) { sec(++n, 'Clause-wise compliance statement (to be filled by bidder)'); para('Bidders shall submit this statement duly filled, signed and stamped along with the manufacturer\'s datasheet. Deviations against Key requirements shall not be accepted.', 9);
+    tbl({ head:[['Cl.', 'Parameter', 'Specified', "Bidder's offer", 'Complied (Y/N)']], body:R.map((r, i) => [`${inc('rxIspec') ? (n - 1) + '.' + (i + 1) : i + 1}`, T(r.p[1]) + (r.key ? ' *' : ''), T(r.ov.t), '', '']),
+      styles:{ fontSize:8, cellPadding:2, minCellHeight:8 }, columnStyles:{ 0:{ cellWidth:11 }, 1:{ cellWidth:44, fontStyle:'bold' }, 2:{ cellWidth:52 }, 4:{ cellWidth:22 } } });
+    para('* Key requirement', 8); }
+  if (inc('rxIwhy')) { const K = R.filter(r => r.key); if (K.length) { sec(++n, 'Why specify this - value to the project');
+    tbl({ head:[['Feature', 'What the project gets', 'Availability']], body:K.map(r => [T(r.p[1]), T(r.ov.t), T(r.of ? `Not matched by ${r.win} of ${r.of} comparable brands checked` : 'Standard in Elmeasure')]),
+      headStyles:{ fillColor:GREEN, textColor:255, fontStyle:'bold' }, columnStyles:{ 0:{ cellWidth:50, fontStyle:'bold' }, 2:{ cellWidth:48, textColor:GREEN } } }); } }
+  if (inc('rxIdocs')) { const used = new Set(); Object.values(o.v).forEach(v => { if (!v) return; if (v.bands) v.bands.forEach(b => b[2].s && used.add(b[2].s)); else if (v.s) used.add(v.s); });
+    const L = [...used].filter(k => !/^EL_(CMP|ACCL|PL)$/.test(k)).map(k => D.src[k]).filter(s => s && s.u && /^https?:/.test(s.u)); if (L.length) { sec(++n, 'Reference documents');
+      tbl({ head:[['Document', 'Link']], body:L.map(s => [T(s.t), T(s.u)]), styles:{ fontSize:7.8, cellPadding:2 }, columnStyles:{ 0:{ cellWidth:70 }, 1:{ textColor:BLUE } } }); } }
+  if (inc('rxIann')) { const rs = fam().ranges.filter(r => !r.ours && covers(r, S.A)).slice(0, 4); if (rs.length) { doc.addPage(); header(); y = 46; sec(++n, 'Annexure - comparison with other brands (published data)'); S.pdfKind = 'pitch';
+      tbl({ head:[['Parameter', 'Elmeasure'].concat(rs.map(r => T(bname(r))))], body:R.filter(r => r.key).map(r => [T(r.p[1]), T(r.ov.t)].concat(rs.map(c => { const x = val(c, r.p[0]); return T(x ? x.t : 'Not published'); }))),
+        styles:{ fontSize:7.6, cellPadding:1.8 }, columnStyles:{ 0:{ cellWidth:36, fontStyle:'bold' }, 1:{ fillColor:[233, 248, 241], fontStyle:'bold' } } }); S.pdfKind = null;
+      para('Competitor values are taken from their public datasheets; "Not published" = not stated there.', 7.8); } }
+  if (y > H - 70) { doc.addPage(); header(); y = 46; }
+  doc.setFont('helvetica', 'bold'); doc.setFontSize(11); doc.setTextColor(...NAVY); doc.text('Conclusion', M, y); y += 6; doc.setFont('helvetica', 'normal');
+  para('We trust the above specification meets the requirements of the project. Our team will be glad to support with datasheets, type-test reports, a product demonstration or a factory visit. Please feel free to contact us for any clarification.');
+  y += 2; doc.setFont('helvetica', 'bold'); doc.setFontSize(10); doc.text('For and on behalf of Elmeasure India Pvt Ltd', M, y); doc.setFont('helvetica', 'normal');
+  const pages = doc.getNumberOfPages(); for (let i = 2; i <= pages; i++) { doc.setPage(i); footer(); doc.setFontSize(7.4); doc.setTextColor(...GREY); doc.text(`Page ${i} of ${pages}`, W - M, H - 7, { align:'right' }); }
+  try { await fetch(`${'https://xfdfbrfudsaxqgpsdboa.supabase.co'}/rest/v1/rx_log`, { method:'POST', headers:{ apikey:RXK, Authorization:'Bearer ' + RXK, 'Content-Type':'application/json', Prefer:'return=minimal' },
+    body:JSON.stringify({ ref, family:F.name, model:o.name, rating:rating || null, project:proj, consultant:cons || null, attention:attn || null, prepared_by:by || null, contact:mail || null,
+      clauses:R.length, key_clauses:R.filter(r => r.key).length, sections:['rxIdata', 'rxIspec', 'rxIcomp', 'rxIwhy', 'rxIdocs', 'rxIann'].filter(inc), user_agent:navigator.userAgent.slice(0, 120) }) }); } catch (e) {}
+  doc.save(`Prescription - ${short.replace(/[^\w .-]/g, '')}${rating ? ' ' + rating.replace(/[^\w .-]/g, '') : ''} - ${proj.replace(/[^\w .-]/g, '').slice(0, 40)}.pdf`);
+  $('rxo').classList.remove('on'); render();
+}
+$('rxBtn').onclick = rxOpen; $('rxX').onclick = () => { $('rxo').classList.remove('on'); render(); }; $('rxVar').onchange = rxDraw; $('rxGo').onclick = () => rxBuild().catch(e => toast('Could not build PDF: ' + e.message));
+$('rxo').onclick = e => { if (e.target.id === 'rxo') { $('rxo').classList.remove('on'); render(); } };
 function csv() {
   const lines = [['Basket', 'Series', 'Family', 'Parameter', 'Priority', 'Ours', 'Competitor ahead', 'Their value(s)', 'Suggested action']], keep = S.fam, keepA = S.A;
   FL().forEach(i => { S.fam = i; const R = designRows(); R.forEach(e => e.who.forEach((a, w) => lines.push([fam().basket || '', fam().series || '', fam().name, e.p[1], e.p[4] >= 3 ? 'High' : e.p[4] === 2 ? 'Medium' : 'Low', [...e.ours.keys()].join(' / '), w, grp(a).join(' | '), D.action[e.p[0]] || '']))); });
