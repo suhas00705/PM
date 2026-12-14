@@ -11,10 +11,18 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
   *{box-sizing:border-box;margin:0;padding:0}
-  :root{--ink:#13294b;--mu:#5b6f93;--li:#e3e9f3;--bg:#eef2f8;--ac:#0a6fa8;--g1:#005fa8;--g2:#00a3a3;--good:#0f7a36;--bad:#c62828;--warn:#b45309}
+  :root{--ink:#13294b;--mu:#5b6f93;--li:#e3e9f3;--bg:#eef2f8;--ac:#0a6fa8;--g1:#005fa8;--g2:#00a3a3;--good:#0f7a36;--bad:#c62828;--warn:#b45309;
+    --hd:linear-gradient(110deg,#005fa8,#0089b8 55%,#00a3a3);--sh:rgba(0,95,168,.18);--kp:linear-gradient(150deg,#06416e,#0a6a8f);--kl:#9fd8ff;--kx:#5ff5dc;
+    --dg:linear-gradient(180deg,#2ee6c9,#0089b8);--br:linear-gradient(90deg,#00a3a3,#2ee6c9);--heat:0,120,175;--hl:#e9f4ff;--card:#fff;--th:#f3f6fb;--thc:#4c628a;--td:#eef2f7;--hov:#f8fbff;--in:#fff;--inb:#d6dfec;--segb:#f2f5fa}
+  html[data-th=emerald]{--bg:#eef5f2;--li:#dcebe5;--ac:#0b7d5c;--hd:linear-gradient(110deg,#0b6b4f,#0f8f6c 55%,#16b8a0);--sh:rgba(11,107,79,.22);--kp:linear-gradient(150deg,#0a4d3b,#0b6b4f);--kl:#a8f0d6;--kx:#5ef0c0;--dg:linear-gradient(180deg,#5ef0c0,#0f8f6c);--br:linear-gradient(90deg,#0f8f6c,#5ef0c0);--heat:11,125,92;--hl:#e3f5ee}
+  html[data-th=indigo]{--bg:#f1f0fb;--li:#e3e1f5;--ac:#4338ca;--hd:linear-gradient(110deg,#3730a3,#5b3bd6 55%,#7c3aed);--sh:rgba(67,56,202,.22);--kp:linear-gradient(150deg,#1e1b4b,#3b2a7a);--kl:#d8ccff;--kx:#f0abfc;--dg:linear-gradient(180deg,#c4b5fd,#5b3bd6);--br:linear-gradient(90deg,#5b3bd6,#c4b5fd);--heat:91,59,214;--hl:#ecebfb}
+  html[data-th=sunset]{--bg:#fbf3ee;--li:#f2e0d6;--ac:#c2410c;--hd:linear-gradient(110deg,#c2410c,#ea580c 50%,#e11d48);--sh:rgba(194,65,12,.22);--kp:linear-gradient(150deg,#431407,#7c2d12);--kl:#fed7aa;--kx:#fde68a;--dg:linear-gradient(180deg,#fdba74,#ea580c);--br:linear-gradient(90deg,#ea580c,#fdba74);--heat:214,80,26;--hl:#fdeee4}
+  html[data-th=classic]{--bg:#f6f7f9;--li:#e5e7eb;--ac:#1d4ed8;--hd:linear-gradient(110deg,#1f2937,#374151);--sh:rgba(31,41,55,.18);--kp:linear-gradient(150deg,#1f2937,#334155);--kl:#cbd5e1;--kx:#60a5fa;--dg:linear-gradient(180deg,#93c5fd,#3b82f6);--br:linear-gradient(90deg,#3b82f6,#93c5fd);--heat:59,130,246;--hl:#eef2ff}
+  html[data-th=midnight]{--ink:#e6efff;--mu:#8ea3c4;--bg:#0d1422;--li:#24324c;--ac:#5ee7fb;--hd:linear-gradient(110deg,#16213a,#13324a);--sh:rgba(0,0,0,.4);--kp:linear-gradient(150deg,#0f1a2c,#16243c);--kl:#8fb3e8;--kx:#22d3ee;--dg:linear-gradient(180deg,#22d3ee,#818cf8);--br:linear-gradient(90deg,#22d3ee,#818cf8);--heat:34,211,238;--hl:#1d2a44;
+    --card:#141e31;--th:#1b2840;--thc:#8fb3e8;--td:#22304a;--hov:#18233a;--in:#0f1a2c;--inb:#2c3d5e;--segb:#0f1a2c}
   body{font-family:Inter,'Segoe UI',system-ui,sans-serif;background:var(--bg);color:var(--ink);font-size:13.5px;-webkit-font-smoothing:antialiased}
   .wrap{padding:16px 18px 50px;max-width:1560px;margin:0 auto}
-  .top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;background:linear-gradient(110deg,var(--g1),#0089b8 55%,var(--g2));color:#fff;border-radius:16px;padding:14px 18px;box-shadow:0 10px 26px rgba(0,95,168,.18)}
+  .top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;background:var(--hd);color:#fff;border-radius:16px;padding:14px 18px;box-shadow:0 10px 26px var(--sh)}
   .top h1{font-size:20px;font-weight:800}.top .s{font-size:12.5px;opacity:.9;margin-top:2px}
   .top .r{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
   .btnw{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.45);color:#fff;border-radius:10px;padding:7px 13px;font:600 13px inherit;cursor:pointer;font-family:inherit}
@@ -23,7 +31,7 @@
   .fg{display:flex;flex-direction:column;gap:5px}.fg>label{font-size:10px;text-transform:uppercase;letter-spacing:.08em;color:#8090ab;font-weight:700;padding-left:3px}
   .seg{display:inline-flex;background:#f2f5fa;border:1px solid #e3e9f2;border-radius:10px;padding:3px;gap:2px;flex-wrap:wrap}
   .seg button{border:0;background:none;padding:6px 12px;border-radius:7px;font:500 12.5px Inter,sans-serif;color:#3d4f6e;cursor:pointer}
-  .seg button.on{background:linear-gradient(110deg,var(--g1),#0089b8 55%,var(--g2));color:#fff;font-weight:600;box-shadow:0 2px 6px rgba(0,95,168,.25)}
+  .seg button.on{background:var(--hd);color:#fff;font-weight:600;box-shadow:0 2px 6px rgba(0,95,168,.25)}
   select,input[type=text],input[type=email],input[type=search],textarea{font:500 13px Inter,sans-serif;color:var(--ink);border:1px solid #d6dfec;border-radius:9px;padding:7px 10px;background:#fff;outline:none}
   select:focus,input:focus,textarea:focus{border-color:#0089b8;box-shadow:0 0 0 3px rgba(0,137,184,.15)}
   .ms{position:relative}.ms>button{min-width:220px;text-align:left;border:1px solid #d6dfec;background:#fff;border-radius:9px;padding:7px 28px 7px 10px;font:500 13px Inter,sans-serif;color:var(--ink);cursor:pointer;position:relative}
@@ -33,35 +41,35 @@
   .ms .pan input[type=search]{width:100%;margin-bottom:6px}.ms .acts{display:flex;gap:6px;margin-bottom:6px}.ms .acts button{border:1px solid #d6dfec;background:#f7f9fd;border-radius:7px;padding:3px 9px;font:600 11.5px Inter,sans-serif;color:#3b5384;cursor:pointer}
   .kpis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
   @media(max-width:1200px){.kpis{grid-template-columns:repeat(3,minmax(0,1fr))}}
-  .k{background:linear-gradient(150deg,#06416e,#0a6a8f);color:#e6f6ff;border-radius:14px;padding:13px 15px;cursor:pointer;transition:transform .15s}.k:hover{transform:translateY(-2px)}
-  .k .l{font-size:10.5px;text-transform:uppercase;letter-spacing:.06em;color:#9fd8ff;font-weight:700}
+  .k{background:var(--kp);color:#e6f6ff;border-radius:14px;padding:13px 15px;cursor:pointer;transition:transform .15s}.k:hover{transform:translateY(-2px)}
+  .k .l{font-size:10.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--kl);font-weight:700}
   .k .v{font-size:26px;font-weight:800;color:#fff;margin-top:4px}.k .v small{font-size:12px;font-weight:600;color:#bfe3ff;margin-left:4px}
-  .k .x{font-size:11.5px;color:#cfe6ff;margin-top:3px;line-height:1.45}.k .x b{color:#fff}.k .bad{color:#ffb3b3}.k .ok{color:#5ff5dc}
-  .card{background:#fff;border:1px solid var(--li);border-radius:14px;margin-top:14px;overflow:hidden}
-  .ch{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:11px 16px;background:linear-gradient(110deg,var(--g1),#0089b8 55%,var(--g2));color:#fff}
+  .k .x{font-size:11.5px;color:#cfe6ff;margin-top:3px;line-height:1.45}.k .x b{color:#fff}.k .bad{color:#ffb3b3}.k .ok{color:var(--kx)}
+  .card{background:var(--card);border:1px solid var(--li);border-radius:14px;margin-top:14px;overflow:hidden}
+  .ch{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:11px 16px;background:var(--hd);color:#fff}
   .ch b{font-size:14.5px;font-weight:700}.ch span{font-size:12px;opacity:.9}
   .cb{padding:12px 16px}
   .grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
   @media(max-width:1100px){.grid2{grid-template-columns:1fr}}
   table{border-collapse:collapse;width:100%;font-size:13px}
-  th{background:#f3f6fb;color:#4c628a;font-size:10.5px;letter-spacing:.05em;text-transform:uppercase;font-weight:700;text-align:right;padding:8px 10px;white-space:nowrap;position:sticky;top:0;z-index:1}
-  td{padding:7px 10px;border-bottom:1px solid #eef2f7;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+  th{background:var(--th);color:var(--thc);font-size:10.5px;letter-spacing:.05em;text-transform:uppercase;font-weight:700;text-align:right;padding:8px 10px;white-space:nowrap;position:sticky;top:0;z-index:1}
+  td{padding:7px 10px;border-bottom:1px solid var(--td);text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
   th.l,td.l{text-align:left}
-  tbody tr:hover td{background:#f8fbff}
+  tbody tr:hover td{background:var(--hov)}
   .tw{overflow:auto;max-height:560px}
   .chip{display:inline-block;border-radius:999px;padding:2px 9px;font-size:11px;font-weight:700;white-space:nowrap}
   .c-no{background:#fff1d9;color:#a8650a}.c-wait{background:#e5f1ff;color:#0a5fa8}.c-due{background:#ffe3e6;color:#b42323}.c-ok{background:#dff7f2;color:#0a7d72}.c-na{background:#eef1f6;color:#6b7c99}
   .btn{border:1px solid #0a6fa8;background:#fff;color:#0a6fa8;border-radius:8px;padding:5px 11px;font:600 12px Inter,sans-serif;cursor:pointer;white-space:nowrap}
-  .btn.p{background:linear-gradient(110deg,var(--g1),#0089b8 55%,var(--g2));color:#fff;border-color:transparent}
+  .btn.p{background:var(--hd);color:#fff;border-color:transparent}
   .btn.r{border-color:#c62828;color:#c62828}.btn:disabled{opacity:.5;cursor:not-allowed}
   .age{display:inline-block;min-width:34px;text-align:center;border-radius:6px;padding:1px 6px;font-weight:700;font-size:12px}
   .a1{background:#fff7e0;color:#946200}.a2{background:#ffe9d2;color:#a84f00}.a3{background:#ffdcdc;color:#b42323}.a4{background:#f6c9c9;color:#8f1515}.a0{color:#c3ccdb}
-  .rgn{cursor:pointer}.rgn.on td{background:#e9f4ff!important}
+  .rgn{cursor:pointer}.rgn.on td{background:var(--hl)!important}
   .eng td.l b{font-weight:700}.eng.open td{background:#f7faff}
   .det td{background:#fbfcfe;text-align:left;white-space:normal;padding:10px 16px 14px 38px}
   .det .dtab{display:flex;gap:6px;margin-bottom:8px}
   .det table th{background:#eef3f9}
-  a.z{color:#0a6fa8;text-decoration:none;font-weight:600}a.z:hover{text-decoration:underline}
+  a.z{color:var(--ac);text-decoration:none;font-weight:600}a.z:hover{text-decoration:underline}
   .muted{color:#8a9bb8}.small{font-size:11.5px}
   .note{font-size:12px;color:#5b6f93;line-height:1.55;padding:8px 16px 12px}
   .hm td{padding:0;border:2px solid #fff;text-align:center;font-size:11.5px;font-weight:700;min-width:44px;height:30px}
@@ -69,15 +77,15 @@
   .hm th{position:sticky}
   .dow{display:flex;align-items:flex-end;gap:10px;height:150px;padding:10px 6px 0}
   .dow div{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;font-size:11.5px;color:var(--mu)}
-  .dow i{display:block;width:100%;max-width:44px;border-radius:6px 6px 0 0;background:linear-gradient(180deg,#2ee6c9,#0089b8)}
+  .dow i{display:block;width:100%;max-width:44px;border-radius:6px 6px 0 0;background:var(--dg)}
   .dow b{color:var(--ink);font-size:12px;margin-bottom:3px}
   .flag{color:#b42323;font-weight:700}
-  .bar{height:8px;border-radius:5px;background:#e9eef6;overflow:hidden;min-width:60px;flex:1}.bar i{display:block;height:100%;background:linear-gradient(90deg,#00a3a3,#2ee6c9)}
+  .bar{height:8px;border-radius:5px;background:#e9eef6;overflow:hidden;min-width:60px;flex:1}.bar i{display:block;height:100%;background:var(--br)}
   /* mail composer */
   .ov{position:fixed;inset:0;background:rgba(10,30,60,.45);display:none;align-items:flex-start;justify-content:center;z-index:100;padding:30px 16px;overflow:auto}
   .ov.on{display:flex}
   .box{background:#fff;border-radius:16px;width:min(1050px,100%);box-shadow:0 24px 60px rgba(0,0,0,.3);overflow:hidden}
-  .box .bh{display:flex;justify-content:space-between;align-items:center;padding:13px 18px;background:linear-gradient(110deg,var(--g1),#0089b8 55%,var(--g2));color:#fff}
+  .box .bh{display:flex;justify-content:space-between;align-items:center;padding:13px 18px;background:var(--hd);color:#fff}
   .box .bh b{font-size:15px}.box .x{border:0;background:none;color:#fff;font-size:20px;cursor:pointer}
   .box .bb{padding:14px 18px;display:grid;gap:10px}
   .frow{display:grid;grid-template-columns:110px 1fr;gap:10px;align-items:center}.frow>span{font-size:12px;font-weight:700;color:#5b6f93;text-transform:uppercase;letter-spacing:.05em}
@@ -88,6 +96,81 @@
   .loading{position:fixed;inset:0;background:rgba(238,242,248,.6);display:none;align-items:center;justify-content:center;z-index:150;font-weight:700;color:#3d4f6e}.loading.on{display:flex}
   .err{background:#ffe3e6;color:#b42323;border-radius:10px;padding:10px 14px;margin-top:12px;display:none}
   .sendr td input{width:100%}
+
+  /* ---------- theme picker (same 6 themes as Sales Review; saved per browser) ---------- */
+  .thp{position:relative}.thp .tb{display:flex;align-items:center;gap:6px}.thp .tb i{width:12px;height:12px;border-radius:50%;border:2px solid #fff}
+  .thm{position:absolute;right:0;top:calc(100% + 6px);background:#fff;border-radius:12px;box-shadow:0 12px 30px rgba(0,0,0,.25);padding:8px;z-index:60;display:none;min-width:230px}.thm.on{display:block}.thd{font-size:10px;text-transform:uppercase;letter-spacing:.08em;color:#8090ab;font-weight:700;padding:8px 9px 4px;border-top:1px solid #eef2f7;margin-top:4px}
+  .thm{max-height:80vh;overflow:auto}
+  .thm button{display:flex;align-items:center;gap:10px;width:100%;border:0;background:none;padding:7px 9px;border-radius:8px;cursor:pointer;font:600 13px Inter,sans-serif;color:#1f3557;text-align:left}
+  .thm button:hover{background:#f1f5fb}.thm button.on{background:#e8f1fb}.thm button i{width:34px;height:18px;border-radius:6px;flex:none}.thm button small{display:block;font-weight:400;color:#7c93b8;font-size:11px}
+  .fl,.ms .pan,.box,.vpp{background:var(--card)}
+  html[data-th=midnight] .fl,html[data-th=midnight] .seg{border-color:var(--li)}html[data-th=midnight] .seg{background:var(--segb)}html[data-th=midnight] .seg button{color:#9fb6d9}
+  html[data-th=midnight] select,html[data-th=midnight] input,html[data-th=midnight] textarea,html[data-th=midnight] .ms>button{background:var(--in);color:var(--ink);border-color:var(--inb)}
+  html[data-th=midnight] .ms .pan label:hover,html[data-th=midnight] .ms .acts button{background:#1d2a44;color:var(--ink);border-color:var(--inb)}
+  html[data-th=midnight] .det td,html[data-th=midnight] .eng.open td{background:#111b2d}html[data-th=midnight] .det table th{background:#1b2840}
+  html[data-th=midnight] .prev,html[data-th=midnight] .bf{background:#111b2d;border-color:var(--li)}html[data-th=midnight] .btn{background:#1b2840;color:var(--ac);border-color:#2c3d5e}html[data-th=midnight] .btn.p{background:var(--hd);color:#fff}
+  html[data-th=midnight] .hm td{border-color:var(--card)}html[data-th=midnight] .bar{background:#22304a}html[data-th=midnight] .loading{background:rgba(13,20,34,.6);color:var(--ink)}
+  html[data-th=midnight] .c-no{background:#3a2c12;color:#ffd27a}html[data-th=midnight] .c-wait{background:#132d4a;color:#7cc4ff}html[data-th=midnight] .c-due{background:#3d1a20;color:#ff9b9b}html[data-th=midnight] .c-ok{background:#123a36;color:#5ef0d2}html[data-th=midnight] .c-na{background:#1d2a44;color:#8ea3c4}
+  html[data-th=midnight] .a1{background:#3a2f12;color:#ffd27a}html[data-th=midnight] .a2{background:#3d2614;color:#ffb37a}html[data-th=midnight] .a3{background:#3d1a20;color:#ff9b9b}html[data-th=midnight] .a4{background:#4a1418;color:#ff7b7b}html[data-th=midnight] .flag{color:#ff9b9b}
+  html[data-th=midnight] .thm{background:#141e31}html[data-th=midnight] .thm button{color:#e6efff}html[data-th=midnight] .thm button:hover,html[data-th=midnight] .thm button.on{background:#1d2a44}
+  /* ---------- light themes: pastel headers with dark text ---------- */
+  html[data-th=pearl]{--bg:#f7f9fc;--li:#e4ebf5;--ac:#2563eb;--hd:linear-gradient(110deg,#dbeafe,#e0f2fe 55%,#ecfeff);--sh:rgba(37,99,235,.10);--kp:linear-gradient(150deg,#ffffff,#eef5ff);--kl:#3b6fd8;--kx:#0f9f6e;--dg:linear-gradient(180deg,#93c5fd,#3b82f6);--br:linear-gradient(90deg,#60a5fa,#a5f3fc);--heat:59,130,246;--hl:#eaf2ff;--th:#f1f5fb;--lt:#1e3a8a}
+  html[data-th=mint]{--bg:#f6fbf9;--li:#dcefe7;--ac:#0f8a6a;--hd:linear-gradient(110deg,#d1fae5,#ccfbf1 55%,#ecfdf5);--sh:rgba(15,138,106,.10);--kp:linear-gradient(150deg,#ffffff,#ecfbf4);--kl:#0f8a6a;--kx:#0f8a6a;--dg:linear-gradient(180deg,#6ee7b7,#10b981);--br:linear-gradient(90deg,#34d399,#99f6e4);--heat:16,185,129;--hl:#e3f8ef;--th:#f0f8f4;--lt:#064e3b}
+  html[data-th=lavender]{--bg:#faf8fe;--li:#e9e4f7;--ac:#7c3aed;--hd:linear-gradient(110deg,#ede9fe,#f3e8ff 55%,#fdf4ff);--sh:rgba(124,58,237,.10);--kp:linear-gradient(150deg,#ffffff,#f4effe);--kl:#7c3aed;--kx:#0f9f6e;--dg:linear-gradient(180deg,#c4b5fd,#8b5cf6);--br:linear-gradient(90deg,#a78bfa,#f0abfc);--heat:139,92,246;--hl:#f1ebff;--th:#f6f3fd;--lt:#3b0764}
+  html[data-th=peach]{--bg:#fffaf6;--li:#f6e6da;--ac:#d9622b;--hd:linear-gradient(110deg,#ffedd5,#fee2e2 55%,#fff7ed);--sh:rgba(217,98,43,.10);--kp:linear-gradient(150deg,#ffffff,#fff3ea);--kl:#d9622b;--kx:#0f9f6e;--dg:linear-gradient(180deg,#fdba74,#f97316);--br:linear-gradient(90deg,#fb923c,#fecaca);--heat:249,115,22;--hl:#fff0e5;--th:#fdf5ef;--lt:#7c2d12}
+  html[data-th=sand]{--bg:#fbfaf6;--li:#ebe6d9;--ac:#0e7490;--hd:linear-gradient(110deg,#f5f0e1,#e6f4f1 60%,#e0f2fe);--sh:rgba(14,116,144,.10);--kp:linear-gradient(150deg,#ffffff,#f4f8f6);--kl:#0e7490;--kx:#0f9f6e;--dg:linear-gradient(180deg,#67e8f9,#0e7490);--br:linear-gradient(90deg,#22d3ee,#d9f99d);--heat:14,116,144;--hl:#e8f4f3;--th:#f6f4ee;--lt:#134e4a}
+  html.lt .top,html.lt .ch,html.lt .box .bh{color:var(--lt)}html.lt .top .s,html.lt .ch span{opacity:.75}
+  html.lt .btnw{background:rgba(255,255,255,.7);border-color:rgba(0,0,0,.08);color:var(--lt)}html.lt .btnw:hover{background:#fff}html.lt .box .x{color:var(--lt)}
+  html.lt .thp .tb i{border-color:var(--lt)}
+  html.lt .seg button.on,html.lt .btn.p,html.lt .vpq button.on,html.lt .vpm button.on{background:var(--ac);color:#fff}
+  html.lt .k{color:var(--ink);border:1px solid var(--li);box-shadow:0 4px 14px var(--sh)}html.lt .k .v{color:var(--lt)}html.lt .k .v small,html.lt .k .x{color:var(--mu)}html.lt .k .x b{color:var(--ink)}
+  html.lt .k .bad{color:#c62828}html.lt .k:after{background:linear-gradient(110deg,transparent 30%,rgba(255,255,255,.6) 50%,transparent 70%);background-size:200% 100%}
+  html.lt .card{box-shadow:0 2px 10px var(--sh)}
+  /* ---------- visit period picker (calendar + month-wise) ---------- */
+  .vp{position:relative;display:inline-block}
+  .vpb{display:flex;align-items:center;gap:8px;border:1px solid var(--inb);background:var(--in);color:var(--ink);border-radius:10px;padding:6px 12px;font:600 12.5px Inter,sans-serif;cursor:pointer}
+  .vpb small{font-weight:500;color:var(--mu)}.vpb:after{content:'▾';color:#7c93b8}
+  .vpp{display:none;position:absolute;z-index:40;top:calc(100% + 6px);left:0;border-radius:14px;box-shadow:0 16px 40px rgba(10,40,80,.25);padding:12px 14px;width:430px;border:1px solid var(--li)}
+  .vp.open .vpp{display:block;animation:up .2s ease both}
+  .vpp h6{font-size:10px;text-transform:uppercase;letter-spacing:.08em;color:#8090ab;margin:4px 0 6px}
+  .vpq{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}.vpq button{border:1px solid var(--inb);background:var(--segb);color:var(--ink);border-radius:999px;padding:4px 11px;font:600 12px Inter,sans-serif;cursor:pointer}
+  .vpq button.on,.vpm button.on{background:var(--hd);color:#fff;border-color:transparent}
+  .vpy{display:grid;grid-template-columns:46px repeat(6,1fr);gap:4px;align-items:center;margin-bottom:4px}.vpy b{font-size:12px;color:var(--mu)}
+  .vpm button{border:1px solid var(--inb);background:var(--in);color:var(--ink);border-radius:7px;padding:4px 0;font:600 11.5px Inter,sans-serif;cursor:pointer}
+  .vpm button.in{background:var(--hl);border-color:transparent}.vpm button:disabled{opacity:.3;cursor:default}
+  .vpc{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.vpc input{padding:5px 8px;font-size:12.5px}
+  .vpn{font-size:11px;color:var(--mu);margin-top:8px}
+  /* ---------- engineer visit insights (shown when engineers are picked in the filter) ---------- */
+  .ins{margin:10px 16px 0;border:1px solid var(--li);border-radius:14px;padding:12px 14px;background:linear-gradient(180deg,var(--hl),var(--card) 70%);animation:up .35s ease both}
+  .ins h4{font-size:14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:10px}.ins h4 small{font-weight:500;color:var(--mu);font-size:12px}
+  .ins .grade{font-size:11px;font-weight:800;border-radius:999px;padding:2px 10px;color:#fff}.g-ok{background:#0f7a36}.g-mid{background:#b45309}.g-low{background:#c62828}
+  .ism{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;margin-bottom:10px}@media(max-width:1100px){.ism{grid-template-columns:repeat(3,minmax(0,1fr))}}
+  .ism div{background:var(--card);border:1px solid var(--li);border-radius:10px;padding:8px 10px}.ism b{display:block;font-size:19px;font-weight:800}.ism span{font-size:10.5px;color:var(--mu);text-transform:uppercase;letter-spacing:.05em;font-weight:700}
+  .ism em{display:block;font-style:normal;font-size:11px;color:var(--mu);margin-top:2px}
+  .isl{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:12px}@media(max-width:1100px){.isl{grid-template-columns:1fr}}
+  .isl ul{list-style:none;display:grid;gap:7px;align-content:start}.isl li{font-size:12.8px;line-height:1.5;padding-left:22px;position:relative}.isl li:before{position:absolute;left:0;top:0}
+  .isl li.g:before{content:'✅'}.isl li.w:before{content:'⚠️'}.isl li.b:before{content:'🔴'}.isl li.i:before{content:'💡'}
+  .spark{display:flex;align-items:flex-end;gap:2px;height:46px;margin-top:4px}.spark i{flex:1;background:var(--br);border-radius:2px 2px 0 0;min-height:2px;transform-origin:bottom;animation:rise .6s ease both}.spark i.z{background:#e3a3a3;opacity:.5}
+  .cpc{display:inline-block;font-size:9.5px;font-weight:800;border-radius:5px;padding:1px 5px;background:#efe6ff;color:#5b3bd6;margin-right:4px;vertical-align:1px}
+  tr.cpy td{background:rgba(15,122,54,.07)}tr.cpy td:first-child{box-shadow:inset 3px 0 0 #0f7a36}tr.cpn td:first-child{box-shadow:inset 3px 0 0 #e0a030}
+  html[data-th=midnight] .cpc{background:#2a2350;color:#c4b5fd}
+  .ins .tc{font-size:12px}.ins .tc td{padding:4px 8px}
+  /* ---------- product filters + list pop-up ---------- */
+  .pfn{display:none;margin:-4px 0 12px;padding:8px 14px;border-radius:10px;background:var(--hl);color:var(--ink);font-size:12.5px;border:1px solid var(--li)}.pfn.on{display:block;animation:up .3s ease both}
+  .pfn b{color:var(--ac)}.pfn button{margin-left:8px}
+  .cnt{cursor:pointer;border-radius:6px;padding:1px 6px;transition:background .15s,box-shadow .15s}.cnt:hover{background:var(--hl);box-shadow:0 0 0 1px var(--ac) inset}
+  .age.cnt:hover{filter:brightness(.95);box-shadow:0 0 0 1px var(--ac) inset}
+  .k .v.cnt{display:inline-block;padding:0}.k .v.cnt:hover{background:none;box-shadow:none;text-decoration:underline dotted}
+  .lbox{width:min(1400px,100%)}
+  .lsum{display:flex;gap:8px;flex-wrap:wrap}.lsum div{background:var(--hl);border-radius:10px;padding:7px 12px;font-size:12px;color:var(--mu)}.lsum b{display:block;font-size:17px;color:var(--ink)}
+  .lsum .bk{display:flex;gap:6px;flex-wrap:wrap;align-items:center;background:none;padding:0}.lsum .bk span{background:var(--card);border:1px solid var(--li);border-radius:999px;padding:3px 10px;font-size:11.5px;color:var(--ink);cursor:pointer}.lsum .bk span.on{background:var(--ac);color:#fff;border-color:transparent}
+  .pill{display:inline-block;background:var(--hl);color:var(--ac);border-radius:999px;padding:1px 8px;font-size:11px;font-weight:600;margin:1px 2px 1px 0;white-space:nowrap}
+  #lTab2 td{vertical-align:top}#lTab2 tr.lr{cursor:pointer}#lTab2 tr.lx td{background:var(--hov);white-space:normal}
+  #lTab2 th[data-s]{cursor:pointer}#lTab2 th[data-s]:hover{color:var(--ac)}
+  .lns{max-width:620px;font-size:12.5px;padding:4px 0 6px 18px}.lns .h,.lns .r{display:grid;grid-template-columns:minmax(0,1fr) 70px 100px;gap:12px;padding:2px 0}
+  .lns .h{font-weight:700;color:var(--ac);margin-top:6px;border-bottom:1px solid var(--li)}.lns .r span:nth-child(n+2),.lns .h span:nth-child(n+2){text-align:right}.lns .r span:first-child{padding-left:10px}
+  .warnp{background:#fff4e0;color:#8a5200;border-radius:8px;padding:5px 9px;font-size:12px;margin:4px 0 4px 18px;display:inline-block}
+  html[data-th=midnight] .warnp{background:#3a2c12;color:#ffd27a}
   /* light motion (14-Dec-2026) – respects "reduce motion" */
   @keyframes up{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
   @keyframes grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
@@ -113,17 +196,21 @@
 <div class="wrap">
   <div class="top">
     <div><h1>Lead-Potential's-Visits Analytics</h1><div class="s" id="sub">Zoho clean-up: leads with no update, potentials left open, and how visits turn into leads</div></div>
-    <div class="r"><span class="s" id="asof"></span><button class="btnw" id="sendersBtn" title="PM mail IDs used as sender">✉ Sender IDs</button><button class="btnw" id="refreshBtn" title="Fetch the latest data">⟳ Refresh</button></div>
+    <div class="r"><span class="s" id="asof"></span><button class="btnw" id="sendersBtn" title="PM mail IDs used as sender">✉ Sender IDs</button><button class="btnw" id="refreshBtn" title="Fetch the latest data">⟳ Refresh</button><div class="thp"><button class="btnw tb" id="thBtn" title="Change the colour theme of this tab"><i id="thSw"></i>Theme ▾</button><div class="thm" id="thMenu"></div></div></div>
   </div>
   <div class="err" id="err"></div>
 
   <div class="fl">
     <div class="fg"><label>Region</label><div class="ms" id="fRg"></div></div>
     <div class="fg"><label>Sales engineer</label><div class="ms" id="fSe"></div></div>
+    <div class="fg"><label>Product basket</label><div class="ms" id="fPb"></div></div>
+    <div class="fg"><label>Product type</label><div class="ms" id="fPt"></div></div>
+    <div class="fg"><label>Product series</label><div class="ms" id="fPs"></div></div>
     <div class="fg"><label>Lead not updated for</label><div class="seg" id="fDays"><button data-d="30" class="on">30+ days</button><button data-d="60">60+</button><button data-d="90">90+</button><button data-d="180">180+</button></div></div>
     <div class="fg"><label>Show engineers</label><div class="seg" id="fShow"><button data-s="all" class="on">All</button><button data-s="due">Reminder due</button><button data-s="no">Not mailed</button><button data-s="wait">Waiting</button><button data-s="left">Left / inactive</button></div></div>
   </div>
 
+  <div class="pfn" id="pfn"></div>
   <div class="kpis" id="kpis"></div>
 
   <div class="card"><div class="ch"><b>Region view</b><span>click a region to filter everything below · ₹ in lakh</span></div>
@@ -141,9 +228,11 @@
 
   <div class="card"><div class="ch"><b>Visit pattern</b><span id="viS"></span></div>
     <div class="cb" style="display:flex;gap:14px;align-items:center;flex-wrap:wrap;padding-bottom:0">
-      <div class="seg" id="vPer"><button data-p="w" class="on">Weekly</button><button data-p="m">Monthly</button></div>
-      <span class="small muted">Visits = Zoho Meetings by start date · cell = visits in that week / month · last 6 months</span>
+      <div class="vp" id="vpA"></div>
+      <div class="seg" id="vPer"><button data-p="w" class="on">Weekly</button><button data-p="m">Monthly</button><button data-p="d">Daily</button></div>
+      <span class="small muted">Visits = Zoho Meetings by start date · cell = visits in that day / week / month</span>
     </div>
+    <div id="vIns"></div>
     <div class="cb"><div class="tw" style="max-height:520px"><table class="hm" id="hmT"></table></div></div>
     <div class="grid2 cb" style="padding-top:0">
       <div><div style="font-weight:700;margin-bottom:4px">Day-of-week pattern <span class="small muted" id="dowS"></span></div><div class="dow" id="dow"></div></div>
@@ -153,6 +242,7 @@
 
   <div class="card"><div class="ch"><b>Repeat visits with no outcome</b><span>same customer visited again and again, but no lead or potential in Zoho</span></div>
     <div class="cb" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding-bottom:4px">
+      <div class="vp" id="vpB"></div>
       <div class="seg" id="rMin"><button data-n="2" class="on">2+ visits</button><button data-n="3">3+ visits</button><button data-n="5">5+ visits</button></div>
       <div class="seg" id="rWhat"><button data-w="none" class="on">No lead, no potential</button><button data-w="nolead">No new lead after visits</button><button data-w="all">All repeat visits</button></div>
     </div>
@@ -163,6 +253,21 @@
   <div class="card"><div class="ch"><b>Mail log</b><span>last 180 days · reminders are sent by the PM team from the engineer list</span></div>
     <div class="tw" style="max-height:420px"><table id="logT"></table></div></div>
 </div>
+
+<!-- lead / potential list pop-up -->
+<div class="ov" id="lov"><div class="box lbox">
+  <div class="bh"><b id="lT">List</b><button class="x" id="lX" aria-label="Close">✕</button></div>
+  <div class="bb" style="gap:8px">
+    <div class="lsum" id="lSum"></div>
+    <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+      <div class="seg" id="lTab"></div>
+      <input type="search" id="lQ" placeholder="Search name, company, owner, product…" style="flex:1;min-width:220px">
+      <button class="btn" id="lCsv" title="Download this list as a CSV file (opens in Excel)">⬇ Excel (CSV)</button>
+    </div>
+    <div class="tw" style="max-height:60vh"><table id="lTab2"></table></div>
+    <div class="small muted" id="lNote"></div>
+  </div>
+</div></div>
 
 <!-- mail composer -->
 <div class="ov" id="mov"><div class="box">
@@ -219,16 +324,16 @@ async function rpc(fn, body){ const r = await fetch(`${SUPA}/rpc/${fn}`, { metho
   if (!r.ok) throw new Error(`${fn}: ${r.status} ${(await r.text()).slice(0, 160)}`); return r.json(); }
 const token = () => { try { return localStorage.getItem('pmSess'); } catch (e) { return null; } };
 
-const S = { days:30, rg:[], se:[], show:'all', q:'', open:null, dtab:'L', per:'w', rmin:2, rwhat:'none', D:null, V:null, sel:new Set(), byEng:null };
+const S = { days:30, rg:[], se:[], show:'all', q:'', open:null, dtab:'L', per:'w', vr:null, VC:{}, pb:[], pt:[], ps:[], LL:{}, PL:{}, linesAll:false, rmin:2, rwhat:'none', D:null, V:null, sel:new Set(), byEng:null };
 
 /* ---------- multiselect ---------- */
-function ms(host, items, get, set, ph){
+function ms(host, items, get, set, ph, onOpen){
   host.innerHTML = `<button type="button"></button><div class="pan"><input type="search" placeholder="Search…"><div class="acts"><button data-a="all">Select all</button><button data-a="none">Clear</button></div><div class="ls"></div></div>`;
   const btn = host.querySelector('button'), pan = host.querySelector('.pan'), q = pan.querySelector('input'), ls = pan.querySelector('.ls');
   const draw = () => { const it = items(), sel = get(), t = q.value.toLowerCase();
     ls.innerHTML = it.filter(x => x.toLowerCase().includes(t)).map(x => `<label><input type="checkbox" value="${esc(x)}"${sel.includes(x) ? ' checked' : ''}> ${esc(x)}</label>`).join('') || '<div class="small muted" style="padding:6px">Nothing</div>';
     btn.textContent = !sel.length ? ph : sel.length <= 2 ? sel.join(', ') : sel.length + ' selected'; };
-  btn.onclick = e => { e.stopPropagation(); const o = host.classList.contains('open'); document.querySelectorAll('.ms.open').forEach(x => x.classList.remove('open')); if (!o) { host.classList.add('open'); q.value = ''; draw(); q.focus(); } };
+  btn.onclick = e => { e.stopPropagation(); const o = host.classList.contains('open'); document.querySelectorAll('.ms.open').forEach(x => x.classList.remove('open')); if (!o) { host.classList.add('open'); q.value = ''; draw(); q.focus(); if (onOpen) onOpen(draw); } };
   pan.onclick = e => e.stopPropagation(); q.oninput = draw;
   ls.onchange = e => { const v = e.target.value; set(e.target.checked ? [...get(), v] : get().filter(x => x !== v)); draw(); render(); };
   pan.querySelector('.acts').onclick = e => { const a = e.target.dataset.a; if (!a) return; set(a === 'all' ? items() : []); draw(); render(); };
@@ -241,7 +346,8 @@ function seg(id, key, cb){ $(id).onclick = e => { const b = e.target.closest('bu
 async function load(){
   $('loading').classList.add('on'); $('err').style.display = 'none';
   try {
-    const [D, V] = await Promise.all([rpc('hy_data', { p_days:S.days }), S.V ? Promise.resolve(S.V) : rpc('hy_visits', { p_months:6 })]);
+    if (!S.vr) S.vr = vpPreset('6m');
+    const [D, V] = await Promise.all([rpc('hy_data', { p_days:S.days }), S.V ? Promise.resolve(S.V) : getVisits()]);
     S.D = D; S.V = V; prep(); drawFilters(); render();
     $('asof').textContent = 'Data as of ' + new Date(D.asof).toLocaleString('en-IN', { day:'2-digit', month:'short', hour:'2-digit', minute:'2-digit' });
   } catch (e) { $('err').style.display = 'block'; $('err').textContent = 'Could not load — ' + e.message + (/hy_data|hy_visits/.test(e.message) ? ' · run SQL Part 16 (supabase/lpv_analytics.sql) in Supabase.' : ''); }
@@ -250,8 +356,8 @@ async function load(){
 function prep(){
   const D = S.D, P = {}, get = n => P[nk(n)] = P[nk(n)] || { name:n, email:null, rg:null, L:[], Pt:[], mails:[] };
   (D.people || []).forEach(([n, e, r]) => { if (!n) return; const o = get(n); o.email = o.email || e; o.rg = o.rg || r; });
-  (D.leads || []).forEach(a => { const o = get(a[3]); o.L.push(a); if (!o.rg) o.rg = a[4]; });
-  (D.pots || []).forEach(a => { const o = get(a[3]); o.Pt.push(a); if (!o.rg) o.rg = a[4]; });
+  (D.leads || []).forEach(a0 => { const a = pf(a0, 'L'); if (!a) return; const o = get(a[3]); o.L.push(a); if (!o.rg) o.rg = a[4]; });
+  (D.pots || []).forEach(a0 => { const a = pf(a0, 'P'); if (!a) return; const o = get(a[3]); o.Pt.push(a); if (!o.rg) o.rg = a[4]; });
   (D.log || []).forEach(a => { const o = P[nk(a[4])]; if (o) o.mails.push(a); });
   const act = new Set((D.users || []).map(u => nk(u[1])));
   Object.values(P).forEach(o => { o.rg = o.rg || '(no region)'; o.left = !!(D.users && D.users.length) && !act.has(nk(o.name));
@@ -266,8 +372,12 @@ function prep(){
 }
 const rgList = () => [...new Set(Object.values(S.byEng || {}).map(o => o.rg))].sort();
 const inScope = o => (!S.rg.length || S.rg.includes(o.rg)) && (!S.se.length || S.se.includes(o.name));
-let drawRg, drawSe;
+let drawRg, drawSe, drawPb, drawPt, drawPs;
 function drawFilters(){
+  const re = () => { prep(); drawPfn(); };
+  drawPb = ms($('fPb'), basketOpts, () => S.pb, v => { S.pb = v; if (v.length) ensureAllLines(); re(); }, 'All baskets');
+  drawPt = ms($('fPt'), typeOpts, () => S.pt, v => { S.pt = v; re(); }, 'All product types');
+  drawPs = ms($('fPs'), seriesOpts, () => S.ps, v => { S.ps = v; re(); }, 'All series', d => { if (!S.linesAll) ensureAllLines().then(d); });
   drawRg = ms($('fRg'), rgList, () => S.rg, v => S.rg = v, 'All regions');
   drawSe = ms($('fSe'), () => Object.values(S.byEng).filter(o => !S.rg.length || S.rg.includes(o.rg)).map(o => o.name).sort(), () => S.se, v => S.se = v, 'All engineers');
 }
@@ -281,18 +391,19 @@ function render(){
   const VS = visitStats(E);
   const pctOld = L.length ? Math.round(L.filter(a => ago(a[7]) > 180).length / L.length * 100) : 0;
   $('kpis').innerHTML =
-    kc('Leads not updated', fi(L.length), `₹${f1(lv)} L order value · <b>${pctOld}%</b> untouched 180+ days`, 'engT') +
-    kc('Open potentials past closing date', fi(P.length), `₹${f1(pv)} L still open · oldest closing ${P.length ? dt(P.filter(a => a[7])[0] && P.filter(a => a[7]).sort((x, y) => String(x[7]).localeCompare(String(y[7])))[0][7]) : '—'}`, 'engT') +
+    kc('Leads not updated', popA('L', '', '', L.length, fi(L.length)), `₹${f1(lv)} L order value · <b>${pctOld}%</b> untouched 180+ days`, 'engT') +
+    kc('Open potentials past closing date', popA('P', '', '', P.length, fi(P.length)), `₹${f1(pv)} L still open · oldest closing ${P.length ? dt(P.filter(a => a[7])[0] && P.filter(a => a[7]).sort((x, y) => String(x[7]).localeCompare(String(y[7])))[0][7]) : '—'}`, 'engT') +
     kc('Engineers to chase', fi(chase.length), `<span class="${due ? 'bad' : 'ok'}">${due} reminder${due === 1 ? '' : 's'} due</span> · ${mailed7} mailed this week`, 'engT') +
-    kc('Visits · last 30 days', fi(VS.v30), `<b>${VS.perDay.toFixed(1)}</b> per engineer per working day · ${VS.eng30} engineers`, 'hmT') +
+    kc('Visits · ' + esc(VS.label.toLowerCase()), fi(VS.v), `<b>${VS.perDay.toFixed(1)}</b> per engineer per working day · ${VS.eng} engineers`, 'hmT') +
     kc('Repeat visits, no outcome', fi(VS.rep), `customers visited 2+ times with no lead or potential · visit→lead ${VS.conv}%`, 'repT');
   document.querySelectorAll('.k[data-go]').forEach(k => k.onclick = () => $(k.dataset.go).scrollIntoView({ behavior:'smooth', block:'start' }));
-  renderRegions(); renderEng(); renderVisits(E); renderRepeat(E); renderLog(E); if (typeof countUp === 'function' && !render.done) { render.done = true; countUp(); }
+  renderRegions(); renderEng(); renderVisits(E); renderInsights(); renderRepeat(E); renderLog(E); if (typeof countUp === 'function' && !render.done) { render.done = true; countUp(); }
   $('sub').textContent = `Leads not updated for ${S.days}+ days and potentials left open past their closing date (last 2 years), with visit patterns · ${S.rg.length ? S.rg.join(', ') : 'all regions'}`;
 }
 const kc = (l, v, x, go) => `<div class="k" data-go="${go}"><div class="l">${l}</div><div class="v">${v}</div><div class="x">${x}</div></div>`;
-function ageCells(L){ const b = [0, 0, 0, 0]; L.forEach(a => { const d = ago(a[7]); b[d <= 90 ? 0 : d <= 180 ? 1 : d <= 365 ? 2 : 3]++; });
-  return b.map((n, i) => `<td><span class="age ${n ? 'a' + (i + 1) : 'a0'}">${n || '·'}</span></td>`).join(''); }
+function ageCells(L, pop){ const b = [0, 0, 0, 0]; L.forEach(a => { const d = ago(a[7]); b[d <= 90 ? 0 : d <= 180 ? 1 : d <= 365 ? 2 : 3]++; });
+  return b.map((n, i) => `<td><span class="age ${n ? 'a' + (i + 1) : 'a0'}${n && pop ? ' cnt" data-pop="L|' + pop + '|' + i + '" title="Show these ' + n + ' leads' : ''}">${n || '·'}</span></td>`).join(''); }
+const popA = (k, rg, eng, n, label) => n ? `<span class="cnt" data-pop="${k}|${esc(rg || '')}|${eng || ''}|" title="Show the list">${label}</span>` : label;
 function renderRegions(){
   const R = {}; Object.values(S.byEng).forEach(o => { if (S.se.length && !S.se.includes(o.name)) return; const r = R[o.rg] = R[o.rg] || { e:0, ec:0, L:[], P:0, pv:0, m:0, due:0, tot:0, pend:0 };
     r.e++; if (o.L.length + o.Pt.length) r.ec++; r.L.push(...o.L); r.P += o.Pt.length; r.pv += o.Pt.reduce((s, a) => s + (+a[6] || 0), 0);
@@ -300,7 +411,7 @@ function renderRegions(){
   const rows = Object.entries(R).sort((x, y) => (y[1].L.length + y[1].P) - (x[1].L.length + x[1].P));
   $('rgT').innerHTML = `<thead><tr><th class="l">Region</th><th>Engineers</th><th>To chase</th><th>Leads not updated</th><th>≤90 d</th><th>91–180</th><th>181–365</th><th>1–2 yr</th><th>Open potentials</th><th>₹ L</th><th>Mailed</th><th>Reminders due</th><th class="l">Cleaned since mail</th></tr></thead><tbody>` +
     rows.map(([k, r]) => { const cl = r.tot ? Math.round((r.tot - r.pend) / r.tot * 100) : null;
-      return `<tr class="rgn${S.rg.length === 1 && S.rg[0] === k ? ' on' : ''}" data-rg="${esc(k)}"><td class="l"><b>${esc(k)}</b></td><td>${r.e}</td><td>${r.ec}</td><td><b>${fi(r.L.length)}</b></td>${ageCells(r.L)}<td><b>${fi(r.P)}</b></td><td>${f1(r.pv)}</td><td>${r.m}</td><td>${r.due ? `<span class="chip c-due">${r.due}</span>` : '·'}</td><td class="l">${cl == null ? '<span class="muted">not mailed yet</span>' : `<div style="display:flex;gap:8px;align-items:center"><div class="bar"><i style="width:${cl}%"></i></div>${cl}%</div>`}</td></tr>`; }).join('') + '</tbody>';
+      return `<tr class="rgn${S.rg.length === 1 && S.rg[0] === k ? ' on' : ''}" data-rg="${esc(k)}"><td class="l"><b>${esc(k)}</b></td><td>${r.e}</td><td>${r.ec}</td><td><b>${popA('L', k, '', r.L.length, fi(r.L.length))}</b></td>${ageCells(r.L, esc(k) + '|')}<td><b>${popA('P', k, '', r.P, fi(r.P))}</b></td><td>${f1(r.pv)}</td><td>${r.m}</td><td>${r.due ? `<span class="chip c-due">${r.due}</span>` : '·'}</td><td class="l">${cl == null ? '<span class="muted">not mailed yet</span>' : `<div style="display:flex;gap:8px;align-items:center"><div class="bar"><i style="width:${cl}%"></i></div>${cl}%</div>`}</td></tr>`; }).join('') + '</tbody>';
   $('rgT').querySelectorAll('tr[data-rg]').forEach(t => t.onclick = () => { const k = t.dataset.rg; S.rg = S.rg.length === 1 && S.rg[0] === k ? [] : [k]; S.se = []; drawRg(); drawSe(); render(); });
 }
 const ST = { reas:['c-due', 'Needs reassign'], no:['c-no', 'Not mailed'], new:['c-no', 'New items since mail'], wait:['c-wait', 'Mailed · waiting'], due:['c-due', 'Reminder due'], ok:['c-ok', 'Clean'] };
@@ -314,7 +425,7 @@ function renderEng(){
     list.map(o => { const k = nk(o.name), op = S.open === k, st = ST[o.status], pend = o.L.length + o.Pt.length;
       return `<tr class="eng${op ? ' open' : ''}" data-k="${k}"><td>${pend ? `<input type="checkbox" class="sel" data-k="${k}"${S.sel.has(k) ? ' checked' : ''}${o.email ? '' : ' disabled title="no email"'}>` : ''}</td>
         <td class="l"><b>${esc(o.name)}</b></td><td class="l">${esc(o.rg)}</td><td class="l small">${o.email ? esc(o.email) : o.left ? '<span class="chip c-na">left / inactive in Zoho</span>' : '<span class="flag">no email</span>'}</td>
-        <td><b>${o.L.length || '·'}</b></td>${ageCells(o.L)}<td><b>${o.Pt.length || '·'}</b></td><td>${f1(o.Pt.reduce((s, a) => s + (+a[6] || 0), 0))}</td>
+        <td><b>${popA('L', '', k, o.L.length, o.L.length || '·')}</b></td>${ageCells(o.L, '|' + k)}<td><b>${popA('P', '', k, o.Pt.length, o.Pt.length || '·')}</b></td><td>${f1(o.Pt.reduce((s, a) => s + (+a[6] || 0), 0))}</td>
         <td class="l small">${o.last ? `${dt(o.last[1])} · round ${o.last[7] || 1}<br><span class="muted">by ${esc(o.last[2] || '')}</span>` : '<span class="muted">—</span>'}</td>
         <td class="l small">${o.last ? `${o.sinceTot - o.sincePend} of ${o.sinceTot} cleaned<br><span class="muted">${o.sinceDays} days ago</span>` : '<span class="muted">—</span>'}</td>
         <td class="l"><span class="chip ${st[0]}">${st[1]}</span></td>
@@ -337,51 +448,293 @@ function detail(o){
     o.Pt.map(a => `<tr><td class="l"><a class="z" target="_blank" rel="noopener" href="${ZOHO}Potentials/${encodeURIComponent(a[0])}">${esc(a[1] || a[0])} ↗</a></td><td class="l">${esc(a[2])}</td><td class="l">${esc(a[5])}</td><td>${a[7] ? dt(a[7]) : '<span class="flag">none</span>'}</td><td>${a[7] ? Math.max(0, Math.round(ago(a[7]) / 30.4)) : '—'}</td><td>${dt(a[9])}</td><td>${f1(a[6])}</td></tr>`).join('') + '</tbody></table></div>' : '<span class="muted">No potentials pending.</span>');
 }
 
+/* ---------- products: basket / type / series (same rules as the main Leads & Potentials dashboards) ---------- */
+const PRODUCT_BASKETS = {
+  'Panel Meters': ['Basic Meters', 'Multi-Function Meters', 'Dual Source Meter', 'PQ Analyzer', 'Power Analyzer', 'Transducers', "CT's", 'Demand Controller',
+    'Demand Monitors and Controllers', 'Load Manager', 'iPFC', 'EL-Tag', 'GMD', 'GD', 'EDC', 'iELR', 'iPFC / iELR', 'BM/PDU'],
+  'ATES': ['ATeS', 'ATeS - Solenoid', 'MTS'], 'ACCL': ['ACCL'], 'SWITCHGEAR': ['LV SwitchGear', 'Breaker Status Management System', 'EL-Guard'],
+  'Prepaid/Smart': ['Prepaid Meter', 'Prepaid Meters', 'Postpaid Meter', 'Prepaid Metering Solution'],
+  'EMS': ['Renewable Energy Solutions', 'Data Center Management System', 'Data Centre Management System', 'Energy and Process Management System', 'EPM/EPC', 'Water Management System', 'Textile Management System'],
+  'EV CHARGER': ['EV Charger'], 'Nano VIP': ['NanoVIP', 'Nano VIP'],
+  'Accessories': ['Accessories'], 'Gateway': ['Gateway'], 'Isolation Transformer': ['Isolation Transformer'], 'MPS/MPU': ['MPS/MPU'],
+  'Servo Stabiliser': ['Servo Stabiliser'], 'Static Stabiliser': ['Static Stabiliser'], 'Smart I/O': ['Smart I/O'], 'Smart Meter': ['Smart Meter'] };
+const P2B = {}; Object.entries(PRODUCT_BASKETS).forEach(([b, vs]) => vs.forEach(v => P2B[v] = b));
+function lineBasket(b){ const t = String(b || '').trim().replace(/\s+/g, ' ');
+  if (/^(Panel Meters|High End MFM|Hi End MFM Series|Mid Range MFM|Power Quality|iELR|Din Meters|APFC|GMD)$/i.test(t)) return 'Panel Meters';
+  if (/^Transfer Switch$/i.test(t)) return 'ATES'; if (/^ACCL/i.test(t)) return 'ACCL'; if (/^SWITCHGEAR$/i.test(t)) return 'SWITCHGEAR';
+  if (/^(Prepaid & Smart Meters|Prepaid)$/i.test(t)) return 'Prepaid/Smart'; if (/^Smart Meters?$/i.test(t)) return 'Smart Meter'; if (/^Nano ?VIP$/i.test(t)) return 'Nano VIP';
+  return t || '(no basket)'; }
+const types = (a, k) => { const t = a[k === 'L' ? 9 : 10]; return Array.isArray(t) ? t : t ? [t] : []; };
+const linesOf = (a, k) => (k === 'L' ? S.LL : S.PL)[a[0]] || null;
+const bOf = (a, k) => { const b = new Set(types(a, k).map(t => P2B[t] || t)); (linesOf(a, k) || []).forEach(l => b.add(l[0])); return b; };
+/* one record after the product filters: null = filtered out; value = only the lines of the picked baskets / series (like the main dashboards) */
+function pf(a, k){
+  if (!S.pb.length && !S.pt.length && !S.ps.length) return a;
+  const ty = types(a, k), ln = linesOf(a, k);
+  if (S.pt.length && !ty.some(t => S.pt.includes(t))) return null;
+  if (S.pb.length) { const b = bOf(a, k); if (!S.pb.some(x => b.has(x))) return null; }
+  if (S.ps.length && !(ln || []).some(l => S.ps.includes(l[1]))) return null;
+  if ((S.pb.length || S.ps.length) && ln && ln.length) {
+    const amt = ln.filter(l => (!S.pb.length || S.pb.includes(l[0])) && (!S.ps.length || S.ps.includes(l[1]))).reduce((t, l) => t + l[3], 0);
+    const c = a.slice(); c.full = a[k === 'L' ? 8 : 6]; c[k === 'L' ? 8 : 6] = k === 'L' ? amt : Math.round(amt / 1e3) / 100; return c; }
+  return a;
+}
+function basketOpts(){ const have = new Set(); (S.D.leads || []).forEach(a => bOf(a, 'L').forEach(b => have.add(b))); (S.D.pots || []).forEach(a => bOf(a, 'P').forEach(b => have.add(b)));
+  return [...Object.keys(PRODUCT_BASKETS).filter(b => have.has(b)), ...[...have].filter(b => !PRODUCT_BASKETS[b] && b !== '(no basket)').sort()]; }
+function typeOpts(){ const t = new Set(); (S.D.leads || []).forEach(a => types(a, 'L').forEach(x => x && t.add(x))); (S.D.pots || []).forEach(a => types(a, 'P').forEach(x => x && t.add(x)));
+  return [...t].filter(x => !S.pb.length || S.pb.includes(P2B[x] || x)).sort(); }
+function seriesOpts(){ if (!S.linesAll) return []; const t = new Map();
+  [[S.D.leads, S.LL], [S.D.pots, S.PL]].forEach(([arr, M]) => (arr || []).forEach(a => (M[a[0]] || []).forEach(l => { if (!S.pb.length || S.pb.includes(l[0])) t.set(l[1], (t.get(l[1]) || 0) + 1); })));
+  return [...t.entries()].sort((x, y) => y[1] - x[1]).map(x => x[0]).filter(x => x !== '(no series)'); }
+/* product lines (Zoho "Products Information"): loaded only when needed, cached for the session */
+async function loadLines(ids, k){
+  const M = k === 'L' ? S.LL : S.PL, need = [...new Set(ids)].filter(id => id && !(id in M)); if (!need.length) return;
+  for (let i = 0; i < need.length; i += 1500) {
+    const part = need.slice(i, i + 1500);
+    try { const j = await rpc(k === 'L' ? 'lead_lines_for' : 'pot_lines_for', { p_ids:part });
+      part.forEach(id => M[id] = []); (j.rows || []).forEach(a => M[a[0]].push([lineBasket(a[1]), a[2], +a[3] || 0, +a[4] || 0, a[1]])); }
+    catch (e) { part.forEach(id => { if (!(id in M)) M[id] = null; }); }
+  }
+}
+let allP = null;
+function ensureAllLines(){ if (S.linesAll) return Promise.resolve(); if (allP) return allP;
+  $('fPs').querySelector('button').textContent = 'Loading series…';
+  allP = Promise.all([loadLines((S.D.leads || []).map(a => a[0]), 'L'), loadLines((S.D.pots || []).map(a => a[0]), 'P')])
+    .then(() => { S.linesAll = true; allP = null; prep(); drawPb && drawPb(); drawPs && drawPs(); drawPfn(); render(); });
+  return allP; }
+function drawPfn(){ const on = S.pb.length || S.pt.length || S.ps.length;
+  $('pfn').classList.toggle('on', !!on);
+  if (on) $('pfn').innerHTML = `Product filter: ${[S.pb.length ? 'basket <b>' + esc(S.pb.join(', ')) + '</b>' : '', S.pt.length ? 'type <b>' + esc(S.pt.join(', ')) + '</b>' : '', S.ps.length ? 'series <b>' + esc(S.ps.join(', ')) + '</b>' : ''].filter(Boolean).join(' · ')}.
+    Counts, ₹ values, region / engineer lists and reminder mails now cover only these products${S.pb.length || S.ps.length ? ' (₹ = only the matching product lines, like the main dashboards)' : ''}. Visits are not product-wise.${!S.linesAll && (S.pb.length || S.ps.length) ? ' <span class="muted">Loading product lines…</span>' : ''}<button class="btn" id="pfClr">✕ Clear product filters</button>`;
+  const c = $('pfClr'); if (c) c.onclick = () => { S.pb = []; S.pt = []; S.ps = []; prep(); drawPb(); drawPt(); drawPs(); drawPfn(); render(); };
+}
+
+/* ---------- lead / potential list pop-up (click any count) ---------- */
+const L_ = { k:'L', spec:null, q:'', sort:'v', dir:-1, bk:null, open:null };
+function popRecs(spec, k){ return Object.values(S.byEng).filter(inScope).filter(o => (!spec.rg || o.rg === spec.rg) && (!spec.eng || nk(o.name) === spec.eng))
+  .flatMap(o => (k === 'L' ? o.L : o.Pt).map(a => ({ a, o }))).filter(({ a }) => spec.age == null || k !== 'L' || ageB(a) === spec.age); }
+const ageB = a => { const d = ago(a[7]); return d <= 90 ? 0 : d <= 180 ? 1 : d <= 365 ? 2 : 3; };
+const AGEL = ['≤90 days idle', '91–180 days idle', '181–365 days idle', '1–2 years idle'];
+async function openList(spec, k){
+  L_.spec = spec; L_.k = k || 'L'; L_.q = ''; L_.bk = null; L_.open = null; $('lQ').value = '';
+  $('lov').classList.add('on'); drawList();
+  const ids = popRecs(spec, 'L').map(x => x.a[0]), pids = popRecs(spec, 'P').map(x => x.a[0]);
+  if (ids.some(id => !(id in S.LL)) || pids.some(id => !(id in S.PL))) { $('lNote').textContent = 'Loading product lines (series × qty × ₹)…'; await Promise.all([loadLines(ids, 'L'), loadLines(pids, 'P')]); if (S.pb.length || S.ps.length) prep(); drawList(); }
+}
+function listRows(){ const k = L_.k, q = L_.q.toLowerCase();
+  return popRecs(L_.spec, k).map(({ a, o }) => { const ln = linesOf(a, k) || [], ty = types(a, k);
+    const qty = k === 'P' && a[11] != null ? +a[11] : ln.length ? ln.reduce((t, l) => t + l[2], 0) : null;
+    return { a, o, ln, ty, qty, v:k === 'L' ? (+a[8] || 0) / 1e5 : +a[6] || 0, bks:[...bOf(a, k)], idle:ago(a[k === 'L' ? 7 : 9]) }; })
+    .filter(r => !L_.bk || r.bks.includes(L_.bk))
+    .filter(r => !q || [r.a[1], r.a[2], r.o.name, r.o.rg, r.a[5], ...r.ty, ...r.ln.map(l => l[1])].some(x => String(x || '').toLowerCase().includes(q))); }
+function drawList(){
+  const k = L_.k, sp = L_.spec, nL = popRecs(sp, 'L').length, nP = popRecs(sp, 'P').length;
+  $('lT').textContent = `${k === 'L' ? 'Leads not updated' : 'Open potentials past closing date'} · ${[sp.eng ? (S.byEng[sp.eng] || {}).name : '', sp.rg || '', sp.age != null && k === 'L' ? AGEL[sp.age] : ''].filter(Boolean).join(' · ') || 'all in view'}`;
+  $('lTab').innerHTML = `<button data-k="L" class="${k === 'L' ? 'on' : ''}">Leads (${fi(nL)})</button><button data-k="P" class="${k === 'P' ? 'on' : ''}">Potentials (${fi(nP)})</button>`;
+  let R = listRows(); const sk = L_.sort, dir = L_.dir;
+  const kv = r => sk === 'v' ? r.v : sk === 'q' ? (r.qty || 0) : sk === 'i' ? (r.idle || 0) : sk === 'n' ? String(r.a[1] || '') : sk === 'o' ? r.o.name : sk === 'c' ? String(r.a[k === 'L' ? 6 : 7] || '') : 0;
+  R.sort((x, y) => { const p = kv(x), q2 = kv(y); return (typeof p === 'string' ? p.localeCompare(q2) : p - q2) * dir; });
+  const all = listRows(), tv = all.reduce((t, r) => t + r.v, 0), tq = all.reduce((t, r) => t + (r.qty || 0), 0), wl = all.filter(r => r.ln.length).length;
+  const BK = {}; popRecs(sp, k).forEach(({ a }) => { const ln = linesOf(a, k); if (ln && ln.length) ln.forEach(l => BK[l[0]] = (BK[l[0]] || 0) + l[3] / 1e5); else types(a, k).forEach(t => { const b = P2B[t] || t; BK[b] = BK[b] || 0; }); });
+  $('lSum').innerHTML = `<div><b>${fi(all.length)}</b>${k === 'L' ? 'leads' : 'potentials'}</div><div><b>₹${f1(tv)} L</b>value${S.pb.length || S.ps.length ? ' (filtered products)' : ''}</div><div><b>${tq ? fi(tq) : '—'}</b>qty${k === 'L' ? ' (from product lines)' : ''}</div><div><b>${all.length ? Math.round(all.reduce((t, r) => t + (r.idle || 0), 0) / all.length) : 0} days</b>average idle</div>
+    <div class="bk">${Object.entries(BK).sort((x, y) => y[1] - x[1]).slice(0, 12).map(([b, v]) => `<span data-bk="${esc(b)}" class="${L_.bk === b ? 'on' : ''}" title="Show only ${esc(b)}">${esc(b)}${v ? ' · ₹' + f1(v) + ' L' : ''}</span>`).join('')}</div>`;
+  const th = (key, lab, l) => `<th class="${l ? 'l' : ''}" data-s="${key}">${lab}${sk === key ? (dir > 0 ? ' ▲' : ' ▼') : ''}</th>`;
+  $('lTab2').innerHTML = `<thead><tr>${th('n', k === 'L' ? 'Lead' : 'Potential', 1)}<th class="l">${k === 'L' ? 'Company' : 'Account'}</th>${th('o', 'Owner', 1)}<th class="l">Region</th><th class="l">${k === 'L' ? 'Status' : 'Stage'}</th><th class="l">Products</th>${th('q', 'Qty')}${th('v', '₹ L')}${th('c', k === 'L' ? 'Created' : 'Closing')}${th('i', 'Days idle')}</tr></thead><tbody>` +
+    R.slice(0, 600).map(r => { const a = r.a, id = esc(a[0]), op = L_.open === a[0];
+      return `<tr class="lr" data-id="${id}"><td class="l"><a class="z" target="_blank" rel="noopener" href="${ZOHO}${k === 'L' ? 'Leads' : 'Potentials'}/${encodeURIComponent(a[0])}">${esc(a[1] || a[0])} ↗</a></td><td class="l">${esc(a[2])}</td><td class="l">${esc(r.o.name)}</td><td class="l">${esc(r.o.rg)}</td><td class="l">${esc(a[5])}</td>
+        <td class="l" style="white-space:normal;max-width:280px">${r.ty.map(t => `<span class="pill">${esc(t)}</span>`).join('') || '<span class="muted">—</span>'}${r.ln.length ? ` <span class="small" style="color:var(--ac);font-weight:700">${r.ln.length} line${r.ln.length > 1 ? 's' : ''} ${op ? '▴' : '▾'}</span>` : ''}</td>
+        <td>${r.qty != null ? fi(r.qty) : '<span class="muted">—</span>'}</td><td><b>${f1(r.v)}</b>${a.full != null && Math.abs(a.full - a[k === 'L' ? 8 : 6]) > 0.001 ? `<div class="small muted">of ${f1(k === 'L' ? a.full / 1e5 : a.full)}</div>` : ''}</td>
+        <td>${k === 'L' ? dt(a[6]) : a[7] ? dt(a[7]) : '<span class="flag">none</span>'}</td><td><b>${r.idle ?? '—'}</b></td></tr>` + (op ? `<tr class="lx"><td colspan="10">${linesHtml(r)}</td></tr>` : ''); }).join('') +
+    (R.length ? '' : `<tr><td colspan="10" class="l muted">Nothing for this filter.</td></tr>`) + (R.length > 600 ? `<tr><td colspan="10" class="l muted">Showing 600 of ${fi(R.length)} — use search or Excel download for the rest.</td></tr>` : '') + '</tbody>';
+  $('lNote').innerHTML = `Click a row for its product lines (series × qty × ₹). ${wl} of ${all.length} have product lines in Zoho. ₹ in lakh. ${k === 'L' ? 'Idle = days since the last change in Zoho.' : 'Idle = days since the last change; listed because the closing date has passed and it is still open.'}`;
+}
+function linesHtml(r){ if (!r.ln.length) return `<div class="warnp">No product lines in Zoho for this ${L_.k === 'L' ? 'lead' : 'potential'} — product types only: ${esc(r.ty.join(', ') || '—')}.</div>`;
+  const g = {}; r.ln.forEach(l => (g[l[0]] = g[l[0]] || []).push(l)); const tot = r.ln.reduce((t, l) => t + l[3], 0);
+  const named = new Set(r.ty.map(t => P2B[t]).filter(Boolean)), extra = Object.keys(g).filter(b => named.size && !named.has(b)), miss = [...named].filter(b => !g[b]);
+  return (extra.length || miss.length ? `<div class="warnp">⚠ Product mix check: ${extra.length ? 'lines include <b>' + esc(extra.join(', ')) + '</b> not named in Product Type' : ''}${extra.length && miss.length ? '; ' : ''}${miss.length ? 'Product Type names <b>' + esc(miss.join(', ')) + '</b> but there is no line for it' : ''}.</div>` : '') +
+    `<div class="lns">${Object.entries(g).sort((x, y) => y[1].reduce((t, l) => t + l[3], 0) - x[1].reduce((t, l) => t + l[3], 0)).map(([b, ls]) => { const bt = ls.reduce((t, l) => t + l[3], 0);
+      return `<div class="h"><span>${esc(b)}</span><span>×${fi(ls.reduce((t, l) => t + l[2], 0))}</span><span>₹${f1(bt / 1e5)} L${tot ? ' · ' + Math.round(bt / tot * 100) + '%' : ''}</span></div>` + ls.sort((x, y) => y[3] - x[3]).map(l => `<div class="r"><span>${esc(l[1])}</span><span>×${fi(l[2])}</span><span>₹${f1(l[3] / 1e5)} L</span></div>`).join(''); }).join('')}
+      <div class="h" style="border-top:2px solid var(--li);border-bottom:0"><span>Lines total</span><span>×${fi(r.ln.reduce((t, l) => t + l[2], 0))}</span><span>₹${f1(tot / 1e5)} L</span></div></div>`; }
+function listCsv(){ const k = L_.k, R = listRows(), q = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
+  const head = [k === 'L' ? 'Lead' : 'Potential', k === 'L' ? 'Company' : 'Account', 'Owner', 'Region', k === 'L' ? 'Status' : 'Stage', 'Product types', 'Product lines (series x qty)', 'Qty', 'Value (Rs lakh)', k === 'L' ? 'Created' : 'Closing date', 'Last update', 'Days idle', 'Zoho link'];
+  const rows = R.map(r => [r.a[1], r.a[2], r.o.name, r.o.rg, r.a[5], r.ty.join('; '), r.ln.map(l => `${l[1]} x${l[2]}`).join('; '), r.qty ?? '', r.v.toFixed(2), k === 'L' ? r.a[6] : r.a[7] || '', k === 'L' ? r.a[7] : r.a[9], r.idle ?? '', ZOHO + (k === 'L' ? 'Leads/' : 'Potentials/') + r.a[0]]);
+  const blob = new Blob(['﻿' + [head, ...rows].map(x => x.map(q).join(',')).join('\r\n')], { type:'text/csv;charset=utf-8' });
+  const u = URL.createObjectURL(blob), el = document.createElement('a'); el.href = u; el.download = `${k === 'L' ? 'leads' : 'potentials'}-pending-${iso(today)}.csv`; document.body.appendChild(el); el.click(); setTimeout(() => { URL.revokeObjectURL(u); el.remove(); }, 500); }
+$('lX').onclick = () => $('lov').classList.remove('on');
+$('lov').onclick = e => { if (e.target.id === 'lov') $('lov').classList.remove('on'); };
+$('lTab').onclick = e => { const b = e.target.closest('[data-k]'); if (b) { L_.k = b.dataset.k; L_.bk = null; L_.open = null; drawList(); } };
+$('lQ').oninput = e => { L_.q = e.target.value; drawList(); };
+$('lCsv').onclick = listCsv;
+$('lSum').onclick = e => { const b = e.target.closest('[data-bk]'); if (b) { L_.bk = L_.bk === b.dataset.bk ? null : b.dataset.bk; drawList(); } };
+$('lTab2').onclick = e => { const h = e.target.closest('th[data-s]'); if (h) { L_.dir = L_.sort === h.dataset.s ? -L_.dir : (h.dataset.s === 'n' || h.dataset.s === 'o' ? 1 : -1); L_.sort = h.dataset.s; drawList(); return; }
+  if (e.target.closest('a')) return; const t = e.target.closest('tr.lr'); if (t) { L_.open = L_.open === t.dataset.id ? null : t.dataset.id; drawList(); } };
+/* any count with data-pop opens the list */
+document.addEventListener('click', e => { const c = e.target.closest('[data-pop]'); if (!c) return; e.stopPropagation(); e.preventDefault();
+  const [k, rg, eng, age] = c.dataset.pop.split('|'); openList({ rg:rg || null, eng:eng || null, age:age === '' || age == null ? null : +age }, k); }, true);
+
 /* ---------- visits ---------- */
+/* ---------- visit period: calendar dates or month-wise (shared by Visit pattern + Repeat visits) ---------- */
+const iso = d => { const x = new Date(d); return `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}-${String(x.getDate()).padStart(2, '0')}`; };
+const VMIN = '2025-04-01';   // first Zoho meeting in Supabase
+function vpPreset(k){ const t = new Date(today), f = new Date(today); let lab = '';
+  if (k === 'tw') { f.setTime(+wkStart(t)); lab = 'This week'; }
+  else if (k === 'lw') { f.setTime(+wkStart(t) - 7 * DAY); t.setTime(+f + 6 * DAY); lab = 'Last week'; }
+  else if (k === 'tm') { f.setDate(1); lab = 'This month'; }
+  else if (k === 'lm') { f.setMonth(f.getMonth() - 1, 1); t.setDate(0); lab = 'Last month'; }
+  else if (k === '30') { f.setTime(+t - 29 * DAY); lab = 'Last 30 days'; }
+  else { const m = { '3m':3, '6m':6, '12m':12 }[k] || 6; f.setMonth(f.getMonth() - m, f.getDate()); f.setTime(+f + DAY); lab = `Last ${m} months`; }
+  return { k, from:iso(f), to:iso(t), label:lab }; }
+function vpMonths(a, b){ if (b < a) [a, b] = [b, a]; const f = a + '-01', e = new Date(+b.slice(0, 4), +b.slice(5, 7), 0), to = iso(Math.min(+e, +today));
+  const ml = x => MN[+x.slice(5, 7) - 1] + ' ' + x.slice(2, 4);
+  return { k:'mon', ma:a, mb:b, from:f, to, label:a === b ? ml(a) : ml(a) + ' – ' + ml(b) }; }
+const vpRange = r => `${dt(r.from)} – ${dt(r.to)}`;
+const vpDays = r => Math.round((new Date(r.to) - new Date(r.from)) / DAY) + 1;
+function vpFix(r){ if (r.from < VMIN) r.from = VMIN; if (r.to > iso(today)) r.to = iso(today); if (r.from > r.to) r.from = r.to;
+  const lim = new Date(r.to); lim.setMonth(lim.getMonth() - 13); if (new Date(r.from) < lim) { r.from = iso(+lim + DAY); r.cut = true; } return r; }
+async function getVisits(){
+  const r = S.vr, key = r.from + '|' + r.to; if (S.VC[key]) return S.VC[key];
+  let V; const cpP = rpc('hy_cp_r', { p_from:r.from, p_to:r.to }).then(x => x.cp || []).catch(() => null);   // channel partners visited + their business
+  try { V = await rpc('hy_visits_r', { p_from:r.from, p_to:r.to }); }
+  catch (e) {   // Part 16E not run yet: fall back to the fixed 6-month data
+    if (!/hy_visits_r|PGRST202|404/.test(e.message)) throw e;
+    V = await rpc('hy_visits', { p_months:6 }); V.old = true;
+    const C = {}; V.cust.forEach(a => { const o = C[a[0]] = C[a[0]] || [a[0], 0, 0, 0, 0, 0, 0]; o[1]++; o[2] += a[2]; if (a[7]) o[3]++; if (a[10]) o[4]++; if (a[2] >= 2 && !a[6] && !a[9]) o[5]++; if (a[7] || a[10]) o[6]++; });
+    V.conv = Object.values(C); V.cust = V.cust.filter(a => a[2] >= 2);
+  }
+  V.cp = await cpP;
+  return (S.VC[key] = V);
+}
+async function setPeriod(r){ S.vr = vpFix(r); drawVP(); $('loading').classList.add('on');
+  try { S.V = await getVisits(); render(); } catch (e) { $('err').style.display = 'block'; $('err').textContent = 'Could not load visits — ' + e.message; }
+  finally { $('loading').classList.remove('on'); } }
+function drawVP(){ ['vpA', 'vpB'].forEach(id => { const h = $(id), r = S.vr || vpPreset('6m'), open = h.classList.contains('open');
+  const nowM = iso(today).slice(0, 7), yrs = [];
+  for (let y = +VMIN.slice(0, 4); y <= today.getFullYear(); y++) yrs.push(y);
+  const inR = m => r.k === 'mon' ? (m >= (r.ma < r.mb ? r.ma : r.mb) && m <= (r.ma < r.mb ? r.mb : r.ma)) : (m >= r.from.slice(0, 7) && m <= r.to.slice(0, 7));
+  const pick = h.dataset.pick || '';
+  h.innerHTML = `<button class="vpb" type="button">📅 ${esc(r.label)} <small>${vpRange(r)}</small></button>
+    <div class="vpp"><h6>Quick</h6><div class="vpq">${[['tw','This week'],['lw','Last week'],['30','Last 30 days'],['tm','This month'],['lm','Last month'],['3m','Last 3 months'],['6m','Last 6 months'],['12m','Last 12 months']].map(([k, l]) => `<button data-q="${k}" class="${r.k === k ? 'on' : ''}">${l}</button>`).join('')}</div>
+    <h6>Month-wise <span style="text-transform:none;letter-spacing:0;font-weight:500">· click one month, or click a start and an end month</span></h6>
+    ${yrs.map(y => `<div class="vpy vpm"><b>${y}</b>${MN.map((m, i) => { const k = `${y}-${String(i + 1).padStart(2, '0')}`, dis = k < VMIN.slice(0, 7) || k > nowM;
+      const c = pick ? (pick === k ? 'on' : '') : r.k === 'mon' && inR(k) ? 'on' : inR(k) ? 'in' : '';
+      return `<button data-m="${k}" ${dis ? 'disabled' : ''} class="${c}">${m}</button>` + (i === 5 ? '<b></b>' : ''); }).join('')}</div>`).join('')}
+    <h6 style="margin-top:8px">Calendar dates</h6><div class="vpc"><input type="date" class="vf" min="${VMIN}" max="${iso(today)}" value="${r.from}"> to <input type="date" class="vt" min="${VMIN}" max="${iso(today)}" value="${r.to}"><button class="btn p vpa" type="button">Apply</button></div>
+    <div class="vpn">${pick ? 'Now click the end month (or the same month again).' : 'Visits data starts Apr 2025 · up to 13 months at a time.'}${r.cut ? ' <b style="color:var(--bad)">Range was cut to 13 months.</b>' : ''}</div></div>`;
+  if (open) h.classList.add('open');
+  h.querySelector('.vpb').onclick = e => { e.stopPropagation(); const o = h.classList.contains('open'); document.querySelectorAll('.vp.open').forEach(x => x.classList.remove('open')); if (!o) h.classList.add('open'); };
+  const pp = h.querySelector('.vpp'); pp.onclick = e => { e.stopPropagation();
+    const q = e.target.closest('[data-q]'), m = e.target.closest('[data-m]'), a = e.target.closest('.vpa');
+    if (q) { h.classList.remove('open'); delete h.dataset.pick; setPeriod(vpPreset(q.dataset.q)); }
+    else if (m && !m.disabled) { if (!h.dataset.pick) { h.dataset.pick = m.dataset.m; drawVP(); } else { const a0 = h.dataset.pick; delete h.dataset.pick; h.classList.remove('open'); setPeriod(vpMonths(a0, m.dataset.m)); } }
+    else if (a) { const f = pp.querySelector('.vf').value, t = pp.querySelector('.vt').value; if (!f || !t) return; h.classList.remove('open');
+      const [x, y] = f <= t ? [f, t] : [t, f]; setPeriod({ k:'cus', from:x, to:y, label:'Custom' }); } };
+}); }
+document.addEventListener('click', () => document.querySelectorAll('.vp.open').forEach(x => { x.classList.remove('open'); if (x.dataset.pick) { delete x.dataset.pick; drawVP(); } }));
 function visitStats(E){
-  const V = S.V || { daily:[], cust:[] }, names = new Set(E.map(o => nk(o.name))), all = !S.rg.length && !S.se.length;
-  const keep = n => all || names.has(nk(n)), d30 = new Date(today - 30 * DAY);
-  let v30 = 0; const eng = new Set(); V.daily.forEach(([n, d, c]) => { if (keep(n) && new Date(d) >= d30) { v30 += c; eng.add(n); } });
-  let wd = 0; for (let t = new Date(d30); t <= today; t = new Date(+t + DAY)) if (t.getDay() !== 0) wd++;
-  const cu = V.cust.filter(a => keep(a[0])), rep = cu.filter(a => a[2] >= 2 && !a[6] && !a[9]).length;
-  const conv = cu.length ? Math.round(cu.filter(a => a[7] || a[10]).length / cu.length * 100) : 0;
-  return { v30, eng30:eng.size, perDay: eng.size ? v30 / eng.size / Math.max(1, wd) : 0, rep, conv };
+  const V = S.V || { daily:[], cust:[], conv:[] }, names = new Set(E.map(o => nk(o.name))), all = !S.rg.length && !S.se.length;
+  const keep = n => all || names.has(nk(n)), r = S.vr || vpPreset('6m');
+  let v = 0; const eng = new Set(); V.daily.forEach(([n, d, c]) => { if (keep(n) && d >= r.from && d <= r.to) { v += c; eng.add(n); } });
+  let wd = 0; for (let t = new Date(r.from); t <= new Date(r.to) && t <= today; t = new Date(+t + DAY)) if (t.getDay() !== 0) wd++;
+  let rep = 0, cc = 0, any = 0; (V.conv || []).forEach(a => { if (!keep(a[0])) return; rep += a[5]; cc += a[1]; any += a[6]; });
+  return { v, eng:eng.size, perDay: eng.size ? v / eng.size / Math.max(1, wd) : 0, rep, conv: cc ? Math.round(any / cc * 100) : 0, label:r.label };
 }
 const wkStart = d => { const x = new Date(d); x.setHours(0, 0, 0, 0); const k = (x.getDay() + 6) % 7; return new Date(+x - k * DAY); };   // Monday
 const MN = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 function renderVisits(E){
   const V = S.V; if (!V) return;
   const names = new Set(E.map(o => nk(o.name))), all = !S.rg.length && !S.se.length, keep = n => all || names.has(nk(n));
-  const per = S.per, key = d => per === 'w' ? wkStart(d).toISOString().slice(0, 10) : String(d).slice(0, 7);
-  const cols = []; if (per === 'w') { let w = wkStart(today); for (let i = 0; i < 26; i++) { cols.unshift(w.toISOString().slice(0, 10)); w = new Date(+w - 7 * DAY); } }
-  else { const t = new Date(today); for (let i = 0; i < 6; i++) { cols.unshift(`${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, '0')}`); t.setMonth(t.getMonth() - 1, 1); } }
-  const M = {}, dow = Array(7).fill(0), days = {}; V.daily.forEach(([n, d, c]) => { if (!keep(n)) return; const k = key(d); (M[n] = M[n] || {})[k] = (M[n][k] || 0) + c; dow[new Date(d).getDay()] += c; (days[n] = days[n] || new Set()).add(d); });
+  const per = S.per, r = S.vr || vpPreset('6m'), key = d => per === 'w' ? iso(wkStart(d)) : per === 'd' ? String(d).slice(0, 10) : String(d).slice(0, 7);
+  let cols = [], cutD = false;
+  if (per === 'w') { for (let w = wkStart(r.from); iso(w) <= r.to; w = new Date(+w + 7 * DAY)) cols.push(iso(w)); }
+  else if (per === 'd') { for (let t = new Date(r.from); iso(t) <= r.to; t = new Date(+t + DAY)) cols.push(iso(t)); if (cols.length > 62) { cols = cols.slice(-62); cutD = true; } }
+  else { for (let t = new Date(r.from.slice(0, 7) + '-01T00:00'); iso(t).slice(0, 7) <= r.to.slice(0, 7); t.setMonth(t.getMonth() + 1, 1)) cols.push(iso(t).slice(0, 7)); }
+  const cs = new Set(cols);
+  const M = {}, dow = Array(7).fill(0), days = {}; V.daily.forEach(([n, d, c]) => { if (!keep(n) || d < r.from || d > r.to) return; dow[new Date(d).getDay()] += c; if (!cs.has(key(d))) return; const k = key(d); (M[n] = M[n] || {})[k] = (M[n][k] || 0) + c; (days[n] = days[n] || new Set()).add(d); });
   const rows = Object.entries(M).map(([n, m]) => ({ n, m, t:cols.reduce((s, c) => s + (m[c] || 0), 0) })).sort((a, b) => b.t - a.t);
   const mx = Math.max(1, ...rows.flatMap(r => cols.map(c => r.m[c] || 0)));
-  const col = v => { if (!v) return 'background:#f4f6fa;color:#c3ccdb'; const t = v / mx; return `background:rgba(0,${Math.round(110 + 60 * t)},${Math.round(160 + 30 * t)},${(0.15 + 0.85 * t).toFixed(2)});color:${t > .45 ? '#fff' : '#0a3d6b'}`; };
-  const lab = c => per === 'w' ? (() => { const d = new Date(c); return d.getDate() + ' ' + MN[d.getMonth()]; })() : MN[+c.slice(5) - 1] + ' ' + c.slice(2, 4);
-  const exp = per === 'w' ? 18 : 78;   // 3 visits a day × working days
+  const HT = getComputedStyle(document.documentElement).getPropertyValue('--heat').trim() || '0,120,175', dark = document.documentElement.dataset.th === 'midnight';
+  const col = v => { if (!v) return dark ? 'background:#18233a;color:#3d4f6e' : 'background:#f4f6fa;color:#c3ccdb'; const t = v / mx; return `background:rgba(${HT},${(0.15 + 0.85 * t).toFixed(2)});color:${t > .45 || dark ? '#fff' : '#0a3d6b'}`; };
+  const lab = c => per !== 'm' ? (() => { const d = new Date(c + 'T00:00'); return d.getDate() + ' ' + MN[d.getMonth()] + (per === 'd' ? ' ' + 'SMTWTFS'[d.getDay()] : ''); })() : MN[+c.slice(5) - 1] + ' ' + c.slice(2, 4);
+  const exp = per === 'w' ? 18 : per === 'd' ? 3 : 78;   // 3 visits a day × working days
   $('hmT').innerHTML = `<thead><tr><th class="l">Engineer</th>${cols.map(c => `<th>${lab(c)}</th>`).join('')}<th>Total</th><th>Per day</th></tr></thead><tbody>` +
-    rows.map(r => { const wdays = cols.length * (per === 'w' ? 6 : 26); return `<tr><td class="l">${esc(r.n)}</td>${cols.map((c, ci) => `<td style="${col(r.m[c] || 0)};animation-delay:${(ci * 0.015).toFixed(3)}s" title="${esc(r.n)} · ${lab(c)}: ${r.m[c] || 0} visits${(r.m[c] || 0) < exp ? ' (below 3 a day)' : ''}">${r.m[c] || ''}</td>`).join('')}<td class="l" style="text-align:right;font-weight:700">${r.t}</td><td class="l" style="text-align:right;${r.t / wdays < 3 ? 'color:#b42323;' : 'color:#0f7a36;'}font-weight:700">${(r.t / wdays).toFixed(1)}</td></tr>`; }).join('') +
+    rows.map(r => { const wdays = cols.length * (per === 'w' ? 6 : per === 'd' ? 6 / 7 : 26); return `<tr><td class="l">${esc(r.n)}</td>${cols.map((c, ci) => `<td style="${col(r.m[c] || 0)};animation-delay:${(ci * 0.015).toFixed(3)}s" title="${esc(r.n)} · ${lab(c)}: ${r.m[c] || 0} visits${(r.m[c] || 0) < exp ? ' (below 3 a day)' : ''}">${r.m[c] || ''}</td>`).join('')}<td class="l" style="text-align:right;font-weight:700">${r.t}</td><td class="l" style="text-align:right;${r.t / wdays < 3 ? 'color:#b42323;' : 'color:#0f7a36;'}font-weight:700">${(r.t / wdays).toFixed(1)}</td></tr>`; }).join('') +
     (rows.length ? '' : `<tr><td class="l muted">No visits.</td></tr>`) + '</tbody>';
-  $('viS').textContent = `${rows.length} engineers · ${per === 'w' ? 'last 26 weeks (Mon–Sun)' : 'last 6 months'} · darker = more visits`;
+  $('viS').textContent = `${rows.length} engineers · ${r.label} (${vpRange(r)}) · ${per === 'w' ? 'weeks Mon–Sun' : per === 'd' ? (cutD ? 'last 62 days of the period' : 'daily') : 'monthly'} · darker = more visits`;
   const order = [1, 2, 3, 4, 5, 6, 0], dn = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'], dm = Math.max(1, ...dow), tot = dow.reduce((s, x) => s + x, 0);
   $('dow').innerHTML = order.map(i => `<div><b>${tot ? Math.round(dow[i] / tot * 100) : 0}%</b><i style="height:${Math.max(2, dow[i] / dm * 110)}px"></i>${dn[i]}</div>`).join('');
-  $('dowS').textContent = `· ${fi(tot)} visits, last 6 months`;
-  const C = {}; V.cust.forEach(a => { if (!keep(a[0])) return; const o = C[a[0]] = C[a[0]] || { c:0, v:0, lf:0, df:0, rep:0 }; o.c++; o.v += a[2]; if (a[7]) o.lf++; if (a[10]) o.df++; if (a[2] >= 2 && !a[6] && !a[9]) o.rep++; });
+  $('dowS').textContent = `· ${fi(tot)} visits, ${r.label.toLowerCase()}`;
+  const C = {}; (V.conv || []).forEach(a => { if (!keep(a[0])) return; C[a[0]] = { c:a[1], v:a[2], lf:a[3], df:a[4], rep:a[5], any:a[6] }; });
   const cl = Object.entries(C).sort((x, y) => y[1].v - x[1].v);
   $('convT').innerHTML = `<thead><tr><th class="l">Engineer</th><th>Customers visited</th><th>Visits</th><th>Lead after</th><th>Potential after</th><th class="l">Visit → lead / pot</th><th>Repeat, no outcome</th></tr></thead><tbody>` +
-    cl.map(([n, o]) => { const p = o.c ? Math.round(Math.max(o.lf, o.df, 0) / o.c * 100) : 0, pp = o.c ? Math.round(o.c && (o.lf + o.df) ? Math.min(100, (o.lf + o.df) / o.c * 100) : 0) : 0;
+    cl.map(([n, o]) => { const p = o.c ? Math.round(Math.max(o.lf, o.df, 0) / o.c * 100) : 0, pp = o.c ? Math.round(o.any / o.c * 100) : 0;
       return `<tr><td class="l">${esc(n)}</td><td>${o.c}</td><td>${o.v}</td><td>${o.lf}</td><td>${o.df}</td><td class="l"><div style="display:flex;gap:8px;align-items:center"><div class="bar"><i style="width:${pp}%"></i></div>${pp}%</div></td><td>${o.rep ? `<span class="flag">${o.rep}</span>` : '·'}</td></tr>`; }).join('') + '</tbody>';
+}
+/* ---------- insights for the engineers picked in the filter ---------- */
+function renderInsights(){
+  const host = $('vIns'), V = S.V; if (!host) return;
+  if (!V || !S.se.length) { host.innerHTML = ''; return; }
+  const r = S.vr || vpPreset('6m'), end = new Date(Math.min(+new Date(r.to + 'T00:00'), +today));
+  const wdl = []; for (let t = new Date(r.from + 'T00:00'); t <= end; t = new Date(+t + DAY)) if (t.getDay() !== 0) wdl.push(iso(t));
+  const team = {}; V.daily.forEach(([n, d, c]) => { if (d < r.from || d > r.to) return; const k = nk(n); team[k] = (team[k] || 0) + c; });
+  const tv = Object.values(team).filter(x => x > 0), teamAvg = tv.length ? tv.reduce((a, b) => a + b, 0) / tv.length / Math.max(1, wdl.length) : 0;
+  const tc = (V.conv || []).reduce((o, a) => (o.c += a[1], o.a += a[6], o), { c:0, a:0 }), teamConv = tc.c ? tc.a / tc.c * 100 : 0;
+  const rank = Object.entries(team).sort((a, b) => b[1] - a[1]).map(x => x[0]);
+  const pct = (a, b) => b ? Math.round(a / b * 100) : 0, dn = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+  host.innerHTML = S.se.slice(0, 4).map(name => {
+    const k = nk(name), D = {}; V.daily.forEach(([n, d, c]) => { if (nk(n) === k && d >= r.from && d <= r.to) D[d] = (D[d] || 0) + c; });
+    const tot = Object.values(D).reduce((a, b) => a + b, 0), wd = wdl.length, pd = tot / Math.max(1, wd);
+    const zero = wdl.filter(d => !D[d]).length, low = wdl.filter(d => D[d] && D[d] < 3).length, good = wdl.filter(d => (D[d] || 0) >= 3).length;
+    const sun = Object.keys(D).filter(d => new Date(d + 'T00:00').getDay() === 0).length;
+    let gap = 0, cur = 0, gapEnd = null; wdl.forEach(d => { if (!D[d]) { cur++; if (cur > gap) { gap = cur; gapEnd = d; } } else cur = 0; });
+    const dw = Array(7).fill(0), dwn = Array(7).fill(0); wdl.forEach(d => { const g = new Date(d + 'T00:00').getDay(); dw[g] += D[d] || 0; dwn[g]++; });
+    const avgDw = dw.map((v, i) => dwn[i] ? v / dwn[i] : null), best = avgDw.indexOf(Math.max(...avgDw.filter(x => x != null))), worst = avgDw.indexOf(Math.min(...avgDw.filter(x => x != null)));
+    const half = Math.floor(wd / 2), h1 = wdl.slice(0, half).reduce((s2, d) => s2 + (D[d] || 0), 0) / Math.max(1, half), h2 = wdl.slice(half).reduce((s2, d) => s2 + (D[d] || 0), 0) / Math.max(1, wd - half);
+    const tr = h1 ? Math.round((h2 - h1) / h1 * 100) : 0;
+    const cv = (V.conv || []).find(a => nk(a[0]) === k) || [name, 0, 0, 0, 0, 0, 0], conv = pct(cv[6], cv[1]);
+    const cpm = new Map((V.cp || []).filter(a => nk(a[0]) === k).map(a => [nk(a[1]), a]));
+    const reps = V.cust.filter(a => nk(a[0]) === k).sort((a, b) => b[2] - a[2]), repNo = reps.filter(a => !a[6] && !a[9] && !((cpm.get(nk(a[1])) || [])[6] > 0));
+    const rk = rank.indexOf(k) + 1;
+    const cps = (V.cp || []).filter(a => nk(a[0]) === k).sort((a, b) => b[6] - a[6] || b[3] - a[3]), cpBiz = cps.filter(a => a[6] > 0), cpNo = cps.filter(a => !(a[6] > 0));
+    const cpOb = cpBiz.reduce((t, a) => t + a[6], 0), cpPrev = cps.reduce((t, a) => t + a[7], 0), cpG = cpPrev ? Math.round((cpOb - cpPrev) / cpPrev * 100) : null;
+    const grade = pd >= 3 ? ['g-ok', 'On target'] : pd >= 2 ? ['g-mid', 'Below target'] : ['g-low', 'Low activity'];
+    const L = [];
+    if (!tot) L.push(['b', `No visits logged in Zoho for ${esc(r.label.toLowerCase())}. Check whether visits are being entered as Meetings.`]);
+    else {
+      L.push([pd >= 3 ? 'g' : pd >= 2 ? 'w' : 'b', `<b>${pd.toFixed(1)}</b> visits per working day against the target of 3 (team average ${teamAvg.toFixed(1)}). Ranked <b>${rk || '—'}</b> of ${rank.length} engineers by visits.`]);
+      L.push([zero > wd * .25 ? 'b' : zero ? 'w' : 'g', `<b>${zero}</b> of ${wd} working days with no visit (${pct(zero, wd)}%); <b>${low}</b> days with only 1–2 visits; <b>${good}</b> days at 3 or more.`]);
+      if (gap >= 3) L.push(['w', `Longest stretch with no visits: <b>${gap} working days</b>, ending ${dt(gapEnd)}.`]);
+      if (wd >= 20) L.push([tr <= -20 ? 'b' : tr >= 20 ? 'g' : 'i', `Trend: second half of the period is <b>${tr > 0 ? '+' : ''}${tr}%</b> vs the first half (${h1.toFixed(1)} → ${h2.toFixed(1)} a day).`]);
+      if (best >= 0 && worst >= 0 && best !== worst) L.push(['i', `Strongest day <b>${dn[best]}</b> (${avgDw[best].toFixed(1)} a day), weakest <b>${dn[worst]}</b> (${avgDw[worst].toFixed(1)} a day).`]);
+      if (sun) L.push(['i', `Visits logged on ${sun} Sunday${sun > 1 ? 's' : ''}.`]);
+      L.push([conv >= teamConv ? 'g' : 'w', `<b>${cv[1]}</b> customers visited; <b>${conv}%</b> got a lead or potential after the visits (team ${Math.round(teamConv)}%).`]);
+      if (cps.length) L.push([cpBiz.length ? 'g' : 'b', `<b>${cps.length}</b> channel partner${cps.length > 1 ? 's' : ''} visited · <b>${cpBiz.length}</b> gave orders worth <b>₹${f1(cpOb)} L</b> in this period${cpG != null ? ` (${cpG >= 0 ? '+' : ''}${cpG}% vs ₹${f1(cpPrev)} L the period before)` : ''}${cpBiz.length ? ` — top: ${cpBiz.slice(0, 3).map(a => `${esc(a[1])} ₹${f1(a[6])} L`).join(', ')}` : ''}.`]);
+      if (cpNo.length) L.push(['w', `<b>${cpNo.length}</b> channel partner${cpNo.length > 1 ? 's' : ''} visited with <b>no order</b> this period: ${cpNo.slice(0, 4).map(a => `${esc(a[1])} (${a[3]} visit${a[3] > 1 ? 's' : ''})`).join(', ')}${cpNo.length > 4 ? '…' : ''}.`]);
+      if (V.cp == null) L.push(['i', 'Channel partner business could not be loaded (run SQL Part 16E).']);
+      if (repNo.length) L.push(['b', `<b>${repNo.length}</b> customer${repNo.length > 1 ? 's' : ''} visited 2+ times with nothing in Zoho — top: ${repNo.slice(0, 3).map(a => `${esc(a[1])} (${a[2]})`).join(', ')}. Ask for a lead/potential or the reason.`]);
+      else if (reps.length) L.push(['g', 'Every repeat-visited customer has a lead or potential in Zoho.']);
+    }
+    const spark = wdl.slice(-60), mxs = Math.max(3, ...spark.map(d => D[d] || 0));
+    return `<div class="ins"><h4>👤 ${esc(name)} <span class="grade ${grade[0]}">${grade[1]}</span><small>${esc(r.label)} · ${vpRange(r)} · ${wd} working days</small></h4>
+      <div class="ism"><div><span>Visits</span><b>${fi(tot)}</b><em>${Object.keys(D).length} days with visits</em></div><div><span>Per working day</span><b>${pd.toFixed(1)}</b><em>target 3 · team ${teamAvg.toFixed(1)}</em></div>
+        <div><span>No-visit days</span><b>${zero}</b><em>${pct(zero, wd)}% of working days</em></div><div><span>Customers</span><b>${fi(cv[1])}</b><em>${reps.length} visited 2+ times</em></div>
+        <div><span>Channel partners</span><b>${cps.length}</b><em>${cpBiz.length} with orders · ₹${f1(cpOb)} L</em></div><div><span>Visit → lead / pot</span><b>${conv}%</b><em>team ${Math.round(teamConv)}%</em></div><div><span>Repeat, no outcome</span><b style="color:${repNo.length ? 'var(--bad)' : 'inherit'}">${repNo.length}</b><em>customers</em></div></div>
+      <div class="isl"><ul>${L.map(([c, t]) => `<li class="${c}">${t}</li>`).join('')}</ul>
+        <div><div class="small muted">Daily visits · last ${spark.length} working days (red = no visit)</div><div class="spark">${spark.map((d, i) => `<i class="${D[d] ? '' : 'z'}" style="height:${D[d] ? Math.max(6, D[d] / mxs * 100) : 8}%;animation-delay:${(i * .008).toFixed(3)}s" title="${dt(d)}: ${D[d] || 0}"></i>`).join('')}</div>
+        ${cps.length ? `<table class="tc cpt" style="margin-top:8px"><thead><tr><th class="l">Channel partners visited</th><th>Visits</th><th>OB this period</th><th>OB before</th><th>Invoiced</th></tr></thead><tbody>${cps.slice(0, 8).map(a => { const up = a[6] > 0 && a[6] >= a[7], dn2 = a[7] > 0 && a[6] < a[7];
+          return `<tr class="${a[6] > 0 ? 'cpy' : 'cpn'}"><td class="l"><span class="cpc">CP</span> ${esc(a[1])}</td><td>${a[3]}</td><td><b>${a[6] > 0 ? '₹' + f1(a[6]) + ' L' : '—'}</b> ${up && a[7] ? '<span style="color:var(--good)">▲</span>' : dn2 ? '<span style="color:var(--bad)">▼</span>' : ''}</td><td>${a[7] > 0 ? '₹' + f1(a[7]) + ' L' : '—'}</td><td>${a[8] > 0 ? '₹' + f1(a[8]) + ' L' : '—'}</td></tr>`; }).join('')}${cps.length > 8 ? `<tr><td colspan="5" class="l muted">+${cps.length - 8} more</td></tr>` : ''}</tbody></table>` : ''}
+        ${reps.length ? `<table class="tc" style="margin-top:8px"><thead><tr><th class="l">Most visited customers</th><th>Visits</th><th class="l">Outcome</th></tr></thead><tbody>${reps.slice(0, 5).map(a => `<tr><td class="l">${cpm.has(nk(a[1])) ? '<span class="cpc">CP</span>' : ''}${esc(a[1])}</td><td>${a[2]}</td><td class="l">${(cpm.get(nk(a[1])) || [])[6] > 0 ? `<span style="color:var(--good);font-weight:700">channel partner · ₹${f1(cpm.get(nk(a[1]))[6])} L orders</span>` : !a[6] && !a[9] ? '<span class="flag">nothing in Zoho</span>' : a[11] ? '<span style="color:var(--good);font-weight:700">won</span>' : a[7] || a[10] ? 'lead / potential after visits' : 'old lead / potential only'}</td></tr>`).join('')}</tbody></table>` : ''}</div></div></div>`; }).join('') +
+    (S.se.length > 4 ? `<div class="note">Insights shown for the first 4 engineers picked.</div>` : '');
 }
 function renderRepeat(E){
   const V = S.V; if (!V) return;
   const names = new Set(E.map(o => nk(o.name))), all = !S.rg.length && !S.se.length, keep = n => all || names.has(nk(n));
+  const cpMap = new Map((V.cp || []).map(a => [nk(a[0]) + '|' + nk(a[1]), a]));
   const rows = V.cust.filter(a => keep(a[0]) && a[2] >= S.rmin && (S.rwhat === 'all' || (S.rwhat === 'none' ? !a[6] && !a[9] : !a[7] && !a[10])))
     .sort((x, y) => y[2] - x[2] || String(y[4]).localeCompare(String(x[4])));
   $('repT').innerHTML = `<thead><tr><th class="l">Engineer</th><th class="l">Customer (Zoho record)</th><th>Visits</th><th>First</th><th>Last</th><th class="l">Visit dates</th><th>Leads (ever / after)</th><th>Potentials (ever / after)</th><th>Won</th><th class="l">Insight</th></tr></thead><tbody>` +
-    rows.slice(0, 400).map(a => { const ins = !a[6] && !a[9] ? `<span class="flag">${a[2]} visits, nothing in Zoho</span>` : !a[7] && !a[10] ? 'old lead / potential only, nothing new since visits' : a[11] ? '<span style="color:#0f7a36;font-weight:700">won</span>' : `lead ${a[8] ? 'created ' + dt(a[8]) : 'exists'}`;
-      return `<tr><td class="l">${esc(a[0])}</td><td class="l"><b>${esc(a[1])}</b></td><td><b>${a[2]}</b></td><td>${dt(a[3])}</td><td>${dt(a[4])}</td><td class="l small muted">${(a[5] || []).map(dt).join(' · ')}</td><td>${a[6]} / ${a[7]}</td><td>${a[9]} / ${a[10]}</td><td>${a[11] || '·'}</td><td class="l">${ins}</td></tr>`; }).join('') +
+    rows.slice(0, 400).map(a => { const cp = cpMap.get(nk(a[0]) + '|' + nk(a[1]));
+      const ins = cp && cp[6] > 0 ? `<span style="color:var(--good);font-weight:700">channel partner · business coming (₹${f1(cp[6])} L)</span>` : !a[6] && !a[9] ? `<span class="flag">${a[2]} visits, nothing in Zoho</span>` : !a[7] && !a[10] ? 'old lead / potential only, nothing new since visits' : a[11] ? '<span style="color:#0f7a36;font-weight:700">won</span>' : `lead ${a[8] ? 'created ' + dt(a[8]) : 'exists'}`;
+      return `<tr class="${cp ? (cp[6] > 0 ? 'cpy' : 'cpn') : ''}"><td class="l">${esc(a[0])}</td><td class="l">${cp ? '<span class="cpc" title="Channel partner (SAP account type: ' + esc(cp[2]) + ')">CP</span>' : ''}<b>${esc(a[1])}</b>${cp ? ` <span class="small" style="color:${cp[6] > 0 ? 'var(--good)' : 'var(--warn)'};font-weight:700">${cp[6] > 0 ? '₹' + f1(cp[6]) + ' L orders this period' : 'no order this period'}</span>` : ''}</td><td><b>${a[2]}</b></td><td>${dt(a[3])}</td><td>${dt(a[4])}</td><td class="l small muted">${(a[5] || []).map(dt).join(' · ')}</td><td>${a[6]} / ${a[7]}</td><td>${a[9]} / ${a[10]}</td><td>${a[11] || '·'}</td><td class="l">${ins}</td></tr>`; }).join('') +
     (rows.length ? '' : `<tr><td colspan="10" class="l muted">No repeat visits for this filter.</td></tr>`) + (rows.length > 400 ? `<tr><td colspan="10" class="l muted">Showing 400 of ${rows.length}.</td></tr>` : '') + '</tbody>';
 }
 function renderLog(E){
@@ -509,8 +862,32 @@ $('sSave').onclick = async () => {
 /* ---------- motion: cards fade in as they scroll into view, KPI numbers count up ---------- */
 const io = 'IntersectionObserver' in window ? new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { threshold:.06 }) : null;
 document.querySelectorAll('.card').forEach(c => io ? io.observe(c) : c.classList.add('in'));
-function countUp(){ document.querySelectorAll('.k .v').forEach(el => { const n = +el.textContent.replace(/[^0-9]/g, ''); if (!n || n > 1e7) return; const t0 = performance.now(), D = 700;
+function countUp(){ document.querySelectorAll('.k .v').forEach(el0 => { const el = el0.querySelector('.cnt') || el0; const n = +el.textContent.replace(/[^0-9]/g, ''); if (!n || n > 1e7) return; const t0 = performance.now(), D = 700;
   (function f(t){ const p = Math.min(1, (t - t0) / D), e = 1 - Math.pow(1 - p, 3); el.textContent = Math.round(n * e).toLocaleString('en-IN'); if (p < 1) requestAnimationFrame(f); })(t0); }); }
+
+/* ---------- theme picker: same 6 themes as Sales Review, remembered in this browser ---------- */
+const THEMES = [['aurora','Aurora Glass','ocean blue + mint (default)','linear-gradient(110deg,#005fa8,#00a3a3)'],
+  ['emerald','Emerald','deep green + teal (THEIOX)','linear-gradient(110deg,#0b6b4f,#16b8a0)'],
+  ['midnight','Midnight','dark mode, cyan accents','linear-gradient(110deg,#0d1422,#13324a)'],
+  ['indigo','Royal Indigo','indigo + violet','linear-gradient(110deg,#3730a3,#7c3aed)'],
+  ['sunset','Sunset','coral + amber','linear-gradient(110deg,#ea580c,#e11d48)'],
+  ['classic','Classic Light','white, slate grey + blue','linear-gradient(110deg,#1f2937,#3b82f6)'],
+  ['pearl','Pearl Sky','light · white + soft sky blue','linear-gradient(110deg,#dbeafe,#a5f3fc)'],
+  ['mint','Mint Breeze','light · white + fresh mint','linear-gradient(110deg,#d1fae5,#99f6e4)'],
+  ['lavender','Lavender Mist','light · white + soft lilac','linear-gradient(110deg,#ede9fe,#f5d0fe)'],
+  ['peach','Peach Cream','light · cream + warm peach','linear-gradient(110deg,#ffedd5,#fecaca)'],
+  ['sand','Sand & Teal','light · warm sand + teal','linear-gradient(110deg,#f5f0e1,#a5f3fc)']];
+const LIGHT = ['pearl', 'mint', 'lavender', 'peach', 'sand'];
+function setTheme(k, save){ if (!THEMES.some(t => t[0] === k)) k = 'aurora';
+  if (k === 'aurora') document.documentElement.removeAttribute('data-th'); else document.documentElement.setAttribute('data-th', k);
+  document.documentElement.classList.toggle('lt', LIGHT.includes(k));
+  $('thSw').style.background = THEMES.find(t => t[0] === k)[3];
+  $('thMenu').innerHTML = THEMES.map((t, i) => (i === 6 ? '<div class="thd">Light themes</div>' : '') + `<button data-k="${t[0]}" class="${t[0] === k ? 'on' : ''}"><i style="background:${t[3]}"></i><span>${t[1]}<small>${t[2]}</small></span></button>`).join('');
+  if (save) { try { localStorage.setItem('lpv-theme', k); } catch (e) {} if (S.D) render(); } }
+$('thBtn').onclick = e => { e.stopPropagation(); $('thMenu').classList.toggle('on'); };
+$('thMenu').onclick = e => { e.stopPropagation(); const b = e.target.closest('button[data-k]'); if (!b) return; setTheme(b.dataset.k, true); $('thMenu').classList.remove('on'); };
+document.addEventListener('click', e => { if (!e.target.closest('.thp')) $('thMenu').classList.remove('on'); });
+(() => { let k = 'aurora'; try { k = localStorage.getItem('lpv-theme') || localStorage.getItem('sr-theme') || 'aurora'; } catch (e) {} setTheme(k, false); })();
 
 /* ---------- wiring ---------- */
 seg('fDays', 'd', v => { S.days = +v; load(); });
@@ -519,8 +896,9 @@ seg('vPer', 'p', v => { S.per = v; render(); });
 seg('rMin', 'n', v => { S.rmin = +v; render(); });
 seg('rWhat', 'w', v => { S.rwhat = v; render(); });
 $('engQ').oninput = e => { S.q = e.target.value.toLowerCase(); renderEng(); };
-$('refreshBtn').onclick = () => { S.V = null; load(); };
-document.addEventListener('keydown', e => { if (e.key === 'Escape') { $('mov').classList.remove('on'); closeS(); closeR(); } });
+$('refreshBtn').onclick = () => { S.V = null; S.VC = {}; load(); };
+S.vr = vpPreset('6m'); drawVP();
+document.addEventListener('keydown', e => { if (e.key === 'Escape') { $('mov').classList.remove('on'); $('lov').classList.remove('on'); closeS(); closeR(); } });
 load();
 })();
 </script>
