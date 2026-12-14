@@ -505,3 +505,46 @@ select jsonb_build_object(
 $$;
 grant execute on function public.hy_data(int) to anon, authenticated;
 notify pgrst, 'reload schema';
+
+
+-- ====================================================================
+-- Part 16G (14-Dec-2026): visit details pop-up (click a visit cell in Visit pattern / a repeat-visit row).
+-- Meetings of one engineer in p_from..p_to, with the outcome for each customer:
+-- leads / potentials in Zoho (matched by name, like the rest of this tab) and SAP orders booked from p_from on.
+create or replace function public.hy_visit_detail(p_owner text, p_from date, p_to date)
+returns jsonb language sql stable security definer set search_path = public as $$
+with m as (
+  select id, (start_at at time zone 'Asia/Kolkata') ts, title, what_name, hy_key(what_name) k
+  from zoho_meetings
+  where owner = p_owner
+    and start_at >= p_from::timestamp at time zone 'Asia/Kolkata'
+    and start_at < (least(p_to, p_from + 92) + 1)::timestamp at time zone 'Asia/Kolkata'),
+ks as (select distinct k from m where k is not null),
+ld as (
+  select x.k, jsonb_agg(jsonb_build_array(l.id, l.full_name, l.lead_status, l.created_time::date,
+           round(coalesce(l.order_value, 0) / 1e5, 2), l.owner_name) order by l.created_time desc) a
+  from (select distinct x.k, l.id from leads_cache l
+        cross join lateral (values (hy_key(l.company)), (hy_key(l.full_name))) x(k)
+        where x.k in (select k from ks)) x
+  join leads_cache l on l.id = x.id group by 1),
+pd as (
+  select x.k, jsonb_agg(jsonb_build_array(p.id, p.deal_name, p.stage, round(coalesce(p.amount, 0) / 1e5, 2),
+           left(p.closing_date, 10), p.created_time::date, p.owner_name) order by p.created_time desc) a
+  from (select distinct x.k, p.id from potentials_cache p
+        cross join lateral (values (hy_key(p.account_name)), (hy_key(p.deal_name))) x(k)
+        where x.k in (select k from ks)) x
+  join potentials_cache p on p.id = x.id group by 1),
+ob as (
+  select hy_key(card_name) k, jsonb_agg(jsonb_build_array(posting_date, round(v / 1e5, 2)) order by posting_date) a
+  from (select card_name, posting_date, sum(doc_total_fc) v from sales_lines
+        where doc_type = 'OB' and posting_date >= p_from
+          and card_name is not null group by 1, 2) s
+  where hy_key(card_name) in (select k from ks) group by 1)
+select jsonb_build_object(
+  'meetings', (select coalesce(jsonb_agg(jsonb_build_array(id, ts, title, what_name, k) order by ts), '[]') from m),
+  'leads', (select coalesce(jsonb_object_agg(k, a), '{}') from ld),
+  'pots',  (select coalesce(jsonb_object_agg(k, a), '{}') from pd),
+  'ob',    (select coalesce(jsonb_object_agg(k, a), '{}') from ob));
+$$;
+grant execute on function public.hy_visit_detail(text, date, date) to anon, authenticated;
+notify pgrst, 'reload schema';

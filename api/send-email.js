@@ -88,11 +88,41 @@ async function reassign(req, res) {
   return res.status(bad.length && !ok.length ? 502 : 200).json({ ok: ok.length, failed: bad.length, errors: bad.slice(0, 5), to: to.full_name });
 }
 
+
+// LPV visit details (14-Dec-2026): contact person, check-in (status / time / city / address), purpose and notes
+// of up to 200 Zoho Meetings, read live from Zoho for the visit pop-up. Read-only.
+async function visitDetail(req, res) {
+  const b = readBody(req);
+  if (!(await canUse(b.token))) return res.status(401).json({ error: 'Please sign in again (this tab is for the PM team).' });
+  const ids = [...new Set((Array.isArray(b.ids) ? b.ids : []).map(String))].filter(x => /^\d{6,25}$/.test(x)).slice(0, 200);
+  if (!ids.length) return res.status(200).json({ rows: [] });
+  const { getZohoAccessToken } = require('../lib/zohoAuth');
+  const ZOHO_API = process.env.ZOHO_API_DOMAIN || 'https://www.zohoapis.com';
+  const tok = await getZohoAccessToken();
+  const F = 'Event_Title,Start_DateTime,End_DateTime,Who_Id,What_Id,Venue,Description,Check_In_Status,Check_In_Time,Check_In_City,Check_In_Address,Check_In_Comment';
+  const rows = [];
+  for (let i = 0; i < ids.length; i += 100) {
+    const r = await fetch(`${ZOHO_API}/crm/v8/Events?ids=${ids.slice(i, i + 100).join(',')}&fields=${F}`, { headers: { Authorization: `Zoho-oauthtoken ${tok}` } });
+    if (r.status === 204) continue;
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) return res.status(502).json({ error: (j && (j.message || j.code)) || ('Zoho ' + r.status) });
+    (j.data || []).forEach(e => rows.push({ id: String(e.id), contact: e.Who_Id ? e.Who_Id.name : null, what: e.What_Id ? e.What_Id.name : null,
+      module: e.$se_module || null, end: e.End_DateTime || null, venue: e.Venue || null, notes: e.Description || null,
+      status: e.Check_In_Status || null, checkin: e.Check_In_Time || null, city: e.Check_In_City || null,
+      address: e.Check_In_Address || null, comment: e.Check_In_Comment || null }));
+  }
+  return res.status(200).json({ rows });
+}
+
 module.exports = async (req, res) => {
   res.setHeader('Cache-Control', 'no-store');
   if (req.query && (req.query.mode === 'hygiene' || req.query.mode === 'senders')) {
     if (req.method !== 'POST') return res.status(405).json({ error: 'POST required' });
     try { return await hygiene(req, res); } catch (e) { return res.status(500).json({ error: e.message }); }
+  }
+  if (req.query && req.query.mode === 'visit-detail') {
+    if (req.method !== 'POST') return res.status(405).json({ error: 'POST required' });
+    try { return await visitDetail(req, res); } catch (e) { return res.status(500).json({ error: e.message }); }
   }
   if (req.query && req.query.mode === 'reassign') {
     if (req.method !== 'POST') return res.status(405).json({ error: 'POST required' });

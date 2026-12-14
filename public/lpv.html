@@ -171,6 +171,20 @@
   .lns .h{font-weight:700;color:var(--ac);margin-top:6px;border-bottom:1px solid var(--li)}.lns .r span:nth-child(n+2),.lns .h span:nth-child(n+2){text-align:right}.lns .r span:first-child{padding-left:10px}
   .warnp{background:#fff4e0;color:#8a5200;border-radius:8px;padding:5px 9px;font-size:12px;margin:4px 0 4px 18px;display:inline-block}
   html[data-th=midnight] .warnp{background:#3a2c12;color:#ffd27a}
+  /* ---------- visit details pop-up ---------- */
+  .hm td[data-vis]{cursor:pointer}.hm td[data-vis]:hover{outline:2px solid var(--ac);outline-offset:-2px}
+  .hm td.l[data-vis]:hover{outline:0;color:var(--ac);text-decoration:underline}
+  .vday{position:sticky;top:0;z-index:2;background:var(--th);color:var(--thc);font-size:11px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;padding:7px 10px;display:flex;justify-content:space-between}
+  .vrow{display:grid;grid-template-columns:62px minmax(0,1.25fr) minmax(0,1fr) minmax(0,1.35fr);gap:12px;padding:9px 10px;border-bottom:1px solid var(--td);animation:up .25s ease both}
+  .vrow:hover{background:var(--hov)}.vrow .tm{font-weight:800;color:var(--ac);font-size:13px}.vrow .tm small{display:block;font-weight:500;color:var(--mu);font-size:10.5px}
+  .vrow .cu b{font-size:13.5px}.vrow .cu .pp{display:inline-block;margin-top:3px;background:var(--hl);color:var(--ac);border-radius:999px;padding:1px 9px;font-size:11px;font-weight:700}
+  .vrow .ci{font-size:12px;line-height:1.5;color:var(--mu)}.vrow .ci b{color:var(--ink);font-weight:600}
+  .ck{display:inline-block;border-radius:999px;padding:1px 8px;font-size:10.5px;font-weight:800}.ck.y{background:#dff7ea;color:#0f7a36}.ck.n{background:#fff1d9;color:#a8650a}
+  html[data-th=midnight] .ck.y{background:#123a26;color:#5ef0a8}html[data-th=midnight] .ck.n{background:#3a2c12;color:#ffd27a}
+  .oc{display:flex;flex-direction:column;gap:4px}.oc a,.oc span.o{display:block;border-radius:8px;padding:4px 9px;font-size:12px;line-height:1.4;text-decoration:none;color:var(--ink);border:1px solid var(--li);background:var(--card)}
+  .oc .g{border-color:#9fdcb6;background:#effaf3}.oc .p{border-color:#c9c2f5;background:#f5f3ff}.oc .l{border-color:#bcd7f5;background:#f0f7ff}.oc .x{border-color:#f3c0c0;background:#fff4f4;color:#b42323;font-weight:700}
+  html[data-th=midnight] .oc .g{background:#12301f;border-color:#1f5a38}html[data-th=midnight] .oc .p{background:#211d40;border-color:#3b3470}html[data-th=midnight] .oc .l{background:#13263d;border-color:#24466c}html[data-th=midnight] .oc .x{background:#3a1a1e;border-color:#6a2a30;color:#ff9b9b}
+  .oc .nw{font-size:10px;font-weight:800;color:#fff;background:#0f7a36;border-radius:5px;padding:0 5px;margin-left:4px}
   /* light motion (14-Dec-2026) – respects "reduce motion" */
   @keyframes up{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
   @keyframes grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
@@ -253,6 +267,21 @@
   <div class="card"><div class="ch"><b>Mail log</b><span>last 180 days · reminders are sent by the PM team from the engineer list</span></div>
     <div class="tw" style="max-height:420px"><table id="logT"></table></div></div>
 </div>
+
+<!-- visit details pop-up (click a visit cell) -->
+<div class="ov" id="vov"><div class="box lbox">
+  <div class="bh"><b id="vT">Visits</b><button class="x" id="vX" aria-label="Close">✕</button></div>
+  <div class="bb" style="gap:8px">
+    <div class="lsum" id="vSum"></div>
+    <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+      <div class="seg" id="vOf"><button data-o="all" class="on">All</button><button data-o="ord">Order received</button><button data-o="pot">Potential</button><button data-o="lead">Lead only</button><button data-o="none">No outcome</button><button data-o="plan">Not checked in</button></div>
+      <input type="search" id="vQ" placeholder="Search customer, contact, purpose, city…" style="flex:1;min-width:220px">
+      <button class="btn" id="vCsv">⬇ Excel (CSV)</button>
+    </div>
+    <div class="tw" style="max-height:62vh" id="vBody"></div>
+    <div class="small muted" id="vNote"></div>
+  </div>
+</div></div>
 
 <!-- lead / potential list pop-up -->
 <div class="ov" id="lov"><div class="box lbox">
@@ -509,6 +538,77 @@ function drawPfn(){ const on = S.pb.length || S.pt.length || S.ps.length;
   const c = $('pfClr'); if (c) c.onclick = () => { S.pb = []; S.pt = []; S.ps = []; prep(); drawPb(); drawPt(); drawPs(); drawPfn(); render(); };
 }
 
+/* ---------- visit details pop-up: day / week / month of one engineer, with check-in, contact, purpose and outcome ---------- */
+const V_ = { d:null, det:{}, of:'all', q:'', name:'', from:'', to:'', cust:null, err:null };
+const purposeOf = (t, w) => { t = String(t || ''); const i = t.lastIndexOf('-'); const suf = i > 0 ? t.slice(i + 1).trim() : '';
+  if (suf && suf.length < 40 && (!w || nk(t.slice(0, i)) === nk(w) || /visit|approach|enquiry|discussion|approval|demo|negotiation|payment|closure|documentation|training|presentation|follow|null/i.test(suf))) return suf === 'null' ? '' : suf;
+  return nk(t) === nk(w) ? '' : t; };
+async function openVisits(name, from, to, cust){
+  Object.assign(V_, { d:null, det:{}, of:'all', q:'', name, from, to, cust:cust || null, err:null }); $('vQ').value = '';
+  [...$('vOf').children].forEach(b => b.classList.toggle('on', b.dataset.o === 'all'));
+  $('vov').classList.add('on'); $('vBody').innerHTML = '<div class="muted" style="padding:20px">Loading visits…</div>'; drawVisitHead();
+  try { V_.d = await rpc('hy_visit_detail', { p_owner:name, p_from:from, p_to:to }); }
+  catch (e) { $('vBody').innerHTML = `<div class="flag" style="padding:20px">Could not load visits — ${esc(e.message)}${/hy_visit_detail|404/.test(e.message) ? ' (run SQL Part 16G)' : ''}</div>`; return; }
+  drawVisits();
+  const ids = vMeet().map(m => m[0]).slice(0, 200);
+  if (ids.length) try {
+    const r = await fetch('/api/send-email?mode=visit-detail', { method:'POST', headers:{ 'Content-Type':'application/json' }, body:JSON.stringify({ token:token(), ids }) });
+    const j = await r.json(); if (!r.ok) throw new Error(j.error || r.status);
+    (j.rows || []).forEach(x => V_.det[x.id] = x); drawVisits();
+  } catch (e) { V_.err = e.message; drawVisits(); }
+}
+const vMeet = () => (V_.d && V_.d.meetings || []).filter(m => !V_.cust || m[4] === V_.cust);
+function outcomeOf(m){ const k = m[4], day = String(m[1]).slice(0, 10), wk = iso(new Date(+new Date(day + 'T00:00') - 7 * DAY));
+  const L = (V_.d.leads || {})[k] || [], P = (V_.d.pots || {})[k] || [], O = ((V_.d.ob || {})[k] || []).filter(o => o[0] >= day);
+  const ob = O.reduce((t, o) => t + (+o[1] || 0), 0), pNew = P.filter(p => p[5] >= wk), lNew = L.filter(l => l[3] >= wk);
+  const won = P.filter(p => /won/i.test(p[2]));
+  const cls = ob > 0 ? 'ord' : P.length ? 'pot' : L.length ? 'lead' : 'none';
+  return { L, P, O, ob, pNew, lNew, won, cls }; }
+function drawVisitHead(){
+  const lab = V_.from === V_.to ? (() => { const d = new Date(V_.from + 'T00:00'); return dt(V_.from) + ' · ' + ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'][d.getDay()]; })() : `${dt(V_.from)} – ${dt(V_.to)}`;
+  $('vT').textContent = `👤 ${V_.name} · ${lab}${V_.cust ? ' · one customer' : ''}`; }
+function drawVisits(){
+  drawVisitHead(); const M = vMeet(), q = V_.q.toLowerCase();
+  const rows = M.map(m => ({ m, o:outcomeOf(m), d:V_.det[m[0]] || {}, pur:purposeOf(m[2], m[3]) }));
+  const st = r => r.d.status ? (/visited|checked/i.test(r.d.status) ? 'y' : 'n') : '';
+  const cnt = { ord:0, pot:0, lead:0, none:0 }; rows.forEach(r => cnt[r.o.cls]++);
+  const ci = rows.filter(r => st(r) === 'y').length, haveDet = rows.some(r => r.d.id), cust = new Set(rows.map(r => r.m[4] || r.m[3])).size;
+  const days = new Set(rows.map(r => String(r.m[1]).slice(0, 10))).size, obT = [...new Map(rows.filter(r => r.o.ob > 0).map(r => [r.m[4], r.o.ob])).values()].reduce((t, v) => t + v, 0);
+  $('vSum').innerHTML = `<div><b>${rows.length}</b>visits${days > 1 ? ' · ' + days + ' days · ' + (rows.length / days).toFixed(1) + '/day' : ''}</div><div><b>${cust}</b>customers</div>
+    <div><b>${haveDet ? Math.round(ci / Math.max(1, rows.length) * 100) + '%' : '…'}</b>checked in on site</div>
+    <div style="background:#effaf3"><b style="color:#0f7a36">${cnt.ord}</b>order received${obT ? ' · ₹' + f1(obT) + ' L' : ''}</div><div style="background:#f5f3ff"><b style="color:#5b3bd6">${cnt.pot}</b>with potential</div>
+    <div style="background:#f0f7ff"><b style="color:#0a5fa8">${cnt.lead}</b>lead only</div><div style="background:#fff4f4"><b style="color:#b42323">${cnt.none}</b>no outcome</div>`;
+  const F = rows.filter(r => V_.of === 'all' || (V_.of === 'plan' ? st(r) === 'n' : r.o.cls === V_.of))
+    .filter(r => !q || [r.m[3], r.m[2], r.pur, r.d.contact, r.d.city, r.d.address, r.d.notes, r.d.comment].some(x => String(x || '').toLowerCase().includes(q)));
+  const byDay = {}; F.forEach(r => (byDay[String(r.m[1]).slice(0, 10)] = byDay[String(r.m[1]).slice(0, 10)] || []).push(r));
+  $('vBody').innerHTML = Object.entries(byDay).map(([d, rs]) => { const dd = new Date(d + 'T00:00');
+    return `<div class="vday"><span>${dt(d)} · ${['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][dd.getDay()]}</span><span>${rs.length} visit${rs.length > 1 ? 's' : ''}</span></div>` + rs.map((r, i) => { const m = r.m, o = r.o, x = r.d, t = String(m[1]).slice(11, 16);
+      const out = [];
+      if (o.ob > 0) out.push(`<span class="o g">🟢 <b>Order booked ₹${f1(o.ob)} L</b> after this visit (${o.O.map(z => dt(z[0])).slice(0, 3).join(', ')}${o.O.length > 3 ? '…' : ''})</span>`);
+      o.P.slice(0, 2).forEach(p => out.push(`<a class="${/won/i.test(p[2]) ? 'g' : 'p'}" target="_blank" rel="noopener" href="${ZOHO}Potentials/${encodeURIComponent(p[0])}">${/won/i.test(p[2]) ? '🏆' : '🟣'} Potential · <b>${esc(p[2])}</b> · ₹${f1(p[3])} L${o.pNew.includes(p) ? '<span class="nw">NEW</span>' : ''}<br><span class="small muted">${esc(p[1])} · created ${dt(p[5])}${p[4] ? ' · closing ' + dt(p[4]) : ''} ↗</span></a>`));
+      if (o.P.length > 2) out.push(`<span class="small muted">+${o.P.length - 2} more potentials</span>`);
+      o.L.slice(0, o.P.length ? 1 : 2).forEach(l => out.push(`<a class="l" target="_blank" rel="noopener" href="${ZOHO}Leads/${encodeURIComponent(l[0])}">🔵 Lead · <b>${esc(l[2] || '—')}</b>${+l[4] ? ' · ₹' + f1(l[4]) + ' L' : ''}${o.lNew.includes(l) ? '<span class="nw">NEW</span>' : ''}<br><span class="small muted">${esc(l[1])} · created ${dt(l[3])} ↗</span></a>`));
+      if (!out.length) out.push(`<span class="o x">🔴 No lead, potential or order in Zoho / SAP for this customer</span>`);
+      return `<div class="vrow" style="animation-delay:${Math.min(i, 20) * 0.02}s"><div class="tm">${t}<small>${x.end ? 'to ' + String(x.end).slice(11, 16) : ''}</small></div>
+        <div class="cu"><b>${esc(m[3] || '(no customer linked)')}</b>${r.pur ? `<br><span class="pp">${esc(r.pur)}</span>` : ''}<div class="small muted" style="margin-top:3px"><a class="z" target="_blank" rel="noopener" href="${ZOHO}Events/${encodeURIComponent(m[0])}">open meeting ↗</a></div></div>
+        <div class="ci">${x.id ? `${x.contact ? '👤 <b>' + esc(x.contact) + '</b><br>' : '<span class="muted">no contact person</span><br>'}${st(r) === 'y' ? `<span class="ck y">✓ Checked in${x.checkin ? ' ' + String(x.checkin).slice(11, 16) : ''}</span>` : `<span class="ck n">${esc(x.status || 'Not checked in')}</span>`} ${x.city ? '📍 ' + esc(x.city) : ''}${x.address ? `<br><span class="small">${esc(x.address)}</span>` : ''}${x.notes || x.comment ? `<br>📝 <b>${esc([x.comment, x.notes].filter(Boolean).join(' · '))}</b>` : ''}` : (V_.err ? '<span class="small muted">details not available</span>' : '<span class="small muted">loading contact / check-in…</span>')}</div>
+        <div class="oc">${out.join('')}</div></div>`; }).join(''); }).join('') || '<div class="muted" style="padding:20px">No visits for this filter.</div>';
+  $('vNote').innerHTML = `Outcome = leads / potentials in Zoho and orders booked in SAP for the same customer (matched by name). <b>NEW</b> = created from 7 days before the visit. Order = SAP order booking on or after the visit date.${V_.err ? ` <span class="flag">Contact / check-in details could not be loaded from Zoho (${esc(V_.err)}).</span>` : ''}`;
+}
+function visitCsv(){ const q = v => `"${String(v ?? '').replace(/"/g, '""')}"`, rows = vMeet().map(m => { const o = outcomeOf(m), x = V_.det[m[0]] || {};
+  return [String(m[1]).slice(0, 10), String(m[1]).slice(11, 16), V_.name, m[3], purposeOf(m[2], m[3]), x.contact, x.status, x.city, x.address, [x.comment, x.notes].filter(Boolean).join(' · '),
+    o.ob > 0 ? 'Order ₹' + f1(o.ob) + ' L' : o.P.length ? 'Potential: ' + o.P[0][2] : o.L.length ? 'Lead: ' + o.L[0][2] : 'No outcome', o.P.length, o.L.length, ZOHO + 'Events/' + m[0]]; });
+  const head = ['Date', 'Time', 'Engineer', 'Customer', 'Purpose', 'Contact person', 'Check-in', 'City', 'Address', 'Notes', 'Outcome', 'Potentials', 'Leads', 'Zoho meeting'];
+  const blob = new Blob(['﻿' + [head, ...rows].map(x => x.map(q).join(',')).join('\r\n')], { type:'text/csv;charset=utf-8' });
+  const u = URL.createObjectURL(blob), el = document.createElement('a'); el.href = u; el.download = `visits-${nk(V_.name).toLowerCase()}-${V_.from}${V_.to !== V_.from ? '-to-' + V_.to : ''}.csv`; document.body.appendChild(el); el.click(); setTimeout(() => { URL.revokeObjectURL(u); el.remove(); }, 500); }
+$('vX').onclick = () => $('vov').classList.remove('on');
+$('vov').onclick = e => { if (e.target.id === 'vov') $('vov').classList.remove('on'); };
+$('vQ').oninput = e => { V_.q = e.target.value; drawVisits(); };
+$('vCsv').onclick = visitCsv;
+seg('vOf', 'o', v => { V_.of = v; drawVisits(); });
+document.addEventListener('click', e => { const c = e.target.closest('[data-vis]'); if (!c) return; e.stopPropagation();
+  const [n, f, t, k] = c.dataset.vis.split('|'); openVisits(n, f, t, k || null); }, true);
+
 /* ---------- lead / potential list pop-up (click any count) ---------- */
 const L_ = { k:'L', spec:null, q:'', sort:'v', dir:-1, bk:null, open:null };
 function popRecs(spec, k){ return Object.values(S.byEng).filter(inScope).filter(o => (!spec.rg || o.rg === spec.rg) && (!spec.eng || nk(o.name) === spec.eng))
@@ -649,6 +749,8 @@ function renderVisits(E){
   else if (per === 'd') { for (let t = new Date(r.from); iso(t) <= r.to; t = new Date(+t + DAY)) cols.push(iso(t)); if (cols.length > 62) { cols = cols.slice(-62); cutD = true; } }
   else { for (let t = new Date(r.from.slice(0, 7) + '-01T00:00'); iso(t).slice(0, 7) <= r.to.slice(0, 7); t.setMonth(t.getMonth() + 1, 1)) cols.push(iso(t).slice(0, 7)); }
   const cs = new Set(cols);
+  const r0 = r, clip = (f, t) => [f < r0.from ? r0.from : f, t > r0.to ? r0.to : t];
+  const rng = c => per === 'd' ? [c, c] : per === 'w' ? clip(c, iso(+new Date(c + 'T00:00') + 6 * DAY)) : clip(c + '-01', iso(new Date(+c.slice(0, 4), +c.slice(5, 7), 0)));
   const M = {}, dow = Array(7).fill(0), days = {}; V.daily.forEach(([n, d, c]) => { if (!keep(n) || d < r.from || d > r.to) return; dow[new Date(d).getDay()] += c; if (!cs.has(key(d))) return; const k = key(d); (M[n] = M[n] || {})[k] = (M[n][k] || 0) + c; (days[n] = days[n] || new Set()).add(d); });
   const rows = Object.entries(M).map(([n, m]) => ({ n, m, t:cols.reduce((s, c) => s + (m[c] || 0), 0) })).sort((a, b) => b.t - a.t);
   const mx = Math.max(1, ...rows.flatMap(r => cols.map(c => r.m[c] || 0)));
@@ -657,7 +759,7 @@ function renderVisits(E){
   const lab = c => per !== 'm' ? (() => { const d = new Date(c + 'T00:00'); return d.getDate() + ' ' + MN[d.getMonth()] + (per === 'd' ? ' ' + 'SMTWTFS'[d.getDay()] : ''); })() : MN[+c.slice(5) - 1] + ' ' + c.slice(2, 4);
   const exp = per === 'w' ? 18 : per === 'd' ? 3 : 78;   // 3 visits a day × working days
   $('hmT').innerHTML = `<thead><tr><th class="l">Engineer</th>${cols.map(c => `<th>${lab(c)}</th>`).join('')}<th>Total</th><th>Per day</th></tr></thead><tbody>` +
-    rows.map(r => { const wdays = cols.length * (per === 'w' ? 6 : per === 'd' ? 6 / 7 : 26); return `<tr><td class="l">${esc(r.n)}</td>${cols.map((c, ci) => `<td style="${col(r.m[c] || 0)};animation-delay:${(ci * 0.015).toFixed(3)}s" title="${esc(r.n)} · ${lab(c)}: ${r.m[c] || 0} visits${(r.m[c] || 0) < exp ? ' (below 3 a day)' : ''}">${r.m[c] || ''}</td>`).join('')}<td class="l" style="text-align:right;font-weight:700">${r.t}</td><td class="l" style="text-align:right;${r.t / wdays < 3 ? 'color:#b42323;' : 'color:#0f7a36;'}font-weight:700">${(r.t / wdays).toFixed(1)}</td></tr>`; }).join('') +
+    rows.map(r => { const wdays = cols.length * (per === 'w' ? 6 : per === 'd' ? 6 / 7 : 26); return `<tr><td class="l" data-vis="${esc(r.n)}|${r0.from}|${r0.to}" title="All visits of ${esc(r.n)} in this period">${esc(r.n)}</td>${cols.map((c, ci) => `<td style="${col(r.m[c] || 0)};animation-delay:${(ci * 0.015).toFixed(3)}s" ${r.m[c] ? `data-vis="${esc(r.n)}|${rng(c).join('|')}"` : ''} title="${esc(r.n)} · ${lab(c)}: ${r.m[c] || 0} visits${(r.m[c] || 0) < exp ? ' (below 3 a day)' : ''}${r.m[c] ? ' · click for customers & outcome' : ''}">${r.m[c] || ''}</td>`).join('')}<td class="l" style="text-align:right;font-weight:700">${r.t}</td><td class="l" style="text-align:right;${r.t / wdays < 3 ? 'color:#b42323;' : 'color:#0f7a36;'}font-weight:700">${(r.t / wdays).toFixed(1)}</td></tr>`; }).join('') +
     (rows.length ? '' : `<tr><td class="l muted">No visits.</td></tr>`) + '</tbody>';
   $('viS').textContent = `${rows.length} engineers · ${r.label} (${vpRange(r)}) · ${per === 'w' ? 'weeks Mon–Sun' : per === 'd' ? (cutD ? 'last 62 days of the period' : 'daily') : 'monthly'} · darker = more visits`;
   const order = [1, 2, 3, 4, 5, 6, 0], dn = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'], dm = Math.max(1, ...dow), tot = dow.reduce((s, x) => s + x, 0);
@@ -719,7 +821,7 @@ function renderInsights(){
         <div><span>No-visit days</span><b>${zero}</b><em>${pct(zero, wd)}% of working days</em></div><div><span>Customers</span><b>${fi(cv[1])}</b><em>${reps.length} visited 2+ times</em></div>
         <div><span>Channel partners</span><b>${cps.length}</b><em>${cpBiz.length} with orders · ₹${f1(cpOb)} L</em></div><div><span>Visit → lead / pot</span><b>${conv}%</b><em>team ${Math.round(teamConv)}%</em></div><div><span>Repeat, no outcome</span><b style="color:${repNo.length ? 'var(--bad)' : 'inherit'}">${repNo.length}</b><em>customers</em></div></div>
       <div class="isl"><ul>${L.map(([c, t]) => `<li class="${c}">${t}</li>`).join('')}</ul>
-        <div><div class="small muted">Daily visits · last ${spark.length} working days (red = no visit)</div><div class="spark">${spark.map((d, i) => `<i class="${D[d] ? '' : 'z'}" style="height:${D[d] ? Math.max(6, D[d] / mxs * 100) : 8}%;animation-delay:${(i * .008).toFixed(3)}s" title="${dt(d)}: ${D[d] || 0}"></i>`).join('')}</div>
+        <div><div class="small muted">Daily visits · last ${spark.length} working days (red = no visit)</div><div class="spark">${spark.map((d, i) => `<i ${D[d] ? `data-vis="${esc(name)}|${d}|${d}"` : ''} class="${D[d] ? '' : 'z'}" style="cursor:${D[d] ? 'pointer' : 'default'};height:${D[d] ? Math.max(6, D[d] / mxs * 100) : 8}%;animation-delay:${(i * .008).toFixed(3)}s" title="${dt(d)}: ${D[d] || 0} visits${D[d] ? ' · click for details' : ''}"></i>`).join('')}</div>
         ${cps.length ? `<table class="tc cpt" style="margin-top:8px"><thead><tr><th class="l">Channel partners visited</th><th>Visits</th><th>OB this period</th><th>OB before</th><th>Invoiced</th></tr></thead><tbody>${cps.slice(0, 8).map(a => { const up = a[6] > 0 && a[6] >= a[7], dn2 = a[7] > 0 && a[6] < a[7];
           return `<tr class="${a[6] > 0 ? 'cpy' : 'cpn'}"><td class="l"><span class="cpc">CP</span> ${esc(a[1])}</td><td>${a[3]}</td><td><b>${a[6] > 0 ? '₹' + f1(a[6]) + ' L' : '—'}</b> ${up && a[7] ? '<span style="color:var(--good)">▲</span>' : dn2 ? '<span style="color:var(--bad)">▼</span>' : ''}</td><td>${a[7] > 0 ? '₹' + f1(a[7]) + ' L' : '—'}</td><td>${a[8] > 0 ? '₹' + f1(a[8]) + ' L' : '—'}</td></tr>`; }).join('')}${cps.length > 8 ? `<tr><td colspan="5" class="l muted">+${cps.length - 8} more</td></tr>` : ''}</tbody></table>` : ''}
         ${reps.length ? `<table class="tc" style="margin-top:8px"><thead><tr><th class="l">Most visited customers</th><th>Visits</th><th class="l">Outcome</th></tr></thead><tbody>${reps.slice(0, 5).map(a => `<tr><td class="l">${cpm.has(nk(a[1])) ? '<span class="cpc">CP</span>' : ''}${esc(a[1])}</td><td>${a[2]}</td><td class="l">${(cpm.get(nk(a[1])) || [])[6] > 0 ? `<span style="color:var(--good);font-weight:700">channel partner · ₹${f1(cpm.get(nk(a[1]))[6])} L orders</span>` : !a[6] && !a[9] ? '<span class="flag">nothing in Zoho</span>' : a[11] ? '<span style="color:var(--good);font-weight:700">won</span>' : a[7] || a[10] ? 'lead / potential after visits' : 'old lead / potential only'}</td></tr>`).join('')}</tbody></table>` : ''}</div></div></div>`; }).join('') +
@@ -734,7 +836,7 @@ function renderRepeat(E){
   $('repT').innerHTML = `<thead><tr><th class="l">Engineer</th><th class="l">Customer (Zoho record)</th><th>Visits</th><th>First</th><th>Last</th><th class="l">Visit dates</th><th>Leads (ever / after)</th><th>Potentials (ever / after)</th><th>Won</th><th class="l">Insight</th></tr></thead><tbody>` +
     rows.slice(0, 400).map(a => { const cp = cpMap.get(nk(a[0]) + '|' + nk(a[1]));
       const ins = cp && cp[6] > 0 ? `<span style="color:var(--good);font-weight:700">channel partner · business coming (₹${f1(cp[6])} L)</span>` : !a[6] && !a[9] ? `<span class="flag">${a[2]} visits, nothing in Zoho</span>` : !a[7] && !a[10] ? 'old lead / potential only, nothing new since visits' : a[11] ? '<span style="color:#0f7a36;font-weight:700">won</span>' : `lead ${a[8] ? 'created ' + dt(a[8]) : 'exists'}`;
-      return `<tr class="${cp ? (cp[6] > 0 ? 'cpy' : 'cpn') : ''}"><td class="l">${esc(a[0])}</td><td class="l">${cp ? '<span class="cpc" title="Channel partner (SAP account type: ' + esc(cp[2]) + ')">CP</span>' : ''}<b>${esc(a[1])}</b>${cp ? ` <span class="small" style="color:${cp[6] > 0 ? 'var(--good)' : 'var(--warn)'};font-weight:700">${cp[6] > 0 ? '₹' + f1(cp[6]) + ' L orders this period' : 'no order this period'}</span>` : ''}</td><td><b>${a[2]}</b></td><td>${dt(a[3])}</td><td>${dt(a[4])}</td><td class="l small muted">${(a[5] || []).map(dt).join(' · ')}</td><td>${a[6]} / ${a[7]}</td><td>${a[9]} / ${a[10]}</td><td>${a[11] || '·'}</td><td class="l">${ins}</td></tr>`; }).join('') +
+      return `<tr class="${cp ? (cp[6] > 0 ? 'cpy' : 'cpn') : ''}" data-vis="${esc(a[0])}|${(S.vr || vpPreset('6m')).from}|${(S.vr || vpPreset('6m')).to}|${nk(a[1])}" style="cursor:pointer" title="Click for each visit to this customer: date, contact, check-in and outcome"><td class="l">${esc(a[0])}</td><td class="l">${cp ? '<span class="cpc" title="Channel partner (SAP account type: ' + esc(cp[2]) + ')">CP</span>' : ''}<b>${esc(a[1])}</b>${cp ? ` <span class="small" style="color:${cp[6] > 0 ? 'var(--good)' : 'var(--warn)'};font-weight:700">${cp[6] > 0 ? '₹' + f1(cp[6]) + ' L orders this period' : 'no order this period'}</span>` : ''}</td><td><b>${a[2]}</b></td><td>${dt(a[3])}</td><td>${dt(a[4])}</td><td class="l small muted">${(a[5] || []).map(dt).join(' · ')}</td><td>${a[6]} / ${a[7]}</td><td>${a[9]} / ${a[10]}</td><td>${a[11] || '·'}</td><td class="l">${ins}</td></tr>`; }).join('') +
     (rows.length ? '' : `<tr><td colspan="10" class="l muted">No repeat visits for this filter.</td></tr>`) + (rows.length > 400 ? `<tr><td colspan="10" class="l muted">Showing 400 of ${rows.length}.</td></tr>` : '') + '</tbody>';
 }
 function renderLog(E){
