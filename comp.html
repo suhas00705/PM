@@ -179,7 +179,7 @@ td .src{display:block;font-size:11px;color:var(--mut);margin-top:2px}
       <label title="Brand-by-brand comparison – usually NOT sent to consultants"><input type="checkbox" id="rxIann"> Annexure: comparison with other brands</label></div>
     <div class="rxk" id="rxK"></div>
   </div>
-  <div class="rxf"><p class="note">★ = key requirement where Elmeasure leads the compared brands — keep these in the tender so equivalents must comply. Untick any clause you don't want.</p><button class="btn pri" id="rxGo">⬇ Download prescription PDF</button></div>
+  <div class="rxf"><p class="note">★ / green rows = key requirement where Elmeasure leads the compared brands — keep these in the tender so equivalents must comply. Untick any clause you don't want.</p><button class="btn pri" id="rxGo">⬇ Download prescription PDF</button></div>
 </div></div>
 <div class="toast" id="toast"></div>
 <script>
@@ -413,8 +413,8 @@ function rxOpen() {
   try { const m = JSON.parse(localStorage.getItem('rxMe') || '{}'); if (m.by) $('rxBy').value = m.by; if (m.mail) $('rxMail').value = m.mail; } catch (e) {}
   rxDraw(); $('rxo').classList.add('on'); }
 function rxDraw() { if (fam().byRating) { S.A = +$('rxVar').value; }
-  const R = rxRows(); $('rxK').innerHTML = `<table><thead><tr><th style="width:30px"><input type="checkbox" id="rxAll" checked></th><th>Parameter</th><th>Elmeasure value (goes in the spec)</th><th>Edge</th></tr></thead><tbody>` +
-    R.map((r, i) => `<tr class="${r.key ? 'key' : ''}"><td><input type="checkbox" class="rxc1" data-i="${i}" checked></td><td><b>${esc(r.p[1])}</b><br><small style="color:#7c93b8">${esc(r.p[2])}</small></td><td>${esc(r.ov.t)}</td><td>${r.key ? `<span class="st">★ leads ${r.win}/${r.of}</span>` : '<span style="color:#9aa8bd">—</span>'}</td></tr>`).join('') + '</tbody></table>';
+  const R = rxRows(); $('rxK').innerHTML = `<table><thead><tr><th style="width:30px"><input type="checkbox" id="rxAll" checked></th><th>Parameter</th><th>Elmeasure value (goes in the spec)</th></tr></thead><tbody>` +
+    R.map((r, i) => `<tr class="${r.key ? 'key' : ''}"><td><input type="checkbox" class="rxc1" data-i="${i}" checked></td><td><b>${r.key ? '<span class="st">★</span> ' : ''}${esc(r.p[1])}</b><br><small style="color:#7c93b8">${esc(r.p[2])}</small></td><td>${esc(r.ov.t)}</td></tr>`).join('') + '</tbody></table>';
   $('rxAll').onchange = e => document.querySelectorAll('.rxc1').forEach(c => c.checked = e.target.checked); }
 async function rxBuild() {
   if (!window.jspdf) { toast('PDF library did not load – check the connection'); return; }
@@ -473,8 +473,8 @@ async function rxBuild() {
       styles:{ fontSize:8, cellPadding:2, minCellHeight:8 }, columnStyles:{ 0:{ cellWidth:11 }, 1:{ cellWidth:44, fontStyle:'bold' }, 2:{ cellWidth:52 }, 4:{ cellWidth:22 } } });
     para('* Key requirement', 8); }
   if (inc('rxIwhy')) { const K = R.filter(r => r.key); if (K.length) { sec(++n, 'Why specify this - value to the project');
-    tbl({ head:[['Feature', 'What the project gets', 'Availability']], body:K.map(r => [T(r.p[1]), T(r.ov.t), T(r.of ? `Not matched by ${r.win} of ${r.of} comparable brands checked` : 'Standard in Elmeasure')]),
-      headStyles:{ fillColor:GREEN, textColor:255, fontStyle:'bold' }, columnStyles:{ 0:{ cellWidth:50, fontStyle:'bold' }, 2:{ cellWidth:48, textColor:GREEN } } }); } }
+    tbl({ head:[['Feature', 'What the project gets']], body:K.map(r => [T(r.p[1]), T(r.ov.t)]),
+      headStyles:{ fillColor:GREEN, textColor:255, fontStyle:'bold' }, bodyStyles:{ fillColor:[233, 248, 241] }, alternateRowStyles:{ fillColor:[233, 248, 241] }, columnStyles:{ 0:{ cellWidth:60, fontStyle:'bold', textColor:GREEN } } }); } }
   if (inc('rxIdocs')) { const used = new Set(); Object.values(o.v).forEach(v => { if (!v) return; if (v.bands) v.bands.forEach(b => b[2].s && used.add(b[2].s)); else if (v.s) used.add(v.s); });
     const L = [...used].filter(k => !/^EL_(CMP|ACCL|PL)$/.test(k)).map(k => D.src[k]).filter(s => s && s.u && /^https?:/.test(s.u)); if (L.length) { sec(++n, 'Reference documents');
       tbl({ head:[['Document', 'Link']], body:L.map(s => [T(s.t), T(s.u)]), styles:{ fontSize:7.8, cellPadding:2 }, columnStyles:{ 0:{ cellWidth:70 }, 1:{ textColor:BLUE } } }); } }
