@@ -188,9 +188,16 @@ module.exports = async (req, res) => {
     const engineersWritten = await supabaseLeads.upsertEngineers(engineers);
     await supabaseLeads.pruneEngineers(engineers.map(e => e.id));
 
+    // 14-Dec-2026: Zoho users + emails for Lead-Potential's-Visits Analytics (table zoho_users, SQL Part 16A); never fails the sync
+    let usersSynced = null, usersError = null;
+    try { const users = await zohoAuth.fetchActiveUsers();
+      if (users.length) { await require('../lib/appAuth').sb('zoho_users?on_conflict=id', { method: 'POST', headers: { Prefer: 'resolution=merge-duplicates,return=minimal' }, body: JSON.stringify(users) }); usersSynced = users.length; } }
+    catch (e) { usersError = String(e.message || e).slice(0, 200); }
+
     const response = {
       synced: leadsWritten,
       engineersSynced: engineersWritten,
+      usersSynced,
       totalFetched: leads.length,
       syncedAt: new Date().toISOString(),
       mode,
@@ -198,6 +205,7 @@ module.exports = async (req, res) => {
       deletedRemoved,
     };
     if (removeError) response.removeError = removeError;
+    if (usersError) response.usersError = usersError;
 
     if (mode === 'incremental') {
       response.windowHours = parseInt(req.query?.window || '48', 10);

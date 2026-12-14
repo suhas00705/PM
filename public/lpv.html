@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script src="/pm-cache.js?v=1"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lead-Potential's-Visits Analytics</title>
+<!-- 14-Dec-2026 · Lead-Potential's-Visits Analytics (tab key lpv). Data: hy_data / hy_visits (supabase/lpv_analytics.sql, Part 16).
+     Mails: /api/send-email?mode=hygiene (Resend), log in hy_mail_log. Engineer emails: zoho_users (synced by /api/sync-leads). -->
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  :root{--ink:#13294b;--mu:#5b6f93;--li:#e3e9f3;--bg:#eef2f8;--ac:#0a6fa8;--g1:#005fa8;--g2:#00a3a3;--good:#0f7a36;--bad:#c62828;--warn:#b45309}
+  body{font-family:Inter,'Segoe UI',system-ui,sans-serif;background:var(--bg);color:var(--ink);font-size:13.5px;-webkit-font-smoothing:antialiased}
+  .wrap{padding:16px 18px 50px;max-width:1560px;margin:0 auto}
+  .top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;background:linear-gradient(110deg,var(--g1),#0089b8 55%,var(--g2));color:#fff;border-radius:16px;padding:14px 18px;box-shadow:0 10px 26px rgba(0,95,168,.18)}
+  .top h1{font-size:20px;font-weight:800}.top .s{font-size:12.5px;opacity:.9;margin-top:2px}
+  .top .r{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  .btnw{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.45);color:#fff;border-radius:10px;padding:7px 13px;font:600 13px inherit;cursor:pointer;font-family:inherit}
+  .btnw:hover{background:rgba(255,255,255,.26)}
+  .fl{display:flex;gap:10px 22px;align-items:flex-end;flex-wrap:wrap;background:#fff;border:1px solid var(--li);border-radius:14px;padding:10px 16px 12px;margin:14px 0}
+  .fg{display:flex;flex-direction:column;gap:5px}.fg>label{font-size:10px;text-transform:uppercase;letter-spacing:.08em;color:#8090ab;font-weight:700;padding-left:3px}
+  .seg{display:inline-flex;background:#f2f5fa;border:1px solid #e3e9f2;border-radius:10px;padding:3px;gap:2px;flex-wrap:wrap}
+  .seg button{border:0;background:none;padding:6px 12px;border-radius:7px;font:500 12.5px Inter,sans-serif;color:#3d4f6e;cursor:pointer}
+  .seg button.on{background:linear-gradient(110deg,var(--g1),#0089b8 55%,var(--g2));color:#fff;font-weight:600;box-shadow:0 2px 6px rgba(0,95,168,.25)}
+  select,input[type=text],input[type=email],input[type=search],textarea{font:500 13px Inter,sans-serif;color:var(--ink);border:1px solid #d6dfec;border-radius:9px;padding:7px 10px;background:#fff;outline:none}
+  select:focus,input:focus,textarea:focus{border-color:#0089b8;box-shadow:0 0 0 3px rgba(0,137,184,.15)}
+  .ms{position:relative}.ms>button{min-width:220px;text-align:left;border:1px solid #d6dfec;background:#fff;border-radius:9px;padding:7px 28px 7px 10px;font:500 13px Inter,sans-serif;color:var(--ink);cursor:pointer;position:relative}
+  .ms>button:after{content:'▾';position:absolute;right:10px;color:#7c93b8}
+  .ms .pan{display:none;position:absolute;z-index:30;top:calc(100% + 6px);left:0;background:#fff;border-radius:12px;box-shadow:0 14px 34px rgba(10,40,80,.22);padding:8px;min-width:260px;max-height:360px;overflow:auto}
+  .ms.open .pan{display:block}.ms .pan label{display:flex;gap:8px;align-items:center;padding:5px 6px;border-radius:7px;cursor:pointer;font-size:13px}.ms .pan label:hover{background:#f2f6fc}
+  .ms .pan input[type=search]{width:100%;margin-bottom:6px}.ms .acts{display:flex;gap:6px;margin-bottom:6px}.ms .acts button{border:1px solid #d6dfec;background:#f7f9fd;border-radius:7px;padding:3px 9px;font:600 11.5px Inter,sans-serif;color:#3b5384;cursor:pointer}
+  .kpis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
+  @media(max-width:1200px){.kpis{grid-template-columns:repeat(3,minmax(0,1fr))}}
+  .k{background:linear-gradient(150deg,#06416e,#0a6a8f);color:#e6f6ff;border-radius:14px;padding:13px 15px;cursor:pointer;transition:transform .15s}.k:hover{transform:translateY(-2px)}
+  .k .l{font-size:10.5px;text-transform:uppercase;letter-spacing:.06em;color:#9fd8ff;font-weight:700}
+  .k .v{font-size:26px;font-weight:800;color:#fff;margin-top:4px}.k .v small{font-size:12px;font-weight:600;color:#bfe3ff;margin-left:4px}
+  .k .x{font-size:11.5px;color:#cfe6ff;margin-top:3px;line-height:1.45}.k .x b{color:#fff}.k .bad{color:#ffb3b3}.k .ok{color:#5ff5dc}
+  .card{background:#fff;border:1px solid var(--li);border-radius:14px;margin-top:14px;overflow:hidden}
+  .ch{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:11px 16px;background:linear-gradient(110deg,var(--g1),#0089b8 55%,var(--g2));color:#fff}
+  .ch b{font-size:14.5px;font-weight:700}.ch span{font-size:12px;opacity:.9}
+  .cb{padding:12px 16px}
+  .grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+  @media(max-width:1100px){.grid2{grid-template-columns:1fr}}
+  table{border-collapse:collapse;width:100%;font-size:13px}
+  th{background:#f3f6fb;color:#4c628a;font-size:10.5px;letter-spacing:.05em;text-transform:uppercase;font-weight:700;text-align:right;padding:8px 10px;white-space:nowrap;position:sticky;top:0;z-index:1}
+  td{padding:7px 10px;border-bottom:1px solid #eef2f7;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+  th.l,td.l{text-align:left}
+  tbody tr:hover td{background:#f8fbff}
+  .tw{overflow:auto;max-height:560px}
+  .chip{display:inline-block;border-radius:999px;padding:2px 9px;font-size:11px;font-weight:700;white-space:nowrap}
+  .c-no{background:#fff1d9;color:#a8650a}.c-wait{background:#e5f1ff;color:#0a5fa8}.c-due{background:#ffe3e6;color:#b42323}.c-ok{background:#dff7f2;color:#0a7d72}.c-na{background:#eef1f6;color:#6b7c99}
+  .btn{border:1px solid #0a6fa8;background:#fff;color:#0a6fa8;border-radius:8px;padding:5px 11px;font:600 12px Inter,sans-serif;cursor:pointer;white-space:nowrap}
+  .btn.p{background:linear-gradient(110deg,var(--g1),#0089b8 55%,var(--g2));color:#fff;border-color:transparent}
+  .btn.r{border-color:#c62828;color:#c62828}.btn:disabled{opacity:.5;cursor:not-allowed}
+  .age{display:inline-block;min-width:34px;text-align:center;border-radius:6px;padding:1px 6px;font-weight:700;font-size:12px}
+  .a1{background:#fff7e0;color:#946200}.a2{background:#ffe9d2;color:#a84f00}.a3{background:#ffdcdc;color:#b42323}.a4{background:#f6c9c9;color:#8f1515}.a0{color:#c3ccdb}
+  .rgn{cursor:pointer}.rgn.on td{background:#e9f4ff!important}
+  .eng td.l b{font-weight:700}.eng.open td{background:#f7faff}
+  .det td{background:#fbfcfe;text-align:left;white-space:normal;padding:10px 16px 14px 38px}
+  .det .dtab{display:flex;gap:6px;margin-bottom:8px}
+  .det table th{background:#eef3f9}
+  a.z{color:#0a6fa8;text-decoration:none;font-weight:600}a.z:hover{text-decoration:underline}
+  .muted{color:#8a9bb8}.small{font-size:11.5px}
+  .note{font-size:12px;color:#5b6f93;line-height:1.55;padding:8px 16px 12px}
+  .hm td{padding:0;border:2px solid #fff;text-align:center;font-size:11.5px;font-weight:700;min-width:44px;height:30px}
+  .hm td.l{padding:0 10px;font-weight:600;border:0;border-bottom:1px solid #eef2f7;text-align:left}
+  .hm th{position:sticky}
+  .dow{display:flex;align-items:flex-end;gap:10px;height:150px;padding:10px 6px 0}
+  .dow div{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;font-size:11.5px;color:var(--mu)}
+  .dow i{display:block;width:100%;max-width:44px;border-radius:6px 6px 0 0;background:linear-gradient(180deg,#2ee6c9,#0089b8)}
+  .dow b{color:var(--ink);font-size:12px;margin-bottom:3px}
+  .flag{color:#b42323;font-weight:700}
+  .bar{height:8px;border-radius:5px;background:#e9eef6;overflow:hidden;min-width:60px;flex:1}.bar i{display:block;height:100%;background:linear-gradient(90deg,#00a3a3,#2ee6c9)}
+  /* mail composer */
+  .ov{position:fixed;inset:0;background:rgba(10,30,60,.45);display:none;align-items:flex-start;justify-content:center;z-index:100;padding:30px 16px;overflow:auto}
+  .ov.on{display:flex}
+  .box{background:#fff;border-radius:16px;width:min(1050px,100%);box-shadow:0 24px 60px rgba(0,0,0,.3);overflow:hidden}
+  .box .bh{display:flex;justify-content:space-between;align-items:center;padding:13px 18px;background:linear-gradient(110deg,var(--g1),#0089b8 55%,var(--g2));color:#fff}
+  .box .bh b{font-size:15px}.box .x{border:0;background:none;color:#fff;font-size:20px;cursor:pointer}
+  .box .bb{padding:14px 18px;display:grid;gap:10px}
+  .frow{display:grid;grid-template-columns:110px 1fr;gap:10px;align-items:center}.frow>span{font-size:12px;font-weight:700;color:#5b6f93;text-transform:uppercase;letter-spacing:.05em}
+  .frow input,.frow select,.frow textarea{width:100%}
+  .prev{border:1px solid var(--li);border-radius:10px;max-height:380px;overflow:auto;padding:12px;background:#fbfcfe}
+  .bf{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 18px;border-top:1px solid var(--li);background:#f8fafd;flex-wrap:wrap}
+  .msg{font-size:12.5px}.msg.e{color:#b42323}.msg.o{color:#0f7a36}
+  .loading{position:fixed;inset:0;background:rgba(238,242,248,.6);display:none;align-items:center;justify-content:center;z-index:150;font-weight:700;color:#3d4f6e}.loading.on{display:flex}
+  .err{background:#ffe3e6;color:#b42323;border-radius:10px;padding:10px 14px;margin-top:12px;display:none}
+  .sendr td input{width:100%}
+  /* light motion (14-Dec-2026) – respects "reduce motion" */
+  @keyframes up{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+  @keyframes grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+  @keyframes rise{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+  @keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(198,40,40,.35)}50%{box-shadow:0 0 0 5px rgba(198,40,40,0)}}
+  @keyframes pop{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:none}}
+  @keyframes shine{from{background-position:-200% 0}to{background-position:200% 0}}
+  .k{animation:up .5s cubic-bezier(.2,.8,.2,1) both}.k:nth-child(2){animation-delay:.06s}.k:nth-child(3){animation-delay:.12s}.k:nth-child(4){animation-delay:.18s}.k:nth-child(5){animation-delay:.24s}
+  .k{position:relative;overflow:hidden}.k:after{content:'';position:absolute;inset:0;background:linear-gradient(110deg,transparent 30%,rgba(255,255,255,.12) 50%,transparent 70%);background-size:200% 100%;animation:shine 3.5s ease-in-out infinite;pointer-events:none}
+  .card{opacity:0;transform:translateY(14px);transition:opacity .5s ease,transform .5s cubic-bezier(.2,.8,.2,1)}.card.in{opacity:1;transform:none}
+  .bar i{transform-origin:left;animation:grow .8s cubic-bezier(.2,.8,.2,1) both}
+  .dow i{transform-origin:bottom;animation:rise .7s cubic-bezier(.2,.8,.2,1) both}
+  .hm td[style]{animation:pop .35s ease both}
+  .chip.c-due{animation:pulse 1.8s ease-in-out infinite}
+  tbody tr{transition:background .15s}
+  .det td{animation:up .3s ease both}
+  .ov.on .box{animation:up .3s cubic-bezier(.2,.8,.2,1) both}
+  .btn{transition:transform .12s,box-shadow .15s}.btn:hover:not(:disabled){transform:translateY(-1px);box-shadow:0 3px 10px rgba(0,95,168,.18)}
+  @media (prefers-reduced-motion:reduce){*,*:after{animation:none!important;transition:none!important}.card{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div><h1>Lead-Potential's-Visits Analytics</h1><div class="s" id="sub">Zoho clean-up: leads with no update, potentials left open, and how visits turn into leads</div></div>
+    <div class="r"><span class="s" id="asof"></span><button class="btnw" id="sendersBtn" title="PM mail IDs used as sender">✉ Sender IDs</button><button class="btnw" id="refreshBtn" title="Fetch the latest data">⟳ Refresh</button></div>
+  </div>
+  <div class="err" id="err"></div>
+
+  <div class="fl">
+    <div class="fg"><label>Region</label><div class="ms" id="fRg"></div></div>
+    <div class="fg"><label>Sales engineer</label><div class="ms" id="fSe"></div></div>
+    <div class="fg"><label>Lead not updated for</label><div class="seg" id="fDays"><button data-d="30" class="on">30+ days</button><button data-d="60">60+</button><button data-d="90">90+</button><button data-d="180">180+</button></div></div>
+    <div class="fg"><label>Show engineers</label><div class="seg" id="fShow"><button data-s="all" class="on">All</button><button data-s="due">Reminder due</button><button data-s="no">Not mailed</button><button data-s="wait">Waiting</button></div></div>
+  </div>
+
+  <div class="kpis" id="kpis"></div>
+
+  <div class="card"><div class="ch"><b>Region view</b><span>click a region to filter everything below · ₹ in lakh</span></div>
+    <div class="tw" style="max-height:420px"><table id="rgT"></table></div></div>
+
+  <div class="card"><div class="ch"><b>Engineer clean-up list</b><span id="engS"></span></div>
+    <div class="cb" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding-bottom:4px">
+      <input type="search" id="engQ" placeholder="Search engineer…" style="width:220px">
+      <button class="btn p" id="bulkBtn" disabled>✉ Mail selected (0)</button>
+      <span class="small muted">Status: <span class="chip c-no">Not mailed</span> <span class="chip c-wait">Mailed · waiting</span> <span class="chip c-due">Reminder due</span> (7+ days, still pending) <span class="chip c-ok">Clean</span></span>
+    </div>
+    <div class="tw" style="max-height:640px"><table id="engT"></table></div>
+    <div class="note">Leads counted: status Not Contacted / No Response / Whatsapp / Contacted / Contact in Future / On Hold / Qualified / Handover, created in the last 2 years, with no change in Zoho for the selected days. Potentials counted: still open (not won / lost / closed) with a closing date in a past month, or no closing date and older than 30 days. Click an engineer for the list with Zoho links.</div>
+  </div>
+
+  <div class="card"><div class="ch"><b>Visit pattern</b><span id="viS"></span></div>
+    <div class="cb" style="display:flex;gap:14px;align-items:center;flex-wrap:wrap;padding-bottom:0">
+      <div class="seg" id="vPer"><button data-p="w" class="on">Weekly</button><button data-p="m">Monthly</button></div>
+      <span class="small muted">Visits = Zoho Meetings by start date · cell = visits in that week / month · last 6 months</span>
+    </div>
+    <div class="cb"><div class="tw" style="max-height:520px"><table class="hm" id="hmT"></table></div></div>
+    <div class="grid2 cb" style="padding-top:0">
+      <div><div style="font-weight:700;margin-bottom:4px">Day-of-week pattern <span class="small muted" id="dowS"></span></div><div class="dow" id="dow"></div></div>
+      <div><div style="font-weight:700;margin-bottom:6px">Visit → lead / potential, by engineer</div><div class="tw" style="max-height:300px"><table id="convT"></table></div></div>
+    </div>
+  </div>
+
+  <div class="card"><div class="ch"><b>Repeat visits with no outcome</b><span>same customer visited again and again, but no lead or potential in Zoho</span></div>
+    <div class="cb" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding-bottom:4px">
+      <div class="seg" id="rMin"><button data-n="2" class="on">2+ visits</button><button data-n="3">3+ visits</button><button data-n="5">5+ visits</button></div>
+      <div class="seg" id="rWhat"><button data-w="none" class="on">No lead, no potential</button><button data-w="nolead">No new lead after visits</button><button data-w="all">All repeat visits</button></div>
+    </div>
+    <div class="tw" style="max-height:520px"><table id="repT"></table></div>
+    <div class="note">Customer = the record the meeting is linked to in Zoho (account, potential or lead), matched to leads and potentials by name. "After visits" = created from 7 days before the first visit onwards. Meetings not linked to any record cannot be matched.</div>
+  </div>
+
+  <div class="card"><div class="ch"><b>Mail log</b><span>last 180 days · reminders are sent by the PM team from the engineer list</span></div>
+    <div class="tw" style="max-height:420px"><table id="logT"></table></div></div>
+</div>
+
+<!-- mail composer -->
+<div class="ov" id="mov"><div class="box">
+  <div class="bh"><b id="mT">Mail</b><button class="x" id="mX" aria-label="Close">✕</button></div>
+  <div class="bb">
+    <div class="frow"><span>From</span><select id="mFrom"></select></div>
+    <div class="frow"><span>To</span><input type="email" id="mTo" placeholder="engineer@elmeasure.com"></div>
+    <div class="frow"><span>CC</span><input type="text" id="mCc" placeholder="optional, comma separated (the sender is always copied)"></div>
+    <div class="frow"><span>Subject</span><input type="text" id="mSub"></div>
+    <div class="frow"><span>Include</span><div style="display:flex;gap:16px;align-items:center"><label><input type="checkbox" id="mL" checked> Leads (<b id="mLn">0</b>)</label><label><input type="checkbox" id="mP" checked> Potentials (<b id="mPn">0</b>)</label><span class="small muted" id="mRound"></span></div></div>
+    <div class="frow"><span>Message</span><textarea id="mMsg" rows="4"></textarea></div>
+    <div class="prev" id="mPrev"></div>
+  </div>
+  <div class="bf"><span class="msg" id="mMsgS"></span><div style="display:flex;gap:8px"><button class="btn" id="mCancel">Cancel</button><button class="btn p" id="mSend">Send mail</button></div></div>
+</div></div>
+
+<!-- senders -->
+<div class="ov" id="sov"><div class="box" style="width:min(720px,100%)">
+  <div class="bh"><b>PM sender IDs</b><button class="x" id="sX" aria-label="Close">✕</button></div>
+  <div class="bb"><div class="small muted">These appear in the "From" list. The sender is always copied on the mail and replies go to them.</div>
+    <table class="sendr"><thead><tr><th class="l">Name</th><th class="l">Email</th><th class="l">Product basket</th><th>Active</th></tr></thead><tbody id="sBody"></tbody></table>
+    <div><button class="btn" id="sAdd">+ Add PM</button></div></div>
+  <div class="bf"><span class="msg" id="sMsg"></span><div style="display:flex;gap:8px"><button class="btn" id="sCancel">Cancel</button><button class="btn p" id="sSave">Save</button></div></div>
+</div></div>
+<div class="loading" id="loading">Loading…</div>
+
+<script>
+(function(){
+'use strict';
+const SUPA = 'https://xfdfbrfudsaxqgpsdboa.supabase.co/rest/v1';
+const KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InhmZGZicmZ1ZHNheHFncHNkYm9hIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODE3OTA1MzgsImV4cCI6MjA5NzM2NjUzOH0.sfUC5Mn_d7-FGkvQHyD01kdGM81TjG4VWzXoFv43n94';
+const ZOHO = 'https://crm.zoho.com/crm/org286180109/tab/';
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
+const nk = s => String(s || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+const f1 = v => (Math.round((+v || 0) * 10) / 10).toLocaleString('en-IN', { minimumFractionDigits:1, maximumFractionDigits:1 });
+const fi = v => Math.round(+v || 0).toLocaleString('en-IN');
+const dt = d => d ? new Date(d).toLocaleDateString('en-IN', { day:'2-digit', month:'short', year:'2-digit' }) : '—';
+const DAY = 864e5, today = new Date(); today.setHours(0, 0, 0, 0);
+const ago = d => d ? Math.floor((today - new Date(d)) / DAY) : null;
+async function rpc(fn, body){ const r = await fetch(`${SUPA}/rpc/${fn}`, { method:'POST', headers:{ apikey:KEY, Authorization:'Bearer ' + KEY, 'Content-Type':'application/json' }, body:JSON.stringify(body) });
+  if (!r.ok) throw new Error(`${fn}: ${r.status} ${(await r.text()).slice(0, 160)}`); return r.json(); }
+const token = () => { try { return localStorage.getItem('pmSess'); } catch (e) { return null; } };
+
+const S = { days:30, rg:[], se:[], show:'all', q:'', open:null, dtab:'L', per:'w', rmin:2, rwhat:'none', D:null, V:null, sel:new Set(), byEng:null };
+
+/* ---------- multiselect ---------- */
+function ms(host, items, get, set, ph){
+  host.innerHTML = `<button type="button"></button><div class="pan"><input type="search" placeholder="Search…"><div class="acts"><button data-a="all">Select all</button><button data-a="none">Clear</button></div><div class="ls"></div></div>`;
+  const btn = host.querySelector('button'), pan = host.querySelector('.pan'), q = pan.querySelector('input'), ls = pan.querySelector('.ls');
+  const draw = () => { const it = items(), sel = get(), t = q.value.toLowerCase();
+    ls.innerHTML = it.filter(x => x.toLowerCase().includes(t)).map(x => `<label><input type="checkbox" value="${esc(x)}"${sel.includes(x) ? ' checked' : ''}> ${esc(x)}</label>`).join('') || '<div class="small muted" style="padding:6px">Nothing</div>';
+    btn.textContent = !sel.length ? ph : sel.length <= 2 ? sel.join(', ') : sel.length + ' selected'; };
+  btn.onclick = e => { e.stopPropagation(); const o = host.classList.contains('open'); document.querySelectorAll('.ms.open').forEach(x => x.classList.remove('open')); if (!o) { host.classList.add('open'); q.value = ''; draw(); q.focus(); } };
+  pan.onclick = e => e.stopPropagation(); q.oninput = draw;
+  ls.onchange = e => { const v = e.target.value; set(e.target.checked ? [...get(), v] : get().filter(x => x !== v)); draw(); render(); };
+  pan.querySelector('.acts').onclick = e => { const a = e.target.dataset.a; if (!a) return; set(a === 'all' ? items() : []); draw(); render(); };
+  draw(); return draw;
+}
+document.addEventListener('click', () => document.querySelectorAll('.ms.open').forEach(x => x.classList.remove('open')));
+function seg(id, key, cb){ $(id).onclick = e => { const b = e.target.closest('button'); if (!b) return; [...$(id).children].forEach(x => x.classList.toggle('on', x === b)); cb(b.dataset[key]); }; }
+
+/* ---------- data ---------- */
+async function load(){
+  $('loading').classList.add('on'); $('err').style.display = 'none';
+  try {
+    const [D, V] = await Promise.all([rpc('hy_data', { p_days:S.days }), S.V ? Promise.resolve(S.V) : rpc('hy_visits', { p_months:6 })]);
+    S.D = D; S.V = V; prep(); drawFilters(); render();
+    $('asof').textContent = 'Data as of ' + new Date(D.asof).toLocaleString('en-IN', { day:'2-digit', month:'short', hour:'2-digit', minute:'2-digit' });
+  } catch (e) { $('err').style.display = 'block'; $('err').textContent = 'Could not load — ' + e.message + (/hy_data|hy_visits/.test(e.message) ? ' · run SQL Part 16 (supabase/lpv_analytics.sql) in Supabase.' : ''); }
+  finally { $('loading').classList.remove('on'); }
+}
+function prep(){
+  const D = S.D, P = {}, get = n => P[nk(n)] = P[nk(n)] || { name:n, email:null, rg:null, L:[], Pt:[], mails:[] };
+  (D.people || []).forEach(([n, e, r]) => { if (!n) return; const o = get(n); o.email = o.email || e; o.rg = o.rg || r; });
+  (D.leads || []).forEach(a => { const o = get(a[3]); o.L.push(a); if (!o.rg) o.rg = a[4]; });
+  (D.pots || []).forEach(a => { const o = get(a[3]); o.Pt.push(a); if (!o.rg) o.rg = a[4]; });
+  (D.log || []).forEach(a => { const o = P[nk(a[4])]; if (o) o.mails.push(a); });
+  Object.values(P).forEach(o => { o.rg = o.rg || '(no region)';
+    const lid = new Set(o.L.map(x => x[0])), pid = new Set(o.Pt.map(x => x[0])), last = o.mails.find(m => m[12] === 'sent');
+    o.last = last || null;
+    if (last) { const ml = last[8] || [], mp = last[9] || []; o.sinceTot = ml.length + mp.length; o.sincePend = ml.filter(x => lid.has(x)).length + mp.filter(x => pid.has(x)).length; o.sinceDays = ago(last[1]); }
+    const pend = o.L.length + o.Pt.length;
+    o.status = !pend ? 'ok' : !last ? 'no' : (o.sinceDays >= 7 && o.sincePend > 0) ? 'due' : o.sincePend > 0 ? 'wait' : 'new';
+    o.round = last && o.sincePend > 0 ? (last[7] || 1) + 1 : 1; });
+  S.byEng = P;
+}
+const rgList = () => [...new Set(Object.values(S.byEng || {}).map(o => o.rg))].sort();
+const inScope = o => (!S.rg.length || S.rg.includes(o.rg)) && (!S.se.length || S.se.includes(o.name));
+let drawRg, drawSe;
+function drawFilters(){
+  drawRg = ms($('fRg'), rgList, () => S.rg, v => S.rg = v, 'All regions');
+  drawSe = ms($('fSe'), () => Object.values(S.byEng).filter(o => !S.rg.length || S.rg.includes(o.rg)).map(o => o.name).sort(), () => S.se, v => S.se = v, 'All engineers');
+}
+
+/* ---------- render ---------- */
+function render(){
+  if (!S.D) return;
+  const E = Object.values(S.byEng).filter(inScope);
+  const L = E.flatMap(o => o.L), P = E.flatMap(o => o.Pt), lv = L.reduce((s, a) => s + (+a[8] || 0), 0) / 1e5, pv = P.reduce((s, a) => s + (+a[6] || 0), 0);
+  const chase = E.filter(o => o.L.length + o.Pt.length), due = E.filter(o => o.status === 'due').length, mailed7 = E.filter(o => o.last && o.sinceDays < 7).length;
+  const VS = visitStats(E);
+  const pctOld = L.length ? Math.round(L.filter(a => ago(a[7]) > 180).length / L.length * 100) : 0;
+  $('kpis').innerHTML =
+    kc('Leads not updated', fi(L.length), `₹${f1(lv)} L order value · <b>${pctOld}%</b> untouched 180+ days`, 'engT') +
+    kc('Open potentials past closing date', fi(P.length), `₹${f1(pv)} L still open · oldest closing ${P.length ? dt(P.filter(a => a[7])[0] && P.filter(a => a[7]).sort((x, y) => String(x[7]).localeCompare(String(y[7])))[0][7]) : '—'}`, 'engT') +
+    kc('Engineers to chase', fi(chase.length), `<span class="${due ? 'bad' : 'ok'}">${due} reminder${due === 1 ? '' : 's'} due</span> · ${mailed7} mailed this week`, 'engT') +
+    kc('Visits · last 30 days', fi(VS.v30), `<b>${VS.perDay.toFixed(1)}</b> per engineer per working day · ${VS.eng30} engineers`, 'hmT') +
+    kc('Repeat visits, no outcome', fi(VS.rep), `customers visited 2+ times with no lead or potential · visit→lead ${VS.conv}%`, 'repT');
+  document.querySelectorAll('.k[data-go]').forEach(k => k.onclick = () => $(k.dataset.go).scrollIntoView({ behavior:'smooth', block:'start' }));
+  renderRegions(); renderEng(); renderVisits(E); renderRepeat(E); renderLog(E); if (typeof countUp === 'function' && !render.done) { render.done = true; countUp(); }
+  $('sub').textContent = `Leads not updated for ${S.days}+ days and potentials left open past their closing date (last 2 years), with visit patterns · ${S.rg.length ? S.rg.join(', ') : 'all regions'}`;
+}
+const kc = (l, v, x, go) => `<div class="k" data-go="${go}"><div class="l">${l}</div><div class="v">${v}</div><div class="x">${x}</div></div>`;
+function ageCells(L){ const b = [0, 0, 0, 0]; L.forEach(a => { const d = ago(a[7]); b[d <= 90 ? 0 : d <= 180 ? 1 : d <= 365 ? 2 : 3]++; });
+  return b.map((n, i) => `<td><span class="age ${n ? 'a' + (i + 1) : 'a0'}">${n || '·'}</span></td>`).join(''); }
+function renderRegions(){
+  const R = {}; Object.values(S.byEng).forEach(o => { if (S.se.length && !S.se.includes(o.name)) return; const r = R[o.rg] = R[o.rg] || { e:0, ec:0, L:[], P:0, pv:0, m:0, due:0, tot:0, pend:0 };
+    r.e++; if (o.L.length + o.Pt.length) r.ec++; r.L.push(...o.L); r.P += o.Pt.length; r.pv += o.Pt.reduce((s, a) => s + (+a[6] || 0), 0);
+    if (o.last) { r.m++; r.tot += o.sinceTot || 0; r.pend += o.sincePend || 0; } if (o.status === 'due') r.due++; });
+  const rows = Object.entries(R).sort((x, y) => (y[1].L.length + y[1].P) - (x[1].L.length + x[1].P));
+  $('rgT').innerHTML = `<thead><tr><th class="l">Region</th><th>Engineers</th><th>To chase</th><th>Leads not updated</th><th>≤90 d</th><th>91–180</th><th>181–365</th><th>1–2 yr</th><th>Open potentials</th><th>₹ L</th><th>Mailed</th><th>Reminders due</th><th class="l">Cleaned since mail</th></tr></thead><tbody>` +
+    rows.map(([k, r]) => { const cl = r.tot ? Math.round((r.tot - r.pend) / r.tot * 100) : null;
+      return `<tr class="rgn${S.rg.length === 1 && S.rg[0] === k ? ' on' : ''}" data-rg="${esc(k)}"><td class="l"><b>${esc(k)}</b></td><td>${r.e}</td><td>${r.ec}</td><td><b>${fi(r.L.length)}</b></td>${ageCells(r.L)}<td><b>${fi(r.P)}</b></td><td>${f1(r.pv)}</td><td>${r.m}</td><td>${r.due ? `<span class="chip c-due">${r.due}</span>` : '·'}</td><td class="l">${cl == null ? '<span class="muted">not mailed yet</span>' : `<div style="display:flex;gap:8px;align-items:center"><div class="bar"><i style="width:${cl}%"></i></div>${cl}%</div>`}</td></tr>`; }).join('') + '</tbody>';
+  $('rgT').querySelectorAll('tr[data-rg]').forEach(t => t.onclick = () => { const k = t.dataset.rg; S.rg = S.rg.length === 1 && S.rg[0] === k ? [] : [k]; S.se = []; drawRg(); drawSe(); render(); });
+}
+const ST = { no:['c-no', 'Not mailed'], new:['c-no', 'New items since mail'], wait:['c-wait', 'Mailed · waiting'], due:['c-due', 'Reminder due'], ok:['c-ok', 'Clean'] };
+function engList(){ return Object.values(S.byEng).filter(inScope).filter(o => o.L.length + o.Pt.length || o.last)
+  .filter(o => S.show === 'all' || o.status === S.show || (S.show === 'no' && o.status === 'new')).filter(o => !S.q || o.name.toLowerCase().includes(S.q))
+  .sort((x, y) => ({ due:0, no:1, new:2, wait:3, ok:4 }[x.status] - { due:0, no:1, new:2, wait:3, ok:4 }[y.status]) || (y.L.length + y.Pt.length) - (x.L.length + x.Pt.length)); }
+function renderEng(){
+  const list = engList();
+  $('engS').textContent = `${list.length} engineers · leads not updated ${S.days}+ days · open potentials past closing`;
+  $('engT').innerHTML = `<thead><tr><th><input type="checkbox" id="selAll" title="Select all with pending items"></th><th class="l">Engineer</th><th class="l">Region</th><th class="l">Email</th><th>Leads</th><th>≤90 d</th><th>91–180</th><th>181–365</th><th>1–2 yr</th><th>Potentials</th><th>₹ L</th><th class="l">Last mail</th><th class="l">Since mail</th><th class="l">Status</th><th></th></tr></thead><tbody>` +
+    list.map(o => { const k = nk(o.name), op = S.open === k, st = ST[o.status], pend = o.L.length + o.Pt.length;
+      return `<tr class="eng${op ? ' open' : ''}" data-k="${k}"><td>${pend ? `<input type="checkbox" class="sel" data-k="${k}"${S.sel.has(k) ? ' checked' : ''}${o.email ? '' : ' disabled title="no email"'}>` : ''}</td>
+        <td class="l"><b>${esc(o.name)}</b></td><td class="l">${esc(o.rg)}</td><td class="l small">${o.email ? esc(o.email) : '<span class="flag">no email</span>'}</td>
+        <td><b>${o.L.length || '·'}</b></td>${ageCells(o.L)}<td><b>${o.Pt.length || '·'}</b></td><td>${f1(o.Pt.reduce((s, a) => s + (+a[6] || 0), 0))}</td>
+        <td class="l small">${o.last ? `${dt(o.last[1])} · round ${o.last[7] || 1}<br><span class="muted">by ${esc(o.last[2] || '')}</span>` : '<span class="muted">—</span>'}</td>
+        <td class="l small">${o.last ? `${o.sinceTot - o.sincePend} of ${o.sinceTot} cleaned<br><span class="muted">${o.sinceDays} days ago</span>` : '<span class="muted">—</span>'}</td>
+        <td class="l"><span class="chip ${st[0]}">${st[1]}</span></td>
+        <td>${pend ? `<button class="btn ${o.status === 'due' ? 'r' : ''}" data-mail="${k}">${o.status === 'due' || o.status === 'wait' ? '↻ Reminder' : '✉ Mail'}</button>` : ''}</td></tr>` +
+        (op ? `<tr class="det"><td colspan="15">${detail(o)}</td></tr>` : ''); }).join('') + (list.length ? '' : `<tr><td colspan="15" class="l muted">Nothing to show for this filter.</td></tr>`) + '</tbody>';
+  $('engT').querySelectorAll('tr.eng').forEach(t => t.onclick = e => { if (e.target.closest('input,button,a')) return; S.open = S.open === t.dataset.k ? null : t.dataset.k; renderEng(); });
+  $('engT').querySelectorAll('input.sel').forEach(c => c.onchange = () => { c.checked ? S.sel.add(c.dataset.k) : S.sel.delete(c.dataset.k); bulkLabel(); });
+  $('engT').querySelectorAll('[data-mail]').forEach(b => b.onclick = () => openMail(b.dataset.mail));
+  $('engT').querySelectorAll('[data-dt]').forEach(b => b.onclick = () => { S.dtab = b.dataset.dt; renderEng(); });
+  const sa = $('selAll'); if (sa) sa.onchange = () => { list.forEach(o => { const k = nk(o.name); if (o.email && o.L.length + o.Pt.length) sa.checked ? S.sel.add(k) : S.sel.delete(k); }); renderEng(); bulkLabel(); };
+  bulkLabel();
+}
+function bulkLabel(){ const n = S.sel.size; $('bulkBtn').disabled = !n; $('bulkBtn').textContent = `✉ Mail selected (${n})`; }
+function detail(o){
+  const tabs = `<div class="dtab"><button class="btn${S.dtab === 'L' ? ' p' : ''}" data-dt="L">Leads (${o.L.length})</button><button class="btn${S.dtab === 'P' ? ' p' : ''}" data-dt="P">Potentials (${o.Pt.length})</button></div>`;
+  if (S.dtab === 'L') return tabs + (o.L.length ? `<div class="tw" style="max-height:360px"><table><thead><tr><th class="l">Lead</th><th class="l">Company</th><th class="l">Status</th><th>Created</th><th>Last update</th><th>Days idle</th><th>₹ L</th></tr></thead><tbody>` +
+    o.L.map(a => `<tr><td class="l"><a class="z" target="_blank" rel="noopener" href="${ZOHO}Leads/${encodeURIComponent(a[0])}">${esc(a[1] || a[0])} ↗</a></td><td class="l">${esc(a[2])}</td><td class="l">${esc(a[5])}</td><td>${dt(a[6])}</td><td>${dt(a[7])}</td><td><b>${ago(a[7])}</b></td><td>${a[8] ? f1(a[8] / 1e5) : '·'}</td></tr>`).join('') + '</tbody></table></div>' : '<span class="muted">No leads pending.</span>');
+  return tabs + (o.Pt.length ? `<div class="tw" style="max-height:360px"><table><thead><tr><th class="l">Potential</th><th class="l">Account</th><th class="l">Stage</th><th>Closing date</th><th>Months overdue</th><th>Last update</th><th>₹ L</th></tr></thead><tbody>` +
+    o.Pt.map(a => `<tr><td class="l"><a class="z" target="_blank" rel="noopener" href="${ZOHO}Potentials/${encodeURIComponent(a[0])}">${esc(a[1] || a[0])} ↗</a></td><td class="l">${esc(a[2])}</td><td class="l">${esc(a[5])}</td><td>${a[7] ? dt(a[7]) : '<span class="flag">none</span>'}</td><td>${a[7] ? Math.max(0, Math.round(ago(a[7]) / 30.4)) : '—'}</td><td>${dt(a[9])}</td><td>${f1(a[6])}</td></tr>`).join('') + '</tbody></table></div>' : '<span class="muted">No potentials pending.</span>');
+}
+
+/* ---------- visits ---------- */
+function visitStats(E){
+  const V = S.V || { daily:[], cust:[] }, names = new Set(E.map(o => nk(o.name))), all = !S.rg.length && !S.se.length;
+  const keep = n => all || names.has(nk(n)), d30 = new Date(today - 30 * DAY);
+  let v30 = 0; const eng = new Set(); V.daily.forEach(([n, d, c]) => { if (keep(n) && new Date(d) >= d30) { v30 += c; eng.add(n); } });
+  let wd = 0; for (let t = new Date(d30); t <= today; t = new Date(+t + DAY)) if (t.getDay() !== 0) wd++;
+  const cu = V.cust.filter(a => keep(a[0])), rep = cu.filter(a => a[2] >= 2 && !a[6] && !a[9]).length;
+  const conv = cu.length ? Math.round(cu.filter(a => a[7] || a[10]).length / cu.length * 100) : 0;
+  return { v30, eng30:eng.size, perDay: eng.size ? v30 / eng.size / Math.max(1, wd) : 0, rep, conv };
+}
+const wkStart = d => { const x = new Date(d); x.setHours(0, 0, 0, 0); const k = (x.getDay() + 6) % 7; return new Date(+x - k * DAY); };   // Monday
+const MN = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+function renderVisits(E){
+  const V = S.V; if (!V) return;
+  const names = new Set(E.map(o => nk(o.name))), all = !S.rg.length && !S.se.length, keep = n => all || names.has(nk(n));
+  const per = S.per, key = d => per === 'w' ? wkStart(d).toISOString().slice(0, 10) : String(d).slice(0, 7);
+  const cols = []; if (per === 'w') { let w = wkStart(today); for (let i = 0; i < 26; i++) { cols.unshift(w.toISOString().slice(0, 10)); w = new Date(+w - 7 * DAY); } }
+  else { const t = new Date(today); for (let i = 0; i < 6; i++) { cols.unshift(`${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, '0')}`); t.setMonth(t.getMonth() - 1, 1); } }
+  const M = {}, dow = Array(7).fill(0), days = {}; V.daily.forEach(([n, d, c]) => { if (!keep(n)) return; const k = key(d); (M[n] = M[n] || {})[k] = (M[n][k] || 0) + c; dow[new Date(d).getDay()] += c; (days[n] = days[n] || new Set()).add(d); });
+  const rows = Object.entries(M).map(([n, m]) => ({ n, m, t:cols.reduce((s, c) => s + (m[c] || 0), 0) })).sort((a, b) => b.t - a.t);
+  const mx = Math.max(1, ...rows.flatMap(r => cols.map(c => r.m[c] || 0)));
+  const col = v => { if (!v) return 'background:#f4f6fa;color:#c3ccdb'; const t = v / mx; return `background:rgba(0,${Math.round(110 + 60 * t)},${Math.round(160 + 30 * t)},${(0.15 + 0.85 * t).toFixed(2)});color:${t > .45 ? '#fff' : '#0a3d6b'}`; };
+  const lab = c => per === 'w' ? (() => { const d = new Date(c); return d.getDate() + ' ' + MN[d.getMonth()]; })() : MN[+c.slice(5) - 1] + ' ' + c.slice(2, 4);
+  const exp = per === 'w' ? 18 : 78;   // 3 visits a day × working days
+  $('hmT').innerHTML = `<thead><tr><th class="l">Engineer</th>${cols.map(c => `<th>${lab(c)}</th>`).join('')}<th>Total</th><th>Per day</th></tr></thead><tbody>` +
+    rows.map(r => { const wdays = cols.length * (per === 'w' ? 6 : 26); return `<tr><td class="l">${esc(r.n)}</td>${cols.map((c, ci) => `<td style="${col(r.m[c] || 0)};animation-delay:${(ci * 0.015).toFixed(3)}s" title="${esc(r.n)} · ${lab(c)}: ${r.m[c] || 0} visits${(r.m[c] || 0) < exp ? ' (below 3 a day)' : ''}">${r.m[c] || ''}</td>`).join('')}<td class="l" style="text-align:right;font-weight:700">${r.t}</td><td class="l" style="text-align:right;${r.t / wdays < 3 ? 'color:#b42323;' : 'color:#0f7a36;'}font-weight:700">${(r.t / wdays).toFixed(1)}</td></tr>`; }).join('') +
+    (rows.length ? '' : `<tr><td class="l muted">No visits.</td></tr>`) + '</tbody>';
+  $('viS').textContent = `${rows.length} engineers · ${per === 'w' ? 'last 26 weeks (Mon–Sun)' : 'last 6 months'} · darker = more visits`;
+  const order = [1, 2, 3, 4, 5, 6, 0], dn = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'], dm = Math.max(1, ...dow), tot = dow.reduce((s, x) => s + x, 0);
+  $('dow').innerHTML = order.map(i => `<div><b>${tot ? Math.round(dow[i] / tot * 100) : 0}%</b><i style="height:${Math.max(2, dow[i] / dm * 110)}px"></i>${dn[i]}</div>`).join('');
+  $('dowS').textContent = `· ${fi(tot)} visits, last 6 months`;
+  const C = {}; V.cust.forEach(a => { if (!keep(a[0])) return; const o = C[a[0]] = C[a[0]] || { c:0, v:0, lf:0, df:0, rep:0 }; o.c++; o.v += a[2]; if (a[7]) o.lf++; if (a[10]) o.df++; if (a[2] >= 2 && !a[6] && !a[9]) o.rep++; });
+  const cl = Object.entries(C).sort((x, y) => y[1].v - x[1].v);
+  $('convT').innerHTML = `<thead><tr><th class="l">Engineer</th><th>Customers visited</th><th>Visits</th><th>Lead after</th><th>Potential after</th><th class="l">Visit → lead / pot</th><th>Repeat, no outcome</th></tr></thead><tbody>` +
+    cl.map(([n, o]) => { const p = o.c ? Math.round(Math.max(o.lf, o.df, 0) / o.c * 100) : 0, pp = o.c ? Math.round(o.c && (o.lf + o.df) ? Math.min(100, (o.lf + o.df) / o.c * 100) : 0) : 0;
+      return `<tr><td class="l">${esc(n)}</td><td>${o.c}</td><td>${o.v}</td><td>${o.lf}</td><td>${o.df}</td><td class="l"><div style="display:flex;gap:8px;align-items:center"><div class="bar"><i style="width:${pp}%"></i></div>${pp}%</div></td><td>${o.rep ? `<span class="flag">${o.rep}</span>` : '·'}</td></tr>`; }).join('') + '</tbody>';
+}
+function renderRepeat(E){
+  const V = S.V; if (!V) return;
+  const names = new Set(E.map(o => nk(o.name))), all = !S.rg.length && !S.se.length, keep = n => all || names.has(nk(n));
+  const rows = V.cust.filter(a => keep(a[0]) && a[2] >= S.rmin && (S.rwhat === 'all' || (S.rwhat === 'none' ? !a[6] && !a[9] : !a[7] && !a[10])))
+    .sort((x, y) => y[2] - x[2] || String(y[4]).localeCompare(String(x[4])));
+  $('repT').innerHTML = `<thead><tr><th class="l">Engineer</th><th class="l">Customer (Zoho record)</th><th>Visits</th><th>First</th><th>Last</th><th class="l">Visit dates</th><th>Leads (ever / after)</th><th>Potentials (ever / after)</th><th>Won</th><th class="l">Insight</th></tr></thead><tbody>` +
+    rows.slice(0, 400).map(a => { const ins = !a[6] && !a[9] ? `<span class="flag">${a[2]} visits, nothing in Zoho</span>` : !a[7] && !a[10] ? 'old lead / potential only, nothing new since visits' : a[11] ? '<span style="color:#0f7a36;font-weight:700">won</span>' : `lead ${a[8] ? 'created ' + dt(a[8]) : 'exists'}`;
+      return `<tr><td class="l">${esc(a[0])}</td><td class="l"><b>${esc(a[1])}</b></td><td><b>${a[2]}</b></td><td>${dt(a[3])}</td><td>${dt(a[4])}</td><td class="l small muted">${(a[5] || []).map(dt).join(' · ')}</td><td>${a[6]} / ${a[7]}</td><td>${a[9]} / ${a[10]}</td><td>${a[11] || '·'}</td><td class="l">${ins}</td></tr>`; }).join('') +
+    (rows.length ? '' : `<tr><td colspan="10" class="l muted">No repeat visits for this filter.</td></tr>`) + (rows.length > 400 ? `<tr><td colspan="10" class="l muted">Showing 400 of ${rows.length}.</td></tr>` : '') + '</tbody>';
+}
+function renderLog(E){
+  const names = new Set(E.map(o => nk(o.name))), all = !S.rg.length && !S.se.length;
+  const rows = (S.D.log || []).filter(a => all || names.has(nk(a[4])));
+  $('logT').innerHTML = `<thead><tr><th class="l">Sent</th><th class="l">From</th><th class="l">Engineer</th><th class="l">To</th><th class="l">Region</th><th>Round</th><th>Leads</th><th>Potentials</th><th class="l">Still pending now</th><th class="l">Status</th></tr></thead><tbody>` +
+    rows.map(a => { const o = S.byEng[nk(a[4])], lid = new Set((o ? o.L : []).map(x => x[0])), pid = new Set((o ? o.Pt : []).map(x => x[0]));
+      const pend = (a[8] || []).filter(x => lid.has(x)).length + (a[9] || []).filter(x => pid.has(x)).length, tot = (a[8] || []).length + (a[9] || []).length;
+      return `<tr><td class="l">${new Date(a[1]).toLocaleString('en-IN', { day:'2-digit', month:'short', hour:'2-digit', minute:'2-digit' })}</td><td class="l">${esc(a[2])}</td><td class="l">${esc(a[4])}</td><td class="l small">${esc(a[3])}</td><td class="l">${esc(a[5] || '')}</td><td>${a[7] || 1}</td><td>${a[10] || 0}</td><td>${a[11] || 0}</td><td class="l">${tot ? `${pend} of ${tot}` : '—'}</td><td class="l"><span class="chip ${a[12] === 'sent' ? 'c-ok' : 'c-due'}">${esc(a[12] || '')}</span></td></tr>`; }).join('') +
+    (rows.length ? '' : '<tr><td colspan="10" class="l muted">No mails sent yet.</td></tr>') + '</tbody>';
+}
+
+/* ---------- mail ---------- */
+let MQ = [], MI = 0;
+function mailHtml(o, msg, incL, incP){
+  const td = 'style="padding:6px 8px;border:1px solid #d8dce6;font-size:12.5px;text-align:left"', th = 'style="padding:7px 8px;border:1px solid #d8dce6;background:#0a6fa8;color:#fff;font-size:12px;text-align:left"';
+  const L = incL ? o.L : [], P = incP ? o.Pt : [];
+  return `<div style="font-family:Calibri,Arial,sans-serif;color:#16264d;font-size:14px;max-width:900px">
+    <p>Dear ${esc(o.name.split(' ')[0])},</p>${esc(msg).split(/\n+/).map(x => `<p>${x}</p>`).join('')}
+    ${L.length ? `<h3 style="color:#0a6fa8;margin:18px 0 6px">Leads with no update for ${S.days}+ days (${L.length})</h3>
+    <table style="border-collapse:collapse;width:100%"><tr><th ${th}>Lead</th><th ${th}>Company</th><th ${th}>Status</th><th ${th}>Created</th><th ${th}>Last update</th><th ${th}>Days idle</th></tr>
+    ${L.map(a => `<tr><td ${td}><a href="${ZOHO}Leads/${encodeURIComponent(a[0])}">${esc(a[1] || a[0])}</a></td><td ${td}>${esc(a[2])}</td><td ${td}>${esc(a[5])}</td><td ${td}>${dt(a[6])}</td><td ${td}>${dt(a[7])}</td><td ${td}>${ago(a[7])}</td></tr>`).join('')}</table>` : ''}
+    ${P.length ? `<h3 style="color:#0a6fa8;margin:18px 0 6px">Potentials still open after their closing date (${P.length})</h3>
+    <table style="border-collapse:collapse;width:100%"><tr><th ${th}>Potential</th><th ${th}>Account</th><th ${th}>Stage</th><th ${th}>Closing date</th><th ${th}>Value (₹ L)</th></tr>
+    ${P.map(a => `<tr><td ${td}><a href="${ZOHO}Potentials/${encodeURIComponent(a[0])}">${esc(a[1] || a[0])}</a></td><td ${td}>${esc(a[2])}</td><td ${td}>${esc(a[5])}</td><td ${td}>${a[7] ? dt(a[7]) : 'not set'}</td><td ${td}>${f1(a[6])}</td></tr>`).join('')}</table>` : ''}
+    <p style="margin-top:18px">Each name above opens the record in Zoho CRM.</p><p>Regards,<br>${esc(($('mFrom').selectedOptions[0] || {}).dataset?.name || 'PM team')}</p></div>`;
+}
+function defaultMsg(o){ return o.round > 1
+  ? `This is reminder ${o.round}. The leads and potentials below are still not updated in Zoho since our last mail on ${dt(o.last && o.last[1])}.\nPlease update the status, add the latest activity, or close / mark lost the ones that are no longer active, by the end of this week.`
+  : `Please review the leads and potentials below in Zoho CRM. They have had no update for a long time.\nFor each one, update the status and next action, convert it if it has moved forward, or close / mark it lost if it is no longer active. Please complete this within this week.`; }
+function openMail(k, queue){
+  MQ = queue || [k]; MI = MQ.indexOf(k); fillMail();
+  $('mov').classList.add('on');
+}
+function fillMail(){
+  const o = S.byEng[MQ[MI]]; if (!o) return;
+  const snd = S.D.senders || []; let pref = null; try { pref = localStorage.getItem('lpv_from'); } catch (e) {}
+  $('mFrom').innerHTML = snd.map(([e, n, b]) => `<option value="${esc(e)}" data-name="${esc(n || e)}"${e === pref ? ' selected' : ''}>${esc(n || e)} · ${esc(e)}${b ? ' · ' + esc(b) : ''}</option>`).join('') || '<option value="">Add a sender first (Sender IDs)</option>';
+  $('mTo').value = o.email || ''; $('mCc').value = '';
+  $('mSub').value = (o.round > 1 ? `Reminder ${o.round}: ` : '') + `Action needed – update ${o.L.length} lead${o.L.length === 1 ? '' : 's'} and ${o.Pt.length} potential${o.Pt.length === 1 ? '' : 's'} in Zoho`;
+  $('mMsg').value = defaultMsg(o); $('mLn').textContent = o.L.length; $('mPn').textContent = o.Pt.length; $('mL').checked = !!o.L.length; $('mP').checked = !!o.Pt.length;
+  $('mRound').textContent = o.last ? `Last mail ${dt(o.last[1])} · ${o.sinceTot - o.sincePend} of ${o.sinceTot} cleaned since · this is round ${o.round}` : 'First mail to this engineer';
+  $('mT').textContent = `Mail to ${o.name}` + (MQ.length > 1 ? ` (${MI + 1} of ${MQ.length})` : '');
+  $('mMsgS').textContent = ''; $('mMsgS').className = 'msg'; $('mSend').disabled = false; $('mSend').textContent = MQ.length > 1 && MI < MQ.length - 1 ? 'Send & next' : 'Send mail';
+  prevMail();
+}
+function prevMail(){ const o = S.byEng[MQ[MI]]; $('mPrev').innerHTML = mailHtml(o, $('mMsg').value, $('mL').checked, $('mP').checked); }
+['mMsg', 'mL', 'mP', 'mFrom'].forEach(id => $(id).addEventListener(id === 'mMsg' ? 'input' : 'change', prevMail));
+$('mSend').onclick = async () => {
+  const o = S.byEng[MQ[MI]], from = $('mFrom').value, to = $('mTo').value.trim(), incL = $('mL').checked, incP = $('mP').checked;
+  const st = (t, c) => { $('mMsgS').textContent = t; $('mMsgS').className = 'msg ' + (c || ''); };
+  if (!from) return st('Add a sender in Sender IDs first.', 'e');
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(to)) return st('Enter the engineer\'s email.', 'e');
+  if (!incL && !incP) return st('Include leads or potentials.', 'e');
+  try { localStorage.setItem('lpv_from', from); } catch (e) {}
+  $('mSend').disabled = true; st('Sending…');
+  try {
+    const r = await fetch('/api/send-email?mode=hygiene', { method:'POST', headers:{ 'Content-Type':'application/json' }, body:JSON.stringify({ token:token(), from_email:from, to_email:to,
+      cc:$('mCc').value.split(/[,;\s]+/).filter(Boolean), subject:$('mSub').value, html:mailHtml(o, $('mMsg').value, incL, incP), engineer:o.name, region:o.rg,
+      kind: incL && incP ? 'both' : incL ? 'leads' : 'pots', round:o.round, lead_ids: incL ? o.L.map(a => a[0]) : [], pot_ids: incP ? o.Pt.map(a => a[0]) : [] }) });
+    const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error || 'HTTP ' + r.status);
+    S.sel.delete(MQ[MI]); st('Sent ✓', 'o');
+    if (MI < MQ.length - 1) { MI++; setTimeout(fillMail, 500); } else { setTimeout(() => { $('mov').classList.remove('on'); load(); }, 700); }
+  } catch (e) { $('mSend').disabled = false; st('Not sent — ' + e.message, 'e'); }
+};
+const closeMail = () => { $('mov').classList.remove('on'); if (MQ.length > 1) load(); };
+$('mX').onclick = closeMail; $('mCancel').onclick = closeMail;
+$('bulkBtn').onclick = () => { const q = engList().map(o => nk(o.name)).filter(k => S.sel.has(k)); if (q.length) openMail(q[0], q); };
+
+/* ---------- senders ---------- */
+function senderRow(e, n, b, a){ return `<tr><td><input type="text" value="${esc(n || '')}" placeholder="Name"></td><td><input type="email" value="${esc(e || '')}" placeholder="name@elmeasure.com"></td><td><input type="text" value="${esc(b || '')}" placeholder="e.g. Panel Meters"></td><td><input type="checkbox"${a !== false ? ' checked' : ''}></td></tr>`; }
+$('sendersBtn').onclick = () => { const s = (S.D && S.D.senders) || []; $('sBody').innerHTML = s.map(([e, n, b]) => senderRow(e, n, b, true)).join('') +
+  (s.length < 5 ? ['Manikanda', 'Nirmal', 'Guru', 'Rohit'].filter(n => !s.some(x => (x[1] || '').toLowerCase().startsWith(n.toLowerCase()))).map(n => senderRow('', n, '', true)).join('') : '');
+  $('sMsg').textContent = ''; $('sov').classList.add('on'); };
+$('sAdd').onclick = () => $('sBody').insertAdjacentHTML('beforeend', senderRow('', '', '', true));
+const closeS = () => $('sov').classList.remove('on'); $('sX').onclick = closeS; $('sCancel').onclick = closeS;
+$('sSave').onclick = async () => {
+  const list = [...$('sBody').rows].map(r => { const i = r.querySelectorAll('input'); return { name:i[0].value.trim(), email:i[1].value.trim(), basket:i[2].value.trim(), active:i[3].checked }; }).filter(x => x.email);
+  $('sMsg').className = 'msg'; $('sMsg').textContent = 'Saving…';
+  try { const r = await fetch('/api/send-email?mode=senders', { method:'POST', headers:{ 'Content-Type':'application/json' }, body:JSON.stringify({ token:token(), senders:list }) });
+    const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error || 'HTTP ' + r.status);
+    $('sMsg').className = 'msg o'; $('sMsg').textContent = 'Saved ✓'; setTimeout(() => { closeS(); load(); }, 600); }
+  catch (e) { $('sMsg').className = 'msg e'; $('sMsg').textContent = 'Not saved — ' + e.message; }
+};
+
+
+/* ---------- motion: cards fade in as they scroll into view, KPI numbers count up ---------- */
+const io = 'IntersectionObserver' in window ? new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { threshold:.06 }) : null;
+document.querySelectorAll('.card').forEach(c => io ? io.observe(c) : c.classList.add('in'));
+function countUp(){ document.querySelectorAll('.k .v').forEach(el => { const n = +el.textContent.replace(/[^0-9]/g, ''); if (!n || n > 1e7) return; const t0 = performance.now(), D = 700;
+  (function f(t){ const p = Math.min(1, (t - t0) / D), e = 1 - Math.pow(1 - p, 3); el.textContent = Math.round(n * e).toLocaleString('en-IN'); if (p < 1) requestAnimationFrame(f); })(t0); }); }
+
+/* ---------- wiring ---------- */
+seg('fDays', 'd', v => { S.days = +v; load(); });
+seg('fShow', 's', v => { S.show = v; renderEng(); });
+seg('vPer', 'p', v => { S.per = v; render(); });
+seg('rMin', 'n', v => { S.rmin = +v; render(); });
+seg('rWhat', 'w', v => { S.rwhat = v; render(); });
+$('engQ').oninput = e => { S.q = e.target.value.toLowerCase(); renderEng(); };
+$('refreshBtn').onclick = () => { S.V = null; load(); };
+document.addEventListener('keydown', e => { if (e.key === 'Escape') { $('mov').classList.remove('on'); closeS(); } });
+load();
+})();
+</script>
+</body>
+</html>
