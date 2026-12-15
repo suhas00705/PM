@@ -1,4 +1,5 @@
 // api/lvs-stock.js  (19-Oct-2026)
+// 15-Dec-2026: also ?pending=1 – OEM pending orders vs FG stock sync (see lib/oemPending.js), to stay within 12 functions.
 // Live Switchgear stock for the LVS tab, read from the Google Sheet "Elmeasure Live Stock Report_NEW",
 // sheet "SwitchGear" (gid 0). The sheet must be shared "Anyone with the link – Viewer"
 // (or set env LVS_STOCK_CSV_URL to a "Publish to web" CSV link instead).
@@ -78,6 +79,8 @@ async function readSheet() {
 module.exports = async (req, res) => {
   res.setHeader('Cache-Control', 'no-store');
   const q = req.query || {};
+  // 15-Dec-2026: ?pending=1 → copy the OEM "Pending Orders" Drive file into Supabase (lib/oemPending.js); called every 2 h by /api/cron-2h
+  if (q.pending) { try { return res.status(200).json(await require('../lib/oemPending').syncPending()); } catch (e) { return res.status(502).json({ error: e.message }); } }
   try {
     if (!q.save && !q.fresh) {
       // normal page load: the copy saved by the 2-hourly job

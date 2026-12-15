@@ -26,6 +26,7 @@
 // 25-Nov-2026: and of lead product lines (/api/sync-potentials?mode=leadlines) for the Products leads block.
 // 06-Dec-2026: and Zoho Meetings + Quotes changed in the last 6 h (/api/sync-oa-deals?part=meetings|quotes)
 // for the Sales Review SE activity block (no new function file: the Hobby plan allows 12).
+// 15-Dec-2026: and the OEM Pending Orders Drive file (/api/lvs-stock?pending=1) for OEM Tracking → pending orders vs FG stock.
 
 const crypto = require('crypto');
 const OB_INV_FROM = 7, OB_INV_TO = 21;          // IST hours (inclusive) when orders / invoices are synced
@@ -72,7 +73,7 @@ module.exports = async (req, res) => {
   const base = PROD;
   const started = new Date().toISOString();
   const byCron = /vercel-cron/i.test(req.headers['user-agent'] || '');
-  const jobs = ['/api/lvs-stock?save=1', '/api/sync-potentials?mode=lines', '/api/sync-potentials?mode=leadlines',
+  const jobs = ['/api/lvs-stock?save=1', '/api/lvs-stock?pending=1', '/api/sync-potentials?mode=lines', '/api/sync-potentials?mode=leadlines',
                 '/api/sync-oa-deals?part=meetings&window=6', '/api/sync-oa-deals?part=quotes&window=6'];
   if (h === 21 || h === 23) jobs.push('/api/sync-invoice?mode=pending');   // pending to bill: once a day, frozen till next 9 pm
   const obInv = q.obinv === '1' || (q.obinv !== '0' && h >= OB_INV_FROM && h <= OB_INV_TO);

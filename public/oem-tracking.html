@@ -132,6 +132,17 @@
   .cvmod table.cvmt td.md{min-width:150px}.cvmod table.cvmt td.n{min-width:78px}
   .cvmod table.cvmt td:nth-child(n+3):not(.md){border-left:0}
   .cvempty{padding:24px;text-align:center;color:var(--t3)}
+  .po{margin-top:14px}.potiles{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;margin:12px 0}@media(max-width:1200px){.potiles{grid-template-columns:repeat(3,minmax(0,1fr))}}
+  .pot{border-radius:12px;padding:11px 13px;background:linear-gradient(150deg,#06416e,#0a6a8f);color:#e6f6ff}.pot .l{font-size:10.5px;text-transform:uppercase;letter-spacing:.06em;color:#9fd8ff;font-weight:800}
+  .pot .v{font-size:22px;font-weight:800;color:#fff;margin-top:3px}.pot .v small{font-size:12px;color:#bfe3ff;margin-left:4px;font-weight:600}.pot .x{font-size:11.5px;color:#cfe6ff;margin-top:2px}
+  .pot.g{background:linear-gradient(150deg,#0b5a3a,#0f7a50)}.pot.r{background:linear-gradient(150deg,#6b1d24,#9b2c35)}.pot.a{background:linear-gradient(150deg,#6b4a0b,#9a6a12)}
+  .pogrid{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:16px}@media(max-width:1100px){.pogrid{grid-template-columns:1fr}}
+  .pchip{display:inline-block;border-radius:999px;padding:2px 9px;font-size:11px;font-weight:800;white-space:nowrap}.pc-ok{background:#dff7ea;color:#0f7a36}.pc-run{background:#e5f1ff;color:#0a5fa8}.pc-late{background:#fff1d9;color:#a8650a}.pc-od{background:#ffe3e6;color:#b42323}.pc-hold{background:#f3e8ff;color:#6b21a8}.pc-nd{background:#eef1f6;color:#6b7c99}
+  .prev{display:inline-block;margin-left:4px;border-radius:6px;padding:1px 6px;font-size:10.5px;font-weight:800;background:#fff4e0;color:#a8650a}
+  #poLines td,#poModel td{white-space:nowrap}#poLines td.w{white-space:normal;min-width:160px;max-width:260px}
+  .potm td{padding:6px 10px}.potm tr.t td{font-weight:800;background:#f7faff}
+  .cvmg{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:16px;align-items:start}@media(max-width:1200px){.cvmg{grid-template-columns:1fr}}
+  .cvmh{font-size:12.5px;margin:2px 0 6px;color:var(--t1)}.cvmod table.cvms{min-width:0;width:100%}.cvmod table.cvms td.md{min-width:110px}
 </style>
 
 </head>
@@ -201,6 +212,28 @@
       </div>
     </div>
     <div id="cvBody"></div>
+  </div>
+
+  <!-- Pending orders vs FG stock (15-Dec-2026) -->
+  <div class="card po" id="poCard">
+    <div class="card-h"><div><h2>📦 OEM pending orders vs FG stock</h2><div class="sub" id="poSub">Loading…</div></div>
+      <div class="ctrls"><input type="search" id="poQ" placeholder="Search OA, model, customer…" class="search"><button class="btn" id="poCsv">Download CSV</button></div></div>
+    <div class="gfilters">
+      <div class="f ms2 cvc"><label>Customers</label><div id="poCust"></div></div>
+      <div class="f"><label>Month of</label><div class="toggle" id="poBy"><button data-b="cust" class="on">Customer delivery</button><button data-b="prod">Production date</button><button data-b="oa">OA date</button></div></div>
+      <div class="f ms2"><label>Months</label><div id="poMonths"></div></div>
+      <div class="f"><label>Show</label><div class="toggle" id="poShow"><button data-s="all" class="on">All lines</button><button data-s="bill">Billable today</button><button data-s="risk">At risk</button><button data-s="rev">Revised dates</button></div></div>
+      <button class="btn" id="poReset" style="border-color:transparent">Reset</button>
+    </div>
+    <div class="potiles" id="poTiles"></div>
+    <div class="pogrid">
+      <div class="gbox"><h3>Billing power · next 8 weeks</h3><div class="sub">Billable today + remaining qty by production delivery date (₹ L, ex-tax)</div><div class="chart" id="poWeek"></div></div>
+      <div class="gbox"><h3>Billing power · month-wise</h3><div class="sub">Same projection by month · billable now vs from production</div><div class="tbl" id="poMonth"></div></div>
+    </div>
+    <div class="tblbar" style="margin-top:14px"><div><b>Model-wise: pending vs FG stock</b> <span class="sub">— FG stock is per item code (not added twice when several OAs share it)</span></div></div>
+    <div class="tbl" id="poModel" style="max-height:420px;overflow:auto"></div>
+    <div class="tblbar" style="margin-top:14px"><div><b>Order lines</b> <span class="sub" id="poLinesSub"></span></div></div>
+    <div class="tbl" id="poLines" style="max-height:620px;overflow:auto"></div>
   </div>
 </div>
 <div class="loading" id="loading">Loading…</div>
@@ -457,24 +490,37 @@ function cvAgg(cust){
   return { M, T, MOD };
 }
 const cvG = (cy, ly) => !ly ? (cy ? 'new' : '—') : ((cy - ly) / ly * 100).toFixed(1);
+const cvGV = o => CV.metric === 'v' ? [o.vcy, o.vly] : [o.qcy, o.qly];
 const cvGc = (cy, ly) => !ly ? '' : cy >= ly ? 'up' : 'dn';
 function cvLabels(){ const md = S.data.max_date ? new Date(S.data.max_date) : null, till = md ? ' (till ' + md.toLocaleDateString('en-IN', {day:'2-digit', month:'short'}) + ')' : '';
   return { ly: fyLabel(S.data.base) + (S.lyrest ? ' (full months)' : md ? ' (same days)' : ''), cy: fyLabel(S.data.cy) + till }; }
 function cvSummary(a){
   const lb = cvLabels(), mo = MONTHS.filter(m => CV.months.includes(m)), per = perLabel(CV.months);
-  const row = (lab, o, cls) => `<tr class="${cls || ''}"><td>${lab}</td><td>${fq(o.qly)}</td><td>${f2(o.vly)}</td><td>${fq(o.qcy)}</td><td>${f2(o.vcy)}</td><td class="gp ${cvGc(o.qcy, o.qly)}">${cvG(o.qcy, o.qly)}</td></tr>`;
+  const gv = o => CV.metric === 'v' ? [o.vcy, o.vly] : [o.qcy, o.qly];
+  const row = (lab, o, cls) => `<tr class="${cls || ''}"><td>${lab}</td><td>${fq(o.qly)}</td><td>${f2(o.vly)}</td><td>${fq(o.qcy)}</td><td>${f2(o.vcy)}</td><td class="gp ${cvGc(...gv(o))}">${cvG(...gv(o))}</td></tr>`;
   const sec = (name, d) => row(`${name} ${esc(per)}`, a.T[d], 'sec') + mo.map(m => row(MNAME[m], a.M[d][m])).join('');
-  return `<table class="cvsum"><thead><tr><th class="l"></th><th colspan="2">${esc(lb.ly)}</th><th colspan="2">${esc(lb.cy)}</th><th rowspan="2">% Growth<br>(Qty)</th></tr>
+  return `<table class="cvsum"><thead><tr><th class="l"></th><th colspan="2">${esc(lb.ly)}</th><th colspan="2">${esc(lb.cy)}</th><th rowspan="2">% Growth<br>(${CV.metric === 'v' ? 'Value' : 'Qty'})</th></tr>
     <tr><th class="l"></th><th>Quantity</th><th>Value (L)</th><th>Quantity</th><th>Value (L)</th></tr></thead><tbody>${CV.mdoc === 'INV' ? sec('Billing', 'INV') : sec('Booking', 'OB')}</tbody></table>`;
 }
 function cvModels(a, idx){
   const d = CV.mdoc, mo = MONTHS.filter(m => CV.months.includes(m) && a.MOD[d][m]), lb = cvLabels(), nm = d === 'INV' ? 'Billing' : 'Booking';
   if (!mo.length) return `<div class="cvempty">No ${nm.toLowerCase()} in the selected months.</div>`;
-  let h = `<table class="cvmt"><thead><tr class="g1"><th rowspan="2">Month</th><th rowspan="2">Model</th><th colspan="2">${esc(lb.ly)}</th><th colspan="2">${esc(lb.cy)}</th><th rowspan="2">Growth<br>(Qty %)</th></tr><tr class="g2"><th>Qty</th><th>Value (L)</th><th>Qty</th><th>Value (L)</th></tr></thead><tbody>`;
+  let h = `<table class="cvmt"><thead><tr class="g1"><th rowspan="2">Month</th><th rowspan="2">Model</th><th colspan="2">${esc(lb.ly)}</th><th colspan="2">${esc(lb.cy)}</th><th rowspan="2">Growth<br>(${CV.metric === 'v' ? 'Value' : 'Qty'} %)</th></tr><tr class="g2"><th>Qty</th><th>Value (L)</th><th>Qty</th><th>Value (L)</th></tr></thead><tbody>`;
   mo.forEach(m => { const mods = Object.entries(a.MOD[d][m]).sort((x, y) => (y[1].vcy + y[1].vly) - (x[1].vcy + x[1].vly)), t = a.M[d][m];
-    mods.forEach(([k, o], i) => { h += `<tr>${i === 0 ? `<td class="mo" rowspan="${mods.length + 1}">${MNAME[m]}</td>` : ''}<td class="md">${esc(k)}</td><td class="n">${o.qly ? fq(o.qly) : ''}</td><td class="n">${o.vly ? f2(o.vly) : ''}</td><td class="n">${o.qcy ? fq(o.qcy) : ''}</td><td class="n">${o.vcy ? f2(o.vcy) : ''}</td><td class="n ${cvGc(o.qcy, o.qly) === 'up' ? 'gr-up' : cvGc(o.qcy, o.qly) === 'dn' ? 'gr-dn' : ''}">${o.qly || o.qcy ? cvG(o.qcy, o.qly) : ''}</td></tr>`; });
-    h += `<tr class="mt"><td class="md">Total</td><td class="n">${fq(t.qly)}</td><td class="n">${f2(t.vly)}</td><td class="n">${fq(t.qcy)}</td><td class="n">${f2(t.vcy)}</td><td class="n">${cvG(t.qcy, t.qly)}</td></tr>`; });
+    mods.forEach(([k, o], i) => { h += `<tr>${i === 0 ? `<td class="mo" rowspan="${mods.length + 1}">${MNAME[m]}</td>` : ''}<td class="md">${esc(k)}</td><td class="n">${o.qly ? fq(o.qly) : ''}</td><td class="n">${o.vly ? f2(o.vly) : ''}</td><td class="n">${o.qcy ? fq(o.qcy) : ''}</td><td class="n">${o.vcy ? f2(o.vcy) : ''}</td><td class="n ${cvGc(...cvGV(o)) === 'up' ? 'gr-up' : cvGc(...cvGV(o)) === 'dn' ? 'gr-dn' : ''}">${o.qly || o.qcy ? cvG(...cvGV(o)) : ''}</td></tr>`; });
+    h += `<tr class="mt"><td class="md">Total</td><td class="n">${fq(t.qly)}</td><td class="n">${f2(t.vly)}</td><td class="n">${fq(t.qcy)}</td><td class="n">${f2(t.vcy)}</td><td class="n">${cvG(...cvGV(t))}</td></tr>`; });
   return h + '</tbody></table>';
+}
+function cvModelSum(a){
+  const d = CV.mdoc, lb = cvLabels(), S2 = {}, T = blank(), v = CV.metric === 'v';
+  Object.values(a.MOD[d]).forEach(mm => Object.entries(mm).forEach(([k, o]) => { const t = (S2[k] = S2[k] || blank()); ['qly','vly','qcy','vcy'].forEach(f => { t[f] += o[f]; T[f] += o[f]; }); }));
+  const rows = Object.entries(S2).sort((x, y) => v ? (y[1].vcy - x[1].vcy) || (y[1].vly - x[1].vly) : (y[1].qcy - x[1].qcy) || (y[1].qly - x[1].qly));
+  if (!rows.length) return '';
+  const gc = o => { const c = cvGc(...cvGV(o)); return c === 'up' ? 'gr-up' : c === 'dn' ? 'gr-dn' : ''; };
+  const share = o => { const tot = v ? T.vcy : T.qcy, x = v ? o.vcy : o.qcy; return tot ? (x / tot * 100).toFixed(1) : '—'; };
+  return `<table class="cvmt cvms"><thead><tr class="g1"><th rowspan="2">Model</th><th colspan="2">${esc(lb.ly)}</th><th colspan="2">${esc(lb.cy)}</th><th rowspan="2">Growth<br>(${v ? 'Value' : 'Qty'} %)</th><th rowspan="2">Share<br>(${v ? 'value' : 'qty'} %)</th></tr><tr class="g2"><th>Qty</th><th>Value (L)</th><th>Qty</th><th>Value (L)</th></tr></thead><tbody>
+    <tr class="mt"><td class="md">All models (${rows.length})</td><td class="n">${fq(T.qly)}</td><td class="n">${f2(T.vly)}</td><td class="n">${fq(T.qcy)}</td><td class="n">${f2(T.vcy)}</td><td class="n ${gc(T)}">${cvG(...cvGV(T))}</td><td class="n">100</td></tr>` +
+    rows.map(([k, o]) => `<tr><td class="md">${esc(k)}</td><td class="n">${o.qly ? fq(o.qly) : ''}</td><td class="n">${o.vly ? f2(o.vly) : ''}</td><td class="n">${o.qcy ? fq(o.qcy) : ''}</td><td class="n">${o.vcy ? f2(o.vcy) : ''}</td><td class="n ${gc(o)}">${o.qly || o.qcy ? cvG(...cvGV(o)) : ''}</td><td class="n">${share(o)}</td></tr>`).join('') + '</tbody></table>';
 }
 function renderCV(){
   if (!S.data || VIEW !== 'cust') return;
@@ -486,11 +532,100 @@ function renderCV(){
     return `<div class="card cvcard"><div class="cvhead"><h2>${esc(c)}</h2><div class="k">Billing <b>₹${f2(T.INV.vcy)} L</b> · ${fq(T.INV.qcy)} pcs (${grPlain(T.INV.qcy, T.INV.qly)} qty) · Booking <b>₹${f2(T.OB.vcy)} L</b> · ${fq(T.OB.qcy)} pcs (${grPlain(T.OB.qcy, T.OB.qly)} qty)</div></div>
       <div class="cvgrid"><div class="tbl">${cvSummary(a)}</div>
         <div><div class="cvbox"><h3>${CV.mdoc === 'INV' ? 'Billing' : 'Booking'} by month · ${CV.metric === 'v' ? 'value (Rs L)' : 'qty (pcs)'}</h3><div class="glegend"><span><span class="sw" style="background:${C_LY}"></span>${esc(fyLabel(S.data.base))}</span> <span><span class="sw" style="background:${C_CY}"></span>${esc(fyLabel(S.data.cy))}</span></div><div class="chart" id="cvc${i}"></div></div></div></div>
-      <details class="cvmod" data-c="${esc(c)}"${open ? ' open' : ''}><summary>Model-wise ${CV.mdoc === 'INV' ? 'billing' : 'booking'} by month</summary><div class="tbl" style="max-height:520px;overflow:auto">${cvModels(a, i)}</div></details></div>`; }).join('');
+      <details class="cvmod" data-c="${esc(c)}"${open ? ' open' : ''}><summary>Model-wise ${CV.mdoc === 'INV' ? 'billing' : 'booking'} by month &amp; model summary</summary><div class="cvmg"><div><h3 class="cvmh">By month</h3><div class="tbl" style="max-height:520px;overflow:auto">${cvModels(a, i)}</div></div><div><h3 class="cvmh">Model summary · ${esc(perLabel(CV.months))}${CV.series.length ? ' · ' + CV.series.length + ' series' : ''}</h3><div class="tbl" style="max-height:520px;overflow:auto">${cvModelSum(a)}</div></div></div></details></div>`; }).join('');
   CV.cust.forEach((c, i) => { const a = cvAgg(c);
     vbar($('cvc' + i), mo, m => MNAME[m], a.M[CV.mdoc], CV.metric); });
   $('cvBody').querySelectorAll('details.cvmod').forEach(d => d.ontoggle = () => { d.open ? CV.open.add(d.dataset.c) : CV.open.delete(d.dataset.c); });
 }
+/* ---------- OEM pending orders vs FG stock (15-Dec-2026) ----------
+   Data: Supabase oem_pending (synced every 2 h from the "Pending_Orders" sheet: tabs PendingOrders-ELM&CBE&AHD + PendingOrders-ADIGA).
+   Row: [src, oa, oaDate, customer, region, basket, cat, model, desc, balQty, rate(₹ ex-tax), fgQty, billableQty, blocked(1/0),
+         custDel, prodDel, initDel, delStatus, remark, todayBillable, fgProduction, financeStatus, oem(1/0)] */
+const PO = { d:null, cust:[], months:[], by:'cust', show:'all', q:'', draw:{}, sort:'cust' };
+const TODAY = (() => { const t = new Date(); t.setHours(0, 0, 0, 0); return t; })(), YMNOW = `${TODAY.getFullYear()}-${String(TODAY.getMonth() + 1).padStart(2, '0')}`;
+const dd = s => s ? new Date(s + 'T00:00') : null, days = (a, b) => Math.round((a - b) / 864e5);
+const dfmt = s => s ? new Date(s + 'T00:00').toLocaleDateString('en-IN', { day:'2-digit', month:'short', year:'2-digit' }) : '—';
+const ymLab = k => k === 'none' ? 'No date' : new Date(k + '-01T00:00').toLocaleDateString('en-IN', { month:'short', year:'2-digit' });
+function poLine(r){ const bal = +r[9] || 0, rate = +r[10] || 0, blocked = !!r[13], billQ = blocked ? 0 : Math.min(bal, Math.max(0, +r[12] || 0)), prod = dd(r[15]), cust = dd(r[14]), init = dd(r[16]);
+  const rev = r[17] === 'Revised' || (init && prod && +init !== +prod);
+  let st = 'run', stl = 'On track';
+  if (billQ >= bal && bal > 0) { st = 'ok'; stl = 'Ready to bill'; }
+  else if (blocked) { st = 'hold'; stl = String(r[21] || 'On hold').replace(/^Blocked\s*DueTo\s*/i, 'Hold: ').slice(0, 34); }
+  else if (!prod) { st = 'nd'; stl = 'No production date'; }
+  else if (prod < TODAY) { st = 'od'; stl = `Production date passed (${days(TODAY, prod)} d)`; }
+  else if (cust && prod > cust) { st = 'late'; stl = `${days(prod, cust)} d after customer date`; }
+  if (st === 'ok' && cust && cust < TODAY) stl = `Ready – customer date passed ${days(TODAY, cust)} d ago`;
+  return { r, bal, rate, val:bal * rate, billQ, billV:billQ * rate, rem:bal - billQ, prod, cust, init, rev, st, stl, blocked }; }
+async function poLoad(){
+  try { PO.d = await rpc('oem_pending_get', {}); } catch (e) { $('poSub').textContent = 'Pending orders not available yet – ' + e.message; return; }
+  const custs = poCustomers(); if (!PO.cust.length) PO.cust = custs.map(c => c[0]);
+  PO.draw.c = ms($('poCust'), () => poCustomers().map(([c, v]) => ({ value:c, label:`${c} — ₹${f2(L(v))} L` })), () => PO.cust, v => PO.cust = v, 'Choose customers', null, sel => sel.length === poCustomers().length ? 'All OEM customers' : sel.length === 1 ? sel[0] : sel.length + ' customers', renderPO);
+  PO.draw.m = ms($('poMonths'), () => poMonthItems(), () => PO.months, v => PO.months = v, 'All months', null, sel => sel.length ? (sel.length <= 2 ? sel.map(ymLab).join(', ') : sel.length + ' months') : 'All months', renderPO);
+  renderPO(); }
+const poRows = () => ((PO.d && PO.d.rows) || []).filter(r => r[22]).map(poLine);
+function poCustomers(){ const m = {}; poRows().forEach(l => m[l.r[3]] = (m[l.r[3]] || 0) + l.val); return Object.entries(m).sort((a, b) => b[1] - a[1]); }
+const poMk = l => { const s = PO.by === 'cust' ? l.r[14] : PO.by === 'prod' ? l.r[15] : l.r[2]; return s ? s.slice(0, 7) : 'none'; };
+function poMonthItems(){ const set = new Set(poRows().map(poMk)); return [...set].sort((a, b) => a === 'none' ? 1 : b === 'none' ? -1 : a.localeCompare(b)).map(k => ({ value:k, label:ymLab(k) })); }
+function poFiltered(){ const cs = new Set(PO.cust), ms2 = new Set(PO.months), q = PO.q.toLowerCase();
+  return poRows().filter(l => cs.has(l.r[3]) && (!ms2.size || ms2.has(poMk(l))) && (!q || [l.r[1], l.r[3], l.r[6], l.r[7], l.r[8]].some(x => String(x || '').toLowerCase().includes(q)))
+    && (PO.show === 'all' || (PO.show === 'bill' ? l.billQ > 0 : PO.show === 'rev' ? l.rev : ['od', 'late', 'hold', 'nd'].includes(l.st)))); }
+function renderPO(){
+  if (!PO.d) return; const Lns = poFiltered(), sum = (a, f) => a.reduce((t, x) => t + f(x), 0);
+  const tv = sum(Lns, l => l.val), tq = sum(Lns, l => l.bal), bv = sum(Lns, l => l.billV), bq = sum(Lns, l => l.billQ), oas = new Set(Lns.map(l => l.r[1])).size;
+  const FG = {}; Lns.forEach(l => { const k = l.r[6] || l.r[7]; FG[k] = Math.max(FG[k] || 0, +l.r[11] || 0); });
+  const need = {}; Lns.forEach(l => { const k = l.r[6] || l.r[7]; need[k] = (need[k] || 0) + l.bal; });
+  const cov = sum(Object.keys(need), k => Math.min(need[k], FG[k] || 0)), hold = Lns.filter(l => l.blocked), risk = Lns.filter(l => ['od', 'late'].includes(l.st)), rev = Lns.filter(l => l.rev);
+  const tile = (cls, l, v, u, x) => `<div class="pot ${cls}"><div class="l">${l}</div><div class="v">${v}<small>${u}</small></div><div class="x">${x}</div></div>`;
+  $('poTiles').innerHTML = tile('', 'Pending (ex-tax)', '₹' + f2(L(tv)), 'L', `${fq(tq)} pcs · ${Lns.length} lines · ${oas} OAs`) +
+    tile('g', 'Can bill today', '₹' + f2(L(bv)), 'L', `${fq(bq)} pcs · ${Lns.filter(l => l.billQ > 0).length} lines (FG ready, OA unblocked)`) +
+    tile('', 'FG stock covers', tq ? Math.round(cov / tq * 100) : 0, '%', `${fq(cov)} of ${fq(tq)} pcs in FG stock now`) +
+    tile('r', 'On hold', '₹' + f2(L(sum(hold, l => l.val))), 'L', `${hold.length} lines – finance (RST / outstanding) or customer asked later`) +
+    tile('a', 'Delivery at risk', '₹' + f2(L(sum(risk, l => l.rem * l.rate))), 'L', `${risk.filter(l => l.st === 'od').length} past production date · ${risk.filter(l => l.st === 'late').length} after customer date`) +
+    tile('', 'Revised delivery dates', rev.length, '', `₹${f2(L(sum(rev, l => l.val)))} L on revised dates`);
+  // billing power
+  const wk0 = (() => { const t = new Date(TODAY); t.setDate(t.getDate() - ((t.getDay() + 6) % 7)); return t; })(), W = [];
+  for (let i = 0; i < 8; i++) { const a = new Date(+wk0 + i * 7 * 864e5); W.push({ a, b:new Date(+a + 6 * 864e5), v:0, q:0 }); }
+  let od = 0, later = 0, nod = 0; Lns.forEach(l => { const v = l.rem * l.rate; if (!v || l.blocked) return; if (!l.prod) { nod += v; return; } if (l.prod < TODAY) { od += v; return; }
+    const w = W.find(x => l.prod >= x.a && l.prod <= x.b); if (w) { w.v += v; w.q += l.rem; } else later += v; });
+  const bars = [{ lab:'Today', sub:'billable', v:bv, c:'#0f7a36' }, { lab:'Overdue', sub:'prod. date passed', v:od, c:'#b42323' }].concat(W.map((w, i) => ({ lab:w.a.toLocaleDateString('en-IN', { day:'2-digit', month:'short' }), sub:i ? 'week' : 'this week', v:w.v, c:'#2a78d6' })), [{ lab:'Later', sub:'after 8 wks', v:later, c:'#7aa7e0' }, { lab:'No date', sub:'production', v:nod, c:'#a9b4c6' }]);
+  const mx = Math.max(1, ...bars.map(b => L(b.v))), Wd = 680, H = 250, T = 22, B = 44, Lm = 8, bw = (Wd - Lm * 2) / bars.length;
+  $('poWeek').innerHTML = `<svg viewBox="0 0 ${Wd} ${H}" role="img">` + bars.map((b, i) => { const h = (H - T - B) * L(b.v) / mx, x = Lm + i * bw + bw * .18, y = H - B - h;
+    return `<rect x="${x}" y="${y}" width="${bw * .64}" height="${Math.max(h, b.v ? 1.5 : 0)}" rx="4" fill="${b.c}"><title>${b.lab}: ₹${f2(L(b.v))} L</title></rect>${b.v ? `<text x="${x + bw * .32}" y="${y - 5}" text-anchor="middle" font-size="10.5" font-weight="700" fill="#16264d">${f2(L(b.v))}</text>` : ''}<text x="${x + bw * .32}" y="${H - B + 15}" text-anchor="middle" font-size="10.5" fill="#16264d" font-weight="700">${b.lab}</text><text x="${x + bw * .32}" y="${H - B + 28}" text-anchor="middle" font-size="9" fill="#7a8fb8">${b.sub}</text>`; }).join('') + '</svg>';
+  const M = {}; const add = (k, f, v) => { const o = (M[k] = M[k] || { now:0, prod:0, q:0 }); o[f] += v; };
+  Lns.forEach(l => { if (l.billV) add(YMNOW, 'now', l.billV); const v = l.rem * l.rate; if (!v || l.blocked) return;
+    const k = !l.prod ? 'none' : l.prod < TODAY ? YMNOW : l.r[15].slice(0, 7); add(k, 'prod', v); });
+  const mk = Object.keys(M).sort((a, b) => a === 'none' ? 1 : b === 'none' ? -1 : a.localeCompare(b)); let cum = 0;
+  $('poMonth').innerHTML = `<table class="potm"><thead><tr><th style="text-align:left">Month</th><th>Billable now (₹ L)</th><th>From production (₹ L)</th><th>Total (₹ L)</th><th>Cumulative</th></tr></thead><tbody>` +
+    mk.map(k => { const o = M[k], t = o.now + o.prod; cum += t; return `<tr><td style="text-align:left"><b>${ymLab(k)}</b>${k === YMNOW ? ' <span class="sub">(incl. overdue)</span>' : ''}</td><td>${o.now ? f2(L(o.now)) : '—'}</td><td>${o.prod ? f2(L(o.prod)) : '—'}</td><td><b>${f2(L(t))}</b></td><td>${f2(L(cum))}</td></tr>`; }).join('') +
+    `<tr class="t"><td style="text-align:left">Total (unblocked)</td><td>${f2(L(sum(mk, k => M[k].now)))}</td><td>${f2(L(sum(mk, k => M[k].prod)))}</td><td>${f2(L(cum))}</td><td></td></tr></tbody></table><div class="sub" style="margin-top:6px">On-hold lines (₹${f2(L(sum(hold, l => l.val)))} L) are left out until they are unblocked.</div>`;
+  // model-wise
+  const MD = {}; Lns.forEach(l => { const k = l.r[7] || l.r[6]; const o = (MD[k] = MD[k] || { q:0, v:0, bq:0, bv:0, fg:{}, nx:null, cs:new Set(), late:0 }); o.q += l.bal; o.v += l.val; o.bq += l.billQ; o.bv += l.billV; o.fg[l.r[6] || k] = Math.max(o.fg[l.r[6] || k] || 0, +l.r[11] || 0); o.cs.add(l.r[3]);
+    if (l.rem > 0 && l.prod && (!o.nx || l.prod < o.nx)) o.nx = l.prod; if (['od', 'late'].includes(l.st)) o.late++; });
+  const mr = Object.entries(MD).sort((a, b) => b[1].v - a[1].v);
+  $('poModel').innerHTML = `<table><thead><tr><th style="text-align:left">Model</th><th>Pending qty</th><th>Pending ₹ L</th><th>FG stock</th><th>Short of stock</th><th>Billable today</th><th>Billable ₹ L</th><th>Next production</th><th>At risk lines</th><th style="text-align:left">Customers</th></tr></thead><tbody>` +
+    mr.map(([k, o]) => { const fg = Object.values(o.fg).reduce((t, x) => t + x, 0), sh = Math.max(0, o.q - fg);
+      return `<tr><td style="text-align:left"><b>${esc(k)}</b></td><td>${fq(o.q)}</td><td>${f2(L(o.v))}</td><td>${fq(fg)}</td><td style="color:${sh ? '#b42323' : '#0f7a36'};font-weight:700">${sh ? fq(sh) : '✓ covered'}</td><td>${o.bq ? fq(o.bq) : '—'}</td><td>${o.bv ? f2(L(o.bv)) : '—'}</td><td>${o.nx ? o.nx.toLocaleDateString('en-IN', { day:'2-digit', month:'short', year:'2-digit' }) : '—'}</td><td>${o.late ? `<span class="pchip pc-late">${o.late}</span>` : '—'}</td><td style="text-align:left;white-space:normal">${esc([...o.cs].map(c => c.split(/[ ,]/)[0]).join(', '))}</td></tr>`; }).join('') + '</tbody></table>';
+  // lines
+  const sorted = Lns.slice().sort((a, b) => (a.r[14] || '9').localeCompare(b.r[14] || '9') || a.r[3].localeCompare(b.r[3]));
+  $('poLinesSub').textContent = `— ${sorted.length} lines, sorted by customer delivery date · status from production date vs customer date · ↻ = delivery date revised`;
+  $('poLines').innerHTML = `<table><thead><tr><th style="text-align:left">OA</th><th style="text-align:left">Customer</th><th style="text-align:left">Model</th><th>Pending qty</th><th>₹ L</th><th>FG stock</th><th>Billable today</th><th>Customer delivery</th><th>Production date</th><th style="text-align:left">Status</th><th style="text-align:left">Remarks</th></tr></thead><tbody>` +
+    sorted.map(l => { const r = l.r, dc = l.cust ? days(l.cust, TODAY) : null;
+      return `<tr><td style="text-align:left"><b>${esc(r[1])}</b><br><span class="sub">${dfmt(r[2])} · ${esc(r[0])}</span></td><td style="text-align:left" class="w">${esc(r[3])}</td><td style="text-align:left" class="w"><b>${esc(r[7])}</b><br><span class="sub">${esc(r[6] || '')}</span></td>
+        <td>${fq(l.bal)}</td><td>${f2(L(l.val))}</td><td>${fq(+r[11] || 0)}</td><td>${l.billQ ? `<b style="color:#0f7a36">${fq(l.billQ)}</b><br><span class="sub">₹${f2(L(l.billV))} L</span>` : '—'}</td>
+        <td>${dfmt(r[14])}${dc != null ? `<br><span class="sub" style="color:${dc < 0 ? '#b42323' : '#7a8fb8'}">${dc < 0 ? Math.abs(dc) + ' d ago' : 'in ' + dc + ' d'}</span>` : ''}</td>
+        <td>${dfmt(r[15])}${l.rev ? `<span class="prev" title="Initial date ${dfmt(r[16])}">↻ was ${dfmt(r[16])}</span>` : ''}</td>
+        <td style="text-align:left"><span class="pchip pc-${l.st}">${esc(l.stl)}</span></td><td class="w" style="text-align:left"><span class="sub">${esc(r[18] || '')}</span></td></tr>`; }).join('') + (sorted.length ? '' : '<tr><td colspan="11" class="sub" style="text-align:center;padding:20px">No lines for this filter.</td></tr>') + '</tbody></table>';
+  const at = PO.d.synced_at ? new Date(PO.d.synced_at).toLocaleString('en-IN', { day:'2-digit', month:'short', hour:'2-digit', minute:'2-digit' }) : '—';
+  $('poSub').textContent = `From ${PO.d.file || 'the Pending Orders sheet'} (tabs PendingOrders-ELM&CBE&AHD + ADIGA) · synced ${at} · OEM customers only · values ex-tax`;
+}
+toggle('poBy', d => { PO.by = d.b; PO.months = []; PO.draw.m && PO.draw.m(); renderPO(); });
+toggle('poShow', d => { PO.show = d.s; renderPO(); });
+$('poQ').oninput = e => { PO.q = e.target.value; renderPO(); };
+$('poReset').onclick = () => { PO.cust = poCustomers().map(c => c[0]); PO.months = []; PO.q = ''; $('poQ').value = ''; Object.values(PO.draw).forEach(f => f()); renderPO(); };
+$('poCsv').onclick = () => { const out = [['OA', 'OA date', 'Source', 'Customer', 'Model', 'Cat code', 'Pending qty', 'Rate (Rs, ex-tax)', 'Pending value (Rs L)', 'FG stock', 'Billable today qty', 'Billable today (Rs L)', 'Customer delivery', 'Production date', 'Initial date', 'Revised', 'Status', 'Finance status', 'Remarks']];
+  poFiltered().forEach(l => { const r = l.r; out.push([r[1], r[2], r[0], r[3], r[7], r[6], l.bal, l.rate, L(l.val).toFixed(2), r[11], l.billQ, L(l.billV).toFixed(2), r[14] || '', r[15] || '', r[16] || '', l.rev ? 'Yes' : '', l.stl, r[21] || '', r[18] || '']); });
+  csvDownload(`oem_pending_vs_stock_${new Date().toISOString().slice(0, 10)}.csv`, out); };
+poLoad();
 function setView(v){ VIEW = v; document.querySelectorAll('.card.ovw').forEach(x => x.style.display = v === 'all' ? '' : 'none'); $('cvWrap').style.display = v === 'cust' ? '' : 'none';
   if (v === 'cust' && S.data) { cvInit(); renderCV(); } }
 toggle('viewMode', d => setView(d.v));
