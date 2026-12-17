@@ -152,6 +152,13 @@ td .src{display:block;font-size:11px;color:var(--mut);margin-top:2px}
 .kit table{width:100%;border-collapse:collapse;font-size:12px;margin-top:6px}.kit th{background:#f3f6fb;color:#4c628a;font-size:10px;text-transform:uppercase;letter-spacing:.05em;text-align:left;padding:5px 7px}.kit td{border-top:1px solid #eef2f7;padding:5px 7px;vertical-align:top}
 .kit .acts{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}.kit .acts button{width:auto;flex:none}.kit .acts button{font:inherit;font-size:12px;font-weight:700;border-radius:8px;padding:5px 11px;cursor:pointer;border:1px solid #cfd6e3;background:#fff;color:#0a3d6b}
 .kit .acts .ap{background:#0f7a36;color:#fff;border-color:transparent}.kit .acts .rj{color:#b42323;border-color:#f3c0c0}
+/* 17-Dec-2026: our equivalent per model, consultant check, what was read / not read */
+.kit .oq input{width:100%;font:inherit;font-size:12px;font-weight:700;color:#0b7d5c;border:1px solid #9be8d3;border-radius:7px;padding:4px 7px;background:#f3fdf9}
+.kit .oq b{color:#0b7d5c}.kit .oq .fm{display:block;color:#5b6f93;font-size:11px;margin-top:2px}.kit .oq .by{font-size:10px;font-weight:800;color:#0b7d5c;background:#dff7ea;border-radius:999px;padding:1px 6px;margin-left:4px}
+.kit .kwhy{display:block;font-size:11.5px;color:#0f5132;line-height:1.45;margin-top:3px}.kit .kwhy .w{display:block;color:#a8650a;background:#fff6e5;border-radius:6px;padding:3px 6px;margin-top:3px}.kit .kwhy .bad{color:#b42323}
+.kcov{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:6px;margin:8px 0 2px}.kcov div{border-radius:9px;padding:6px 9px;font-size:11.5px;line-height:1.45}
+.kcov b{display:block;font-size:10.5px;text-transform:uppercase;letter-spacing:.05em;margin-bottom:2px}.kcov .r{background:#eef7ff;color:#1d4f86}.kcov .n{background:#fff1f1;color:#9b1c1c}.kcov .x{background:#f4f6f9;color:#55657e}.kcov .i{background:#fff6e5;color:#8a5300}
+.kcov ul{margin:0;padding-left:15px}
 .fi{border:1px solid #bfe9d8;background:linear-gradient(110deg,#f2fcf7,#fff)}.fi table{width:100%;border-collapse:collapse;font-size:13px}.fi th{background:#0b7d5c;color:#fff;text-align:left;padding:7px 9px;font-size:11px;text-transform:uppercase;letter-spacing:.04em}.fi td{border-bottom:1px solid #e3f3ec;padding:7px 9px;vertical-align:top}
 </style></head>
 <body><div class="wrap">
@@ -178,6 +185,8 @@ td .src{display:block;font-size:11px;color:var(--mut);margin-top:2px}
       <div class="kkind" id="kKind"><button data-k="datasheet" class="on">Datasheet</button><button data-k="price list">Price list</button><button data-k="photo">Photo / catalogue</button><button data-k="market price">Market price / note</button></div>
       <div class="row"><input id="kBrand" list="kBrands" placeholder="Brand (e.g. Schneider, Rishabh, Selec)"><input id="kModel" placeholder="Model (optional)"></div>
       <datalist id="kBrands"></datalist>
+      <input id="kOurs" list="kOursL" placeholder="Our model to compare with (optional, e.g. PN 8700) – blank: we suggest">
+      <datalist id="kOursL"></datalist>
       <textarea id="kNote" placeholder="Note (optional) – e.g. 'Selec quoted MFM at ₹4,200 at Prestige site, Dec 2026' or what the customer said"></textarea>
       <div class="row"><input id="kBy" placeholder="Your name"><button class="btn pri" id="kGo">📤 Share &amp; read with AI</button></div>
       <div class="kmsg" id="kMsg"></div>
@@ -574,33 +583,51 @@ function kbDraw() {
   const L = KB.tab === 'pending' ? P : KB.tab === 'approved' ? A : M;
   $('kList').innerHTML = KB.err && !KB.loaded ? `<div class="note">${esc(KB.err)}</div>` : L.length ? L.map(kbItem).join('') : `<div class="note">${KB.tab === 'pending' ? 'Nothing waiting for review.' : 'Nothing here yet.'}</div>`;
   const br = new Set(); D && D.families.forEach(f => f.ranges.forEach(r => !r.ours && br.add(r.brand))); $('kBrands').innerHTML = [...br].sort().map(b => `<option value="${esc(b)}">`).join('');
+  if (D) $('kOursL').innerHTML = ourList().map(o => `<option value="${esc(o)}">`).join('');
 }
-function kbModels(ai) { const ms = (ai && ai.models) || []; if (!ms.length) return '';
-  return `<table><thead><tr><th>Model</th><th>Our family</th><th>Price</th><th>Key specs</th></tr></thead><tbody>${ms.slice(0, 12).map(m => `<tr><td><b>${esc(m.model)}</b>${m.desc ? `<br><small style="color:#5b6f93">${esc(m.desc)}</small>` : ''}</td><td>${esc(famName(m.family_id) || '—')}</td><td>${esc(m.price || '—')}${m.price_note ? `<br><small style="color:#5b6f93">${esc(m.price_note)}</small>` : ''}</td><td>${Object.entries(m.specs || {}).slice(0, 6).map(([k, v]) => `<small><b>${esc(m.family_id ? famParam(m.family_id, k) : k)}:</b> ${esc(v)}</small>`).join('<br>')}${m.extra ? `<br><small>${esc(m.extra)}</small>` : ''}</td></tr>`).join('')}${ms.length > 12 ? `<tr><td colspan="4" style="color:#7c93b8">+${ms.length - 12} more models</td></tr>` : ''}</tbody></table>`; }
-function kbItem(x, noAct) { const ai = x.ai || {};
+// 17-Dec-2026: our model → family (same rule as lib/compMatch.js): PN 8700H → PN 8700 family
+let OCODES = null;
+function famOfModel(m) { if (!OCODES) { OCODES = []; D.families.forEach(f => { const o = f.ranges.find(r => r.ours); if (o) (o.name.match(/\b[A-Zµ]{1,5}\s?-?\s?\d{2,4}[A-Z]{0,2}\b/gi) || []).forEach(c => OCODES.push({ c:nz(c.replace(/µ/g, 'U')).toUpperCase(), f:f.id })); }); }
+  const k = nz(String(m || '').replace(/µ/g, 'U')).toUpperCase(); if (k.length < 3) return null; let best = null;
+  OCODES.forEach(x => { let sc = 0; if (k === x.c) sc = 100; else if (k.startsWith(x.c)) sc = 80 + x.c.length; else if (x.c.length >= 5 && k.slice(0, x.c.length - 2) === x.c.slice(0, -2)) sc = 40 + x.c.length;
+    if (sc && (!best || sc > best.sc)) best = { sc, f:x.f }; }); return best ? best.f : null; }
+function ourList() { const s = new Set(); D && D.families.forEach(f => { const o = f.ranges.find(r => r.ours); if (!o) return; s.add(o.name.replace(/\s*\(.*$/, ''));
+  (o.name.match(/\b[A-Zµ]{1,5}\s?-?\s?\d{2,4}[A-Z]{0,2}\b/gi) || []).forEach(c => s.add(c)); }); return [...s].sort(); }
+function kbOurCell(x, m, i, edit) {
+  const val = m.our_model || '', f = famOfModel(val) || m.family_id, by = m.our_by === 'document' ? 'from document' : m.our_by === 'engineer' ? 'engineer' : m.our_by === 'PM' ? 'PM' : '';
+  const warn = val && !famOfModel(val) ? `"${val}" is not in our comparison families – check the name` : m.check_family && f && f !== m.check_family ? `Our check suggests ${famName(m.check_family)}: ${m.check_why || ''}` : m.warn || '';
+  return `<td class="oq">${edit ? `<input list="kOursL" data-ko="${x.id}|${i}" value="${esc(val)}" placeholder="${esc(m.our_suggest || 'type our model')}">` : `<b>${esc(val || m.our_suggest || '—')}</b>`}${by ? `<span class="by">${esc(by)}</span>` : ''}
+    <span class="fm">${esc(famName(f) || '—')}${!val && m.our_suggest ? ' · suggested: ' + esc(m.our_suggest) : val && m.our_suggest ? ' · variant: ' + esc(m.our_suggest.replace(/^.*? – /, '')) : ''}</span>
+    <span class="kwhy"><span class="tk" data-kt="${x.id}|${i}">${(m.why || []).map(w => `<span class="${/^⚠/.test(w) ? 'bad' : ''}">${/^⚠/.test(w) ? '' : '✔ '}${esc(w)}</span>`).join('<br>')}</span>${warn ? `<span class="w" data-kw="${x.id}|${i}">⚠ ${esc(warn)}</span>` : `<span class="w" data-kw="${x.id}|${i}" style="display:none"></span>`}</span></td>`; }
+function kbModels(ai, x) { const ms = (ai && ai.models) || []; if (!ms.length) return ''; const edit = KB.pm && x && x.id && !x.noAct;
+  return `<table><thead><tr><th>Competitor model</th><th>Our equivalent${edit ? ' (type to change)' : ''}</th><th>Key specs read</th></tr></thead><tbody>${ms.map((m, i) => `<tr><td><b>${esc(m.model)}</b>${m.sheet ? `<br><small style="color:#7c93b8">${esc(m.sheet)}</small>` : ''}${m.desc ? `<br><small style="color:#5b6f93">${esc(m.desc)}</small>` : ''}</td>${kbOurCell(x || {}, m, i, edit)}<td>${Object.entries(m.specs || {}).map(([k, v]) => `<small><b>${esc(m.family_id ? famParam(m.family_id, k) : k)}:</b> ${esc(v)}</small>`).join('<br>')}${m.price ? `<br><small><b>Price:</b> ${esc(m.price)}${m.price_note ? ' (' + esc(m.price_note) + ')' : ''}</small>` : ''}${m.extra ? `<br><small>${esc(m.extra)}</small>` : ''}</td></tr>`).join('')}</tbody></table>`; }
+function kbCov(ai) { const c = ai && ai.coverage; if (!c) return ''; const ul = a => `<ul>${a.map(t => `<li>${esc(t)}</li>`).join('')}</ul>`;
+  return `<div class="kcov">${(c.read || []).length ? `<div class="r"><b>📖 Read</b>${ul(c.read)}</div>` : ''}<div class="n"><b>⛔ Not read</b>${(c.not_read || []).length ? ul(c.not_read) : 'Nothing – complete document read'}</div>${(c.not_needed || []).length ? `<div class="x"><b>➖ Read but not needed</b>${ul(c.not_needed)}</div>` : ''}${(c.issues || []).length ? `<div class="i"><b>⚠ Check in the document</b>${ul(c.issues)}</div>` : ''}</div>`; }
+function kbItem(x, noAct) { const ai = x.ai || {}; if (noAct) x = Object.assign({}, x, { noAct:true });
   return `<div class="kit"><div class="t"><span class="kst ${x.status}">${x.status}</span><span class="kkd">${esc(x.kind || 'note')}</span><b>${esc(x.brand || 'Unknown brand')}${x.model ? ' · ' + esc(x.model) : ''}</b><span class="m">by ${esc(x.by_name || x.by_email)} · ${new Date(x.at).toLocaleDateString('en-IN', { day:'2-digit', month:'short', year:'2-digit' })}${x.reviewed_by ? ' · ' + x.status + ' by ' + esc(x.reviewed_by.split('@')[0]) : ''}</span></div>
-    ${ai.summary ? `<div class="s">${esc(ai.summary)}</div>` : ai.error ? `<div class="s" style="color:#b42323">AI could not read it: ${esc(ai.error)}</div>` : ''}${ai.market ? `<div class="s">💬 ${esc(ai.market)}</div>` : ''}${x.note ? `<div class="nt">“${esc(x.note)}”</div>` : ''}${kbModels(ai)}
-    <div class="acts">${x.file_name ? `<button data-kf="${x.id}">📄 ${esc(x.file_name.slice(0, 40))}</button>` : ''}${KB.pm && x.status === 'pending' && !noAct ? `<button class="ap" data-kr="approve|${x.id}">✓ Approve – add to knowledge</button><button class="rj" data-kr="reject|${x.id}">✕ Reject</button>` : ''}</div></div>`; }
+    ${ai.summary ? `<div class="s">${esc(ai.summary)}</div>` : ai.error ? `<div class="s" style="color:#b42323">AI could not read it: ${esc(ai.error)}</div>` : ''}${ai.market ? `<div class="s">💬 ${esc(ai.market)}</div>` : ''}${x.note ? `<div class="nt">“${esc(x.note)}”</div>` : ''}${ai.ours ? `<div class="nt">Engineer asked to compare with: <b>${esc(ai.ours)}</b></div>` : ''}${kbCov(ai)}${kbModels(ai, x)}
+    <div class="acts">${x.file_name ? `<button data-kf="${x.id}">📄 ${esc(x.file_name.slice(0, 40))}</button>` : ''}${KB.pm && !noAct ? `${x.status === 'pending' ? `<button class="ap" data-kr="approve|${x.id}">✓ Approve – add to knowledge</button>` : ''}<button data-kr="save|${x.id}">💾 Save our models</button>${x.status === 'pending' ? `<button class="rj" data-kr="reject|${x.id}">✕ Reject</button>` : ''}${x.file_name ? `<button data-krr="${x.id}" title="Read the file again with the latest rules">↻ Re-read</button>` : ''}` : ''}</div></div>`; }
 async function kbFileText(f) {   // Excel / CSV → text for the AI (the file itself is stored as well)
-  if (/\.(csv|txt)$/i.test(f.name)) return (await f.text()).slice(0, 120000);
-  if (!/\.xlsx?$/i.test(f.name)) return '';
+  if (/\.(csv|txt)$/i.test(f.name)) return { text:(await f.text()).slice(0, 200000), sheets:[] };
+  if (!/\.xlsx?$/i.test(f.name)) return { text:'', sheets:[] };
   if (!window.XLSX) await new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js'; s.onload = ok; s.onerror = no; document.head.appendChild(s); });
-  const wb = XLSX.read(await f.arrayBuffer(), { type:'array' }); return wb.SheetNames.map(n => '## ' + n + '\n' + XLSX.utils.sheet_to_csv(wb.Sheets[n])).join('\n').slice(0, 120000); }
+  const wb = XLSX.read(await f.arrayBuffer(), { type:'array' });   // every sheet; empty cells / rows dropped so the AI gets the whole file
+  return { sheets:wb.SheetNames, text:wb.SheetNames.map(n => '## Sheet: ' + n + '\n' + XLSX.utils.sheet_to_csv(wb.Sheets[n], { blankrows:false }).split('\n').map(l => l.replace(/,+$/, '').replace(/,{2,}/g, ',')).filter(l => l.replace(/,/g, '').trim()).join('\n')).join('\n').slice(0, 200000) }; }
 async function kbSend() {
   const f = KB.file, note = $('kNote').value.trim(), msg = t => { $('kMsg').className = 'kmsg'; $('kMsg').textContent = t; };
   if (!f && !note) { $('kMsg').className = 'kmsg e'; $('kMsg').textContent = 'Add a file or write a note.'; return; }
   if (f && f.size > 15 * 1024 * 1024) { $('kMsg').className = 'kmsg e'; $('kMsg').textContent = 'File is larger than 15 MB.'; return; }
   $('kGo').disabled = true; $('kRes').innerHTML = '';
   try { try { const m = JSON.parse(localStorage.getItem('rxMe') || '{}'); m.by = $('kBy').value.trim(); localStorage.setItem('rxMe', JSON.stringify(m)); } catch (e) {}
-    let path = null, mime = f ? (f.type || '') : '', text = '';
+    let path = null, mime = f ? (f.type || '') : '', text = '', sheets = [];
     if (f) { msg('Uploading ' + f.name + '…'); const sg = await kbApi({ action:'sign', name:f.name, size:f.size });
       const up = await fetch(sg.url, { method:'PUT', headers:{ 'Content-Type':mime || 'application/octet-stream', 'x-upsert':'true' }, body:f }); if (!up.ok) throw new Error('Upload failed (' + up.status + ')');
-      path = sg.path; text = await kbFileText(f).catch(() => ''); }
+      path = sg.path; const ft = await kbFileText(f).catch(() => ({ text:'', sheets:[] })); text = ft.text; sheets = ft.sheets; }
     msg('Reading it with AI… (20–40 s)');
-    const j = await kbApi({ action:'ingest', path, name:f ? f.name : null, mime, size:f ? f.size : 0, kind:KB.kind, brand:$('kBrand').value.trim(), model:$('kModel').value.trim(), note, text, by:$('kBy').value.trim() });
+    const j = await kbApi({ action:'ingest', path, name:f ? f.name : null, mime, size:f ? f.size : 0, kind:KB.kind, brand:$('kBrand').value.trim(), model:$('kModel').value.trim(), ours:$('kOurs').value.trim(), note, text, sheets, by:$('kBy').value.trim() });
     $('kMsg').className = 'kmsg o'; $('kMsg').textContent = j.aiError ? 'Saved for PM review (AI could not read it: ' + j.aiError + ')' : 'Thanks! Saved for PM review. This is what the AI understood:';
     if (j.item) $('kRes').innerHTML = kbItem(Object.assign({}, j.item, { status:'pending' }), true);
-    KB.file = null; $('kFn').textContent = ''; $('kFile').value = ''; $('kNote').value = ''; $('kModel').value = ''; KB.tab = KB.pm ? 'pending' : 'mine'; kbLoad();
+    KB.file = null; $('kFn').textContent = ''; $('kFile').value = ''; $('kNote').value = ''; $('kModel').value = ''; $('kOurs').value = ''; KB.tab = KB.pm ? 'pending' : 'mine'; kbLoad();
   } catch (e) { $('kMsg').className = 'kmsg e'; $('kMsg').textContent = 'Not saved – ' + e.message; }
   finally { $('kGo').disabled = false; }
 }
@@ -621,14 +648,32 @@ $('kTabs').onclick = e => { const b = e.target.closest('[data-t]'); if (b) { KB.
 document.addEventListener('click', async e => {
   const f = e.target.closest('[data-kf]'); if (f) { try { const j = await kbApi({ action:'file', id:+f.dataset.kf }); window.open(j.url, '_blank', 'noopener'); } catch (x) { toast(x.message); } return; }
   const r = e.target.closest('[data-kr]'); if (r) { const [action, id] = r.dataset.kr.split('|'); r.disabled = true;
-    try { await kbApi({ action:'review', id:+id, decision:action }); toast(action === 'approve' ? 'Approved – added to competitor knowledge' : 'Rejected'); kbLoad(); }
-    catch (x) { r.disabled = false; toast(x.message); } }
+    try { const ed = kbEdits(+id); await kbApi(Object.assign({ action:'review', id:+id, decision:action }, ed || {}));
+      toast(action === 'approve' ? 'Approved – added to competitor knowledge' : action === 'save' ? 'Our models saved' : 'Rejected'); kbLoad(); }
+    catch (x) { r.disabled = false; toast(x.message); } return; }
+  const rr = e.target.closest('[data-krr]'); if (rr) { const id = +rr.dataset.krr, it = KB.items.find(z => z.id === id); rr.disabled = true; rr.textContent = '↻ Reading again… (20–40 s)';
+    try { let text = '', sheets = [];
+      if (it && /\.(xlsx?|csv|txt)$/i.test(it.file_name || '')) { const u = await kbApi({ action:'file', id }); const bl = await (await fetch(u.url)).blob();
+        const ft = await kbFileText(Object.assign(bl, { name:it.file_name, text:() => bl.text(), arrayBuffer:() => bl.arrayBuffer() })); text = ft.text; sheets = ft.sheets; }
+      await kbApi({ action:'reread', id, text, sheets }); toast('Read again with the latest rules'); kbLoad(); }
+    catch (x) { rr.disabled = false; rr.textContent = '↻ Re-read'; toast(x.message); } }
 });
+// PM edits of "our equivalent" → saved into the upload's AI data (family follows the model typed)
+function kbEdits(id) { const it = KB.items.find(z => z.id === id); if (!it || !it.ai) return null; const ins = [...document.querySelectorAll(`[data-ko^="${id}|"]`)]; if (!ins.length) return null;
+  const ai = JSON.parse(JSON.stringify(it.ai)); ins.forEach(n => { const i = +n.dataset.ko.split('|')[1], m = ai.models[i], v = n.value.trim(); if (!m) return;
+    if (v !== (m.our_model || '')) { m.our_model = v || null; m.our_by = v ? 'PM' : null; } const f = v && famOfModel(v); if (f) m.family_id = f; else if (!v && m.check_family) m.family_id = m.check_family; });
+  return { ai, family_id:(ai.models.find(m => m.family_id) || {}).family_id || null }; }
+document.addEventListener('input', e => { const n = e.target.closest('[data-ko]'); if (!n) return; const [id, i] = n.dataset.ko.split('|'), it = KB.items.find(z => z.id === +id), m = it && it.ai.models[+i]; if (!m) return;
+  const v = n.value.trim(), f = famOfModel(v), w = document.querySelector(`[data-kw="${id}|${i}"]`), fm = n.parentNode.querySelector('.fm');
+  if (fm) fm.textContent = (famName(f || m.family_id) || '—') + (v ? '' : m.our_suggest ? ' · suggested: ' + m.our_suggest : '');
+  const t = v && !f ? `"${v}" is not in our comparison families – check the name` : f && m.check_family && f !== m.check_family ? `Our check suggests ${famName(m.check_family)}: ${m.check_why || ''}` : '';
+  if (w) { w.textContent = t ? '⚠ ' + t : ''; w.style.display = t ? '' : 'none'; }
+  const tk = document.querySelector(`[data-kt="${id}|${i}"]`); if (tk) tk.style.display = !v || (f || m.family_id) === m.family_id ? '' : 'none'; });   // reasons belong to the family shown
 function fiCard() {   // approved field intelligence for the family on screen
   const rows = []; KB.items.filter(x => x.status === 'approved').forEach(x => ((x.ai || {}).models || []).forEach(m => { if (m.family_id === fam().id) rows.push({ x, m }); }));
   if (!rows.length) return '';
-  return `<div class="card fi"><p class="h2">🛰 Field intelligence for this family <span class="note">(${rows.length} competitor model${rows.length > 1 ? 's' : ''} from approved uploads)</span></p><div class="tw"><table><thead><tr><th>Brand · model</th><th>Price seen</th><th>Specs</th><th>Shared by</th></tr></thead><tbody>` +
-    rows.map(({ x, m }) => `<tr><td><b>${esc(x.brand || '')} ${esc(m.model)}</b>${m.desc ? `<br><small style="color:#5b6f93">${esc(m.desc)}</small>` : ''}</td><td>${esc(m.price || '—')}${m.price_note ? `<br><small style="color:#5b6f93">${esc(m.price_note)}</small>` : ''}</td><td>${Object.entries(m.specs || {}).map(([k, v]) => `<small><b>${esc(famParam(m.family_id, k))}:</b> ${esc(v)}</small>`).join('<br>') || '—'}</td><td>${esc(x.by_name || x.by_email)}<br><small style="color:#5b6f93">${new Date(x.at).toLocaleDateString('en-IN', { day:'2-digit', month:'short', year:'2-digit' })} · ${esc(x.kind || '')}</small></td></tr>`).join('') + `</tbody></table></div></div>`; }
+  return `<div class="card fi"><p class="h2">🛰 Field intelligence for this family <span class="note">(${rows.length} competitor model${rows.length > 1 ? 's' : ''} from approved uploads)</span></p><div class="tw"><table><thead><tr><th>Brand · model</th><th>Our equivalent</th><th>Price seen</th><th>Specs</th><th>Shared by</th></tr></thead><tbody>` +
+    rows.map(({ x, m }) => `<tr><td><b>${esc(x.brand || '')} ${esc(m.model)}</b>${m.desc ? `<br><small style="color:#5b6f93">${esc(m.desc)}</small>` : ''}</td><td><b style="color:#0b7d5c">${esc(m.our_model || m.our_suggest || '—')}</b>${(m.why || []).length ? `<br><small style="color:#0f5132">${esc(m.why.join(' · '))}</small>` : ''}</td><td>${esc(m.price || '—')}${m.price_note ? `<br><small style="color:#5b6f93">${esc(m.price_note)}</small>` : ''}</td><td>${Object.entries(m.specs || {}).map(([k, v]) => `<small><b>${esc(famParam(m.family_id, k))}:</b> ${esc(v)}</small>`).join('<br>') || '—'}</td><td>${esc(x.by_name || x.by_email)}<br><small style="color:#5b6f93">${new Date(x.at).toLocaleDateString('en-IN', { day:'2-digit', month:'short', year:'2-digit' })} · ${esc(x.kind || '')}</small></td></tr>`).join('') + `</tbody></table></div></div>`; }
 function csv() {
   const lines = [['Basket', 'Series', 'Family', 'Parameter', 'Priority', 'Ours', 'Competitor ahead', 'Their value(s)', 'Suggested action']], keep = S.fam, keepA = S.A;
   FL().forEach(i => { S.fam = i; const R = designRows(); R.forEach(e => e.who.forEach((a, w) => lines.push([fam().basket || '', fam().series || '', fam().name, e.p[1], e.p[4] >= 3 ? 'High' : e.p[4] === 2 ? 'Medium' : 'Low', [...e.ours.keys()].join(' / '), w, grp(a).join(' | '), D.action[e.p[0]] || '']))); });
@@ -736,7 +781,7 @@ function webCard(){
     return `<tr><td>${esc(p[1])}</td><td>${esc(w.values[p[0]] || 'not found')}</td><td>${esc(ov ? ov.t : 'not published')}</td></tr>`; }).join('');
   const src = (w.src || []).filter(s => /^https?:/.test(s.u)).map(s => `<a href="${esc(s.u)}" target="_blank" rel="noopener">${esc(s.t || 'source')} ↗</a>`).join(' · ');
   return `<div class="card eqb web"><div class="side"><small>Competitor model · from the web</small><b>${esc(w.brand)} · ${esc(w.model)}</b><span>${esc(w.type)}${w.summary ? ' · ' + esc(w.summary) : ''}</span></div>
-    <div class="ar">→</div><div class="side ours"><small>Our equivalent</small><b>Elmeasure · ${esc(o.name)}</b><span>${lbl() ? 'shown at ' + esc(lbl()) + ' · ' : ''}${esc(w.why || '')}</span></div>${x}
+    <div class="ar">→</div><div class="side ours"><small>Our equivalent</small><b>Elmeasure · ${esc(w.kb && w.our_option ? w.our_option : o.name)}</b><span>${lbl() ? 'shown at ' + esc(lbl()) + ' · ' : ''}${esc(w.why || '')}</span></div>${x}
     <div class="wtab"><table><thead><tr><th>Parameter</th><th>${esc(w.brand)} ${esc(w.model)} <small>(web)</small></th><th>Elmeasure ${esc(o.name.split(' (')[0])}${lbl() ? ' · ' + esc(lbl()) : ''}</th></tr></thead><tbody>${rows}</tbody></table></div>
     <p class="wnote">⚠ Found on the web by AI (Gemini + Google Search) — check the datasheet before sharing with customers.${w.cached ? ' Saved answer from ' + esc(String(w.at || '').slice(0, 10)) + '.' : ''}${src ? '<br>Sources: ' + src : ''}</p></div>`;
 }
