@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script src="/pm-cache.js?v=1"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GM Review</title>
+<!-- 18-Dec-2026 · GM Review (tab key gmreview). A GM reviews his regions: Leads & Potentials | Visits.
+     Data: gm_review(from, to) (supabase/gm_review.sql) + hy_visits_r / hy_visit_detail (supabase/lpv_analytics.sql).
+     An engineer belongs to the region of asm_se_target (latest FY), else the region of most of his leads – only the
+     engineers of the selected regions are listed. GM → regions: same list as Sales Review (Vantage FY 2026-27). -->
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  :root{--ink:#13294b;--mu:#5b6f93;--li:#e3e9f3;--bg:#eef2f8;--ac:#0a6fa8;--good:#0f7a36;--bad:#c62828;--warn:#b45309;
+    --hd:linear-gradient(110deg,#005fa8,#0089b8 55%,#00a3a3);--sh:rgba(0,95,168,.18);--kp:linear-gradient(150deg,#06416e,#0a6a8f);--kl:#9fd8ff;--kx:#5ff5dc;
+    --th:linear-gradient(90deg,#005fa8,#0089b8 60%,#00a3a3);--td:#eef2f7;--hov:#f5f9ff;--bar:linear-gradient(90deg,#0089b8,#2ee6c9);--heat:0,120,175}
+  body{font-family:Inter,'Segoe UI',system-ui,sans-serif;background:var(--bg);color:var(--ink);font-size:13.5px;-webkit-font-smoothing:antialiased}
+  .wrap{padding:16px 18px 60px;max-width:1600px;margin:0 auto}
+  .top{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;background:var(--hd);color:#fff;border-radius:16px;padding:14px 18px;box-shadow:0 10px 26px var(--sh)}
+  .top h1{font-size:20px;font-weight:800;display:flex;align-items:center;gap:8px}.top .s{font-size:12.5px;opacity:.92;margin-top:3px}
+  .vt{display:flex;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.4);border-radius:14px;padding:4px;gap:4px}
+  .vt button{border:0;background:transparent;color:#fff;font:700 14px Inter,sans-serif;padding:9px 18px;border-radius:10px;cursor:pointer;transition:.2s}
+  .vt button.on{background:#fff;color:#0a4d7a;box-shadow:0 4px 12px rgba(0,0,0,.15)}
+  .btnw{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.45);color:#fff;border-radius:10px;padding:8px 13px;font:600 13px Inter,sans-serif;cursor:pointer}
+  .gms{display:flex;gap:6px;flex-wrap:wrap;margin:14px 0 0}
+  .gms button{border:1px solid var(--li);background:#fff;color:var(--ink);border-radius:999px;padding:7px 14px;font:600 13px Inter,sans-serif;cursor:pointer;transition:.15s}
+  .gms button small{color:var(--mu);font-weight:500;margin-left:4px}
+  .gms button.on{background:var(--ac);border-color:var(--ac);color:#fff}.gms button.on small{color:#d6ecff}
+  .fl{display:flex;gap:10px 20px;align-items:flex-end;flex-wrap:wrap;background:#fff;border:1px solid var(--li);border-radius:14px;padding:10px 16px 12px;margin:10px 0 14px}
+  .fl label.h{display:block;font-size:10.5px;font-weight:800;letter-spacing:.06em;color:var(--mu);text-transform:uppercase;margin-bottom:5px}
+  select,input[type=date],input[type=search]{font:inherit;font-size:13.5px;border:1px solid #d6dfec;border-radius:9px;padding:7px 10px;background:#fff;color:var(--ink)}
+  .ms{position:relative}.ms>button{min-width:220px;text-align:left;font:inherit;font-size:13.5px;border:1px solid #d6dfec;border-radius:9px;padding:7px 28px 7px 10px;background:#fff;cursor:pointer;color:var(--ink);position:relative;max-width:320px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .ms>button:after{content:'▾';position:absolute;right:10px;color:var(--mu)}
+  .ms .pan{display:none;position:absolute;z-index:30;top:calc(100% + 4px);left:0;background:#fff;border:1px solid var(--li);border-radius:12px;box-shadow:0 16px 34px rgba(15,40,80,.18);padding:8px;width:300px}
+  .ms.open .pan{display:block}.ms .pan input{width:100%;margin-bottom:6px}.ms .ls{max-height:280px;overflow:auto}
+  .ms .ls label{display:flex;gap:7px;align-items:center;padding:4px 6px;border-radius:6px;cursor:pointer;font-size:13px}.ms .ls label:hover{background:var(--hov)}
+  .ms .ls .gh{font-size:10.5px;font-weight:800;color:var(--mu);text-transform:uppercase;letter-spacing:.05em;padding:6px 6px 2px}
+  .ms .acts{display:flex;gap:6px;margin-bottom:6px}.ms .acts button{flex:1;font:600 12px Inter,sans-serif;border:1px solid var(--li);background:#f6f9fd;border-radius:7px;padding:4px;cursor:pointer}
+  .chip{display:inline-flex;align-items:center;gap:6px;background:#e9f4ff;color:#0a4d7a;border-radius:999px;padding:4px 10px;font-size:12px;font-weight:700}
+  .chip button{border:0;background:none;cursor:pointer;color:#0a4d7a;font-weight:800}
+  .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(172px,1fr));gap:12px;margin-bottom:14px}
+  .kp{background:var(--kp);color:#fff;border-radius:16px;padding:14px 16px;box-shadow:0 10px 22px rgba(6,65,110,.22);position:relative;overflow:hidden;animation:up .35s ease both}
+  .kp:after{content:'';position:absolute;right:-30px;top:-30px;width:110px;height:110px;border-radius:50%;background:rgba(255,255,255,.06)}
+  .kp .l{font-size:10.5px;font-weight:800;letter-spacing:.07em;color:var(--kl);text-transform:uppercase}.kp .v{font-size:25px;font-weight:800;margin:4px 0 2px}
+  .kp .d{font-size:12px;color:#d7e8ff;line-height:1.4}.kp .d b{color:var(--kx)}.kp .d .bad{color:#ffb4b4;font-weight:700}
+  .kp.warn{background:linear-gradient(150deg,#5a2a06,#8a4510)}.kp.warn .l{color:#ffd6a8}
+  @keyframes up{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+  .card{background:#fff;border:1px solid var(--li);border-radius:16px;margin-bottom:14px;overflow:hidden;box-shadow:0 4px 14px rgba(15,40,80,.05);animation:up .35s ease both}
+  .ch{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:12px 16px 8px}
+  .ch h2{font-size:15px;font-weight:800}.ch .sub{font-size:12px;color:var(--mu);margin-top:2px}
+  .two{display:grid;grid-template-columns:1.1fr 1fr;gap:14px}@media(max-width:1100px){.two{grid-template-columns:1fr}}
+  .tw{overflow:auto;max-height:70vh}
+  table{width:100%;border-collapse:separate;border-spacing:0;font-size:13px}
+  th{background:var(--th);color:#fff;font-size:10.5px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;text-align:right;padding:10px 10px;position:sticky;top:0;z-index:2;white-space:nowrap;cursor:pointer;user-select:none}
+  th.l,td.l{text-align:left}td{border-top:1px solid var(--td);padding:9px 10px;text-align:right;vertical-align:middle;white-space:nowrap}
+  tbody tr:hover td{background:var(--hov)}tr.ck{cursor:pointer}tr.sel td{background:#e9f4ff!important}tr.sel td:first-child{box-shadow:inset 3px 0 0 var(--ac)}
+  tr.tot td{font-weight:800;background:#f3f8ff;border-top:2px solid #cfe0f5}tr.grp td{background:#f6f9fd;font-size:11px;font-weight:800;color:var(--mu);text-transform:uppercase;letter-spacing:.05em;text-align:left}
+  .sub2{font-size:11.5px;color:var(--mu)}.muted{color:var(--mu)}.small{font-size:12px}
+  .pill{display:inline-block;border-radius:999px;padding:2px 8px;font-size:11px;font-weight:700;margin:1px 2px 1px 0;white-space:nowrap}
+  .pill.r{background:#ffe3e6;color:#b42323}.pill.a{background:#fff1d9;color:#a8650a}.pill.g{background:#dff7ea;color:#0f7a36}.pill.b{background:#e9f0fb;color:#3b5a85}
+  .pt{display:inline-block;background:#eef1f6;color:#3b4d6b;border-radius:999px;padding:3px 9px;font-size:11.5px;margin:1px 3px 1px 0}
+  .bar{display:inline-block;height:7px;border-radius:9px;background:var(--bar);vertical-align:middle;margin-left:8px}
+  .num{font-variant-numeric:tabular-nums}
+  a.z{color:var(--ac);text-decoration:none;font-weight:700}a.z:hover{text-decoration:underline}
+  .seg{display:inline-flex;background:#f2f5fa;border:1px solid var(--li);border-radius:11px;padding:3px;gap:3px}
+  .seg button{border:0;background:transparent;font:600 13px Inter,sans-serif;color:var(--mu);padding:6px 12px;border-radius:8px;cursor:pointer}.seg button.on{background:var(--ac);color:#fff}
+  .wk{display:flex;align-items:flex-end;gap:16px;height:200px;padding:10px 14px 0;border-bottom:1px solid var(--li)}
+  .wk .c{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:3px}
+  .wk .c i{display:block;width:62%;max-width:70px;background:linear-gradient(180deg,#2ee6c9,#0089b8);border-radius:8px 8px 2px 2px;transition:height .5s}
+  .wk .c b{font-size:13px}.wk .c small{font-size:10.5px;color:var(--mu)}.wkl{display:flex;gap:16px;padding:6px 14px 12px}.wkl span{flex:1;text-align:center;font-size:12px;color:var(--mu)}
+  .heat{display:grid;gap:2px;font-size:10.5px}.heat .n{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-right:6px;font-size:12px;cursor:pointer}
+  .heat .h{height:20px;border-radius:4px;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700}
+  .heat .sun{background:repeating-linear-gradient(45deg,#f3f5f8,#f3f5f8 3px,#e8ecf2 3px,#e8ecf2 6px)}
+  .heat .dh{text-align:center;color:var(--mu);font-size:10px}
+  .flag{font-size:11.5px;white-space:normal;text-align:left;min-width:180px}
+  .ov{display:none;position:fixed;inset:0;background:rgba(10,25,50,.45);z-index:50;align-items:center;justify-content:center;padding:20px}.ov.on{display:flex}
+  .box{background:#fff;border-radius:16px;width:min(980px,100%);max-height:88vh;display:flex;flex-direction:column;box-shadow:0 24px 60px rgba(0,0,0,.3)}
+  .box .bh{display:flex;justify-content:space-between;align-items:center;padding:14px 18px;background:var(--hd);color:#fff;border-radius:16px 16px 0 0}
+  .box .bh button{background:rgba(255,255,255,.2);border:0;color:#fff;border-radius:8px;width:30px;height:30px;cursor:pointer;font-size:15px}
+  .box .bb{overflow:auto;padding:14px 18px}
+  .day{border:1px solid var(--li);border-radius:12px;margin-bottom:10px;overflow:hidden}.day .dt{background:#f3f8ff;padding:7px 12px;font-weight:800;font-size:12.5px}
+  .day .m{padding:7px 12px;border-top:1px solid var(--td);font-size:12.5px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+  .loading{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(238,242,248,.75);font-weight:700;color:var(--ac);z-index:40;font-size:15px}
+  .loading.off{display:none}
+  .fun{display:grid;grid-template-columns:repeat(5,1fr);gap:0;padding:6px 16px 16px}@media(max-width:1000px){.fun{grid-template-columns:1fr 1fr}}
+  .fun .st{position:relative;padding:12px 14px;margin-right:18px;border-radius:12px;background:#f3f8ff;border:1px solid #d9e7f7}
+  .fun .st:not(:last-child):after{content:'➜';position:absolute;right:-17px;top:50%;transform:translateY(-50%);color:#7c93b8;font-size:14px}
+  .fun .st .t{font-size:10.5px;font-weight:800;letter-spacing:.05em;color:var(--mu);text-transform:uppercase}.fun .st .n{font-size:21px;font-weight:800;margin:3px 0 1px}
+  .fun .st .s2{font-size:12px;color:var(--mu)}.fun .st .cv{display:inline-block;margin-top:5px;font-size:11.5px;font-weight:800;color:#0b7d5c;background:#dff7ea;border-radius:999px;padding:1px 8px}
+  .note{font-size:12px;color:var(--mu);padding:8px 16px 12px}
+  .hide{display:none!important}
+  .tip{display:inline-block;width:15px;height:15px;border-radius:50%;background:#e3ecf8;color:#3b5a85;font-size:10px;text-align:center;line-height:15px;font-weight:800;cursor:help;margin-left:4px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div><h1>🧭 GM Review</h1><div class="s" id="sub">Region-wise review of leads, potentials and visits</div></div>
+    <div class="vt" id="vt"><button data-v="lp" class="on">📊 Leads &amp; Potentials</button><button data-v="v">🚶 Visits</button></div>
+    <div style="display:flex;gap:8px;align-items:center"><span class="s" id="asof"></span><button class="btnw" id="refresh">⟳ Refresh</button></div>
+  </div>
+  <div class="gms" id="gms"></div>
+  <div class="fl">
+    <div><label class="h">Month</label><select id="mon"></select></div>
+    <div><label class="h">From</label><input type="date" id="from"></div>
+    <div><label class="h">To</label><input type="date" id="to"></div>
+    <div><label class="h">Region</label><div class="ms" id="fRg"></div></div>
+    <div><label class="h">Sales engineer <span class="tip" title="Only the engineers of the selected regions are listed (region from the FY target sheet, else where most of their leads are)">i</span></label><div class="ms" id="fSe"></div></div>
+    <div id="chips" style="display:flex;gap:6px;flex-wrap:wrap;align-items:center"></div>
+  </div>
+  <div id="vLP"></div>
+  <div id="vV" class="hide"></div>
+</div>
+<div class="ov" id="ov"><div class="box"><div class="bh"><b id="ovT"></b><button id="ovX">✕</button></div><div class="bb" id="ovB"></div></div></div>
+<div class="loading" id="loading">Loading…</div>
+<script>
+'use strict';
+const SUPA = 'https://xfdfbrfudsaxqgpsdboa.supabase.co/rest/v1';
+const KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InhmZGZicmZ1ZHNheHFncHNkYm9hIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODE3OTA1MzgsImV4cCI6MjA5NzM2NjUzOH0.sfUC5Mn_d7-FGkvQHyD01kdGM81TjG4VWzXoFv43n94';
+const ZOHO = 'https://crm.zoho.com/crm/org286180109/tab/';
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
+const nk = s => String(s || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+const fL = v => (Math.round((+v || 0) * 100) / 100).toLocaleString('en-IN', { minimumFractionDigits:2, maximumFractionDigits:2 });
+const f1 = v => (Math.round((+v || 0) * 10) / 10).toLocaleString('en-IN', { minimumFractionDigits:1, maximumFractionDigits:1 });
+const fi = v => Math.round(+v || 0).toLocaleString('en-IN');
+const pc = (a, b) => b ? Math.round(a * 100 / b) + '%' : '—';
+const dt = d => d ? new Date(d).toLocaleDateString('en-IN', { day:'2-digit', month:'short', year:'2-digit' }) : '—';
+const iso = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+const TODAY = iso(new Date());
+async function rpc(fn, body){ const r = await fetch(`${SUPA}/rpc/${fn}`, { method:'POST', headers:{ apikey:KEY, Authorization:'Bearer ' + KEY, 'Content-Type':'application/json' }, body:JSON.stringify(body) });
+  if (!r.ok) throw new Error(`${fn}: ${r.status} ${(await r.text()).slice(0, 160)}`); return r.json(); }
+
+// GM → regions: same as Sales Review (Vantage, FY 2026-27)
+const GMS = [
+  { name:'All GMs', full:'All regions', regions:null },
+  { name:'Nitin', full:'Nitin Agrawal', regions:['Hyderabad', 'Vijayawada', 'East India'] },
+  { name:'Anwar', full:'Syed Mohammed Anwar Imam', regions:['Delhi NCR', 'Eastern UP', 'MP', 'Punjab', 'Rajasthan'] },
+  { name:'Joseph', full:'Joseph Sebastian', regions:['Chennai', 'Coimbatore', 'Madurai & Salem', 'North Kerala', 'South Kerala', 'Govt Projects'] },
+  { name:'Vaibhav', full:'Vaibhav Sudhakar Kamble', regions:['Mumbai', 'Pune', 'Goa'] },
+  { name:'Vinod', full:'Vinod Kumar V S', regions:['Karnataka'] },
+  { name:'Vivek', full:'Vivek Harrai Desai', regions:['Gujarat', 'Nagpur & CG'] },
+  { name:'Sam J', full:'Sam Jebasingh (Export)', regions:['Export'] },
+  { name:'Head Office', full:'Krishna K N · Dileep A K · Tilak P', regions:['OEM', 'Data Centre', 'Other regions'] } ];
+const ALL_RG = GMS.slice(1).flatMap(g => g.regions);
+
+const S = { v:'lp', gm:0, rg:[], se:[], from:'', to:'', lt:'L', q:'', sort:{}, G:null, V:null, home:new Map() };
+const gmRegions = () => GMS[S.gm].regions || ALL_RG;
+const R = () => S.rg.length ? S.rg : gmRegions();          // regions in view
+const homeOf = o => S.home.get(nk(o)) || null;
+// engineers of the regions in view (by home region) – never the whole of India when a region is picked
+function engs(){ const rs = new Set(R()); return [...S.home.entries()].filter(([k, r]) => rs.has(r)).map(([k]) => S.names.get(k)).filter(Boolean).sort(); }
+const seOk = o => !S.se.length || S.se.includes(o);
+const inRg = (rg, o) => { const rs = R(); return rs.includes(rg) || rs.includes(homeOf(o)); };
+
+/* ---------- period ---------- */
+function months(){ const out = [], d = new Date(); d.setDate(1); for (let i = 0; i < 15; i++) { out.push(new Date(d)); d.setMonth(d.getMonth() - 1); } return out; }
+function setMonth(ym){ const [y, m] = ym.split('-').map(Number); S.from = `${ym}-01`; S.to = iso(new Date(y, m, 0)); $('from').value = S.from; $('to').value = S.to; }
+const perLabel = () => { const a = new Date(S.from), b = new Date(S.to); return a.getDate() === 1 && iso(new Date(b.getFullYear(), b.getMonth() + 1, 0)) === S.to && a.getMonth() === b.getMonth()
+  ? a.toLocaleDateString('en-IN', { month:'short', year:'2-digit' }) : `${dt(S.from)} – ${dt(S.to)}`; };
+function workDays(){ let n = 0; const e = new Date(Math.min(new Date(S.to), new Date(TODAY))); for (const d = new Date(S.from); d <= e; d.setDate(d.getDate() + 1)) if (d.getDay() !== 0) n++; return Math.max(n, 1); }
+
+/* ---------- multiselect ---------- */
+function ms(host, items, get, set, ph){
+  host.innerHTML = `<button type="button"></button><div class="pan"><input type="search" placeholder="Search…"><div class="acts"><button data-a="all">Select all</button><button data-a="none">Clear</button></div><div class="ls"></div></div>`;
+  const btn = host.querySelector('button'), pan = host.querySelector('.pan'), q = pan.querySelector('input'), ls = pan.querySelector('.ls');
+  const draw = () => { const it = items(), sel = get(), t = q.value.toLowerCase(); let g = null;
+    ls.innerHTML = it.filter(x => x.v.toLowerCase().includes(t)).map(x => (x.g && x.g !== g ? `<div class="gh">${esc(g = x.g)}</div>` : '') + `<label><input type="checkbox" value="${esc(x.v)}"${sel.includes(x.v) ? ' checked' : ''}> ${esc(x.v)}</label>`).join('') || '<div class="small muted" style="padding:6px">Nothing</div>';
+    btn.textContent = !sel.length ? ph() : sel.length <= 2 ? sel.join(', ') : sel.length + ' selected'; };
+  btn.onclick = e => { e.stopPropagation(); const o = host.classList.contains('open'); document.querySelectorAll('.ms.open').forEach(x => x.classList.remove('open')); if (!o) { host.classList.add('open'); q.value = ''; draw(); q.focus(); } };
+  pan.onclick = e => e.stopPropagation(); q.oninput = draw;
+  pan.querySelector('.acts').onclick = e => { const a = e.target.dataset.a; if (!a) return; set(a === 'all' ? items().filter(x => x.v.toLowerCase().includes(q.value.toLowerCase())).map(x => x.v) : []); draw(); render(); };
+  ls.onchange = e => { const v = e.target.value, s = get().slice(); const i = s.indexOf(v); i < 0 ? s.push(v) : s.splice(i, 1); set(s); draw(); render(); };
+  return draw;
+}
+document.addEventListener('click', () => document.querySelectorAll('.ms.open').forEach(x => x.classList.remove('open')));
+let drawRg, drawSe;
+
+/* ---------- load ---------- */
+async function load(){
+  $('loading').classList.remove('off');
+  try { const [g, v] = await Promise.all([rpc('gm_review', { p_from:S.from, p_to:S.to }), rpc('hy_visits_r', { p_from:S.from, p_to:S.to })]);
+    S.G = g; S.V = v; S.home = new Map(); S.names = new Map();
+    (g.people || []).forEach(([o, r]) => { if (!o) return; S.home.set(nk(o), r || 'Other regions'); S.names.set(nk(o), o); });
+    // engineers seen only in visits: region from their records if any
+    (v.daily || []).forEach(([o]) => { if (o && !S.home.has(nk(o))) { S.home.set(nk(o), 'Other regions'); S.names.set(nk(o), o); } });
+    S.se = S.se.filter(x => S.home.has(nk(x)));
+    $('asof').textContent = 'Data as of ' + new Date(g.asof).toLocaleString('en-IN', { day:'2-digit', month:'short', hour:'2-digit', minute:'2-digit' });
+  } catch (e) { $('vLP').innerHTML = `<div class="card"><div class="note" style="color:#b42323">Could not load: ${esc(e.message)}</div></div>`; }
+  $('loading').classList.add('off'); render();
+}
+
+/* ---------- derived ---------- */
+function ptypes(t){ if (!t) return []; let a = t; if (typeof a === 'string') { try { a = JSON.parse(a); } catch (e) { a = a.replace(/^\[|\]$/g, '').split(','); } }
+  return (Array.isArray(a) ? a : [a]).map(x => String(x).replace(/"/g, '').trim()).filter(Boolean); }
+function lpData(){
+  const G = S.G || {}, inP = d => d && d >= S.from && d <= S.to;
+  const L = (G.leads || []).map(x => ({ id:x[0], c:x[1], rg:x[2], o:x[3], name:x[4], co:x[5], v:+x[6] || 0, grp:x[7], st:x[8], pt:ptypes(x[9]), la:x[10] })).filter(x => inRg(x.rg, x.o) && seOk(x.o));
+  const D = (G.deals || []).map(x => ({ id:x[0], name:x[1], ac:x[2], o:x[3], rg:x[4], sg:x[5], stg:x[6], pr:+x[7] || 0, cl:x[8], v:+x[9] || 0, c:x[10], pt:ptypes(x[11]) })).filter(x => inRg(x.rg, x.o) && seOk(x.o));
+  const OD = (G.overdue || []).map(x => ({ o:x[0], rg:x[1], n:+x[2], v:+x[3], old:x[4] })).filter(x => inRg(x.rg, x.o) && seOk(x.o));
+  const ST = (G.stale || []).map(x => ({ o:x[0], rg:x[1], n:+x[2], v:+x[3], n180:+x[4] })).filter(x => inRg(x.rg, x.o) && seOk(x.o));
+  const PP = (G.pipe || []).map(x => ({ ym:x[0], rg:x[1], o:x[2], n:+x[3], a:+x[4], w:+x[5] })).filter(x => inRg(x.rg, x.o) && seOk(x.o));
+  return { L, D, OD, ST, PP, Dc:D.filter(d => inP(d.c)), Dl:D.filter(d => inP(d.cl)) };
+}
+function vData(){
+  const V = S.V || {}, es = new Set(engs()), ok = o => es.has(o) && seOk(o);
+  const daily = (V.daily || []).filter(x => ok(x[0])).map(x => ({ o:x[0], d:String(x[1]).slice(0, 10), n:+x[2] }));
+  const conv = (V.conv || []).filter(x => ok(x[0])).map(x => ({ o:x[0], c:+x[1], n:+x[2], lf:+x[3], df:+x[4], rep:+x[5], any:+x[6] }));
+  const cust = (V.cust || []).filter(x => ok(x[0])).map(x => ({ o:x[0], nm:x[1], n:+x[2], f:x[3], l:x[4], ds:x[5] || [], la:+x[6], lf:+x[7], da:+x[9], df:+x[10], dw:+x[11] }));
+  return { daily, conv, cust };
+}
+const sum = (a, f) => a.reduce((t, x) => t + (f(x) || 0), 0);
+
+/* ---------- KPI card ---------- */
+const kp = (l, v, d, cls = '', i = 0) => `<div class="kp ${cls}" style="animation-delay:${i * 40}ms"><div class="l">${l}</div><div class="v">${v}</div><div class="d">${d}</div></div>`;
+
+/* ---------- Leads & Potentials ---------- */
+function renderLP(){
+  const X = lpData(), { L, Dc, Dl, OD, ST, PP } = X, wd = workDays();
+  const qL = L.filter(x => x.grp === 'Qualified'), uL = L.filter(x => x.grp === 'Untouched');
+  const op = Dl.filter(d => d.sg === 'Open'), won = Dl.filter(d => d.sg === 'Won'), lost = Dl.filter(d => d.sg === 'Lost');
+  const k = [
+    kp(`Leads generated · ${perLabel()}`, fi(L.length), `₹${fL(sum(L, x => x.v))} L lead value · avg ₹${fL(L.length ? sum(L, x => x.v) / L.length : 0)} L`, '', 0),
+    kp('Qualified leads', fi(qL.length), `<b>${pc(qL.length, L.length)}</b> of new leads · ${uL.length ? `<span class="bad">${uL.length} not contacted</span>` : 'all contacted'}`, '', 1),
+    kp(`Potentials created · ${perLabel()}`, fi(Dc.length), `₹${fL(sum(Dc, x => x.v))} L · ${Dc.filter(d => d.sg === 'Won').length} won, ${Dc.filter(d => d.sg === 'Open').length} open`, '', 2),
+    kp(`Open · closing ${perLabel()}`, '₹' + fL(sum(op, x => x.v)) + ' L', `${op.length} deals · ₹${fL(sum(op, x => x.v * x.pr / 100))} L weighted`, '', 3),
+    kp(`Won · ${perLabel()}`, '₹' + fL(sum(won, x => x.v)) + ' L', `${won.length} deals${lost.length ? ` · <span class="bad">${lost.length} lost ₹${fL(sum(lost, x => x.v))} L</span>` : ''}`, '', 4),
+    kp('Overdue potentials', fi(sum(OD, x => x.n)), `₹${fL(sum(OD, x => x.v))} L open past closing date`, 'warn', 5),
+    kp('Leads not updated 30+ days', fi(sum(ST, x => x.n)), `₹${fL(sum(ST, x => x.v))} L · <span class="bad">${fi(sum(ST, x => x.n180))} untouched 180+ days</span>`, 'warn', 6)];
+  // region rows
+  const rgs = R(), byR = r => ({ L:L.filter(x => x.rg === r), Dc:Dc.filter(x => x.rg === r), Dl:Dl.filter(x => x.rg === r), OD:OD.filter(x => x.rg === r), ST:ST.filter(x => x.rg === r) });
+  const VD = vData(), visOf = o => sum(VD.daily.filter(x => x.o === o), x => x.n);
+  const eAll = engs().filter(seOk);
+  const rowMetrics = (Z, engList) => { const o = Z.Dl.filter(d => d.sg === 'Open'), w = Z.Dl.filter(d => d.sg === 'Won'); const vis = sum(engList, visOf);
+    return { ln:Z.L.length, lv:sum(Z.L, x => x.v), q:Z.L.filter(x => x.grp === 'Qualified').length, u:Z.L.filter(x => x.grp === 'Untouched').length, dcn:Z.Dc.length, dcv:sum(Z.Dc, x => x.v),
+      opv:sum(o, x => x.v), opw:sum(o, x => x.v * x.pr / 100), wv:sum(w, x => x.v), odn:sum(Z.OD, x => x.n), odv:sum(Z.OD, x => x.v), stn:sum(Z.ST, x => x.n), st180:sum(Z.ST, x => x.n180), vis, vpd:engList.length ? vis / engList.length / wd : 0 }; };
+  const flags = (m, isEng) => { const f = [];
+    if (!m.ln) f.push(['r', 'No new leads']); else if (m.u && m.u / m.ln >= 0.3) f.push(['a', `${m.u} leads not contacted`]);
+    if (m.odn >= (isEng ? 10 : 30)) f.push(['r', `${m.odn} overdue deals`]); if (m.st180 >= (isEng ? 20 : 60)) f.push(['a', `${m.st180} leads idle 180+ d`]);
+    if (m.vpd && m.vpd < 1.5) f.push(['a', `${f1(m.vpd)} visits/day`]); if (isEng && !m.vis) f.push(['r', 'No visits logged']);
+    if (!f.length) f.push(['g', 'On track']); return f.map(([c, t]) => `<span class="pill ${c}">${esc(t)}</span>`).join(''); };
+  const head = (first, extra = '') => `<thead><tr><th class="l">${first}</th>${extra}<th>Leads</th><th>Lead ₹ L</th><th>Qualified</th><th>Potentials created</th><th>Created ₹ L</th><th>Open closing ₹ L</th><th>Weighted ₹ L</th><th>Won ₹ L</th><th>Overdue deals</th><th>Overdue ₹ L</th><th>Leads idle 30+ d</th><th>Visits / day</th><th class="l">GM flags</th></tr></thead>`;
+  const cells = m => `<td class="num">${fi(m.ln)}</td><td class="num">${fL(m.lv)}</td><td class="num">${fi(m.q)} <span class="sub2">${pc(m.q, m.ln)}</span></td><td class="num">${fi(m.dcn)}</td><td class="num">${fL(m.dcv)}</td><td class="num">${fL(m.opv)}</td><td class="num">${fL(m.opw)}</td><td class="num">${fL(m.wv)}</td><td class="num">${fi(m.odn)}</td><td class="num">${fL(m.odv)}</td><td class="num">${fi(m.stn)}${m.st180 ? ` <span class="sub2">(${fi(m.st180)} 180+)</span>` : ''}</td><td class="num">${m.vpd ? f1(m.vpd) : '—'}</td>`;
+  const rRows = rgs.map(r => { const es = eAll.filter(o => homeOf(o) === r); return { r, es, m:rowMetrics(byR(r), es) }; }).filter(x => x.m.ln || x.m.dcn || x.m.odn || x.m.stn || x.es.length);
+  rRows.sort((a, b) => b.m.lv + b.m.opv - (a.m.lv + a.m.opv));
+  const tot = rowMetrics({ L, Dc, Dl, OD, ST }, eAll);
+  const rTbl = `<div class="card"><div class="ch"><div><h2>Region scorecard · ${perLabel()}</h2><div class="sub">Click a region to see only its engineers · ₹ in lakh · Overdue / idle leads = all open records (last 2 years)</div></div></div>
+    <div class="tw"><table>${head('Region', '<th>Engineers</th>')}<tbody>${rRows.map(x => `<tr class="ck${S.rg.includes(x.r) ? ' sel' : ''}" data-rg="${esc(x.r)}"><td class="l"><b>${esc(x.r)}</b></td><td class="num">${x.es.length}</td>${cells(x.m)}<td class="flag">${flags(x.m)}</td></tr>`).join('')}
+      <tr class="tot"><td class="l">Total · ${rRows.length} region${rRows.length === 1 ? '' : 's'}</td><td class="num">${eAll.length}</td>${cells(tot)}<td></td></tr></tbody></table></div></div>`;
+  // engineer rows (only of regions in view)
+  const eRows = eAll.map(o => ({ o, r:homeOf(o), m:rowMetrics({ L:L.filter(x => x.o === o), Dc:Dc.filter(x => x.o === o), Dl:Dl.filter(x => x.o === o), OD:OD.filter(x => x.o === o), ST:ST.filter(x => x.o === o) }, [o]) }))
+    .filter(x => x.m.ln || x.m.dcn || x.m.odn || x.m.stn || x.m.vis);
+  eRows.sort((a, b) => a.r.localeCompare(b.r) || (b.m.lv + b.m.opv) - (a.m.lv + a.m.opv));
+  let lastR = null;
+  const eTbl = `<div class="card"><div class="ch"><div><h2>Engineer scorecard · ${S.rg.length ? esc(S.rg.join(', ')) : esc(GMS[S.gm].name === 'All GMs' ? 'all regions' : GMS[S.gm].full + ' – ' + gmRegions().join(', '))}</h2><div class="sub">${eRows.length} engineers · click an engineer to filter the lists below</div></div></div>
+    <div class="tw" style="max-height:60vh"><table>${head('Engineer')}<tbody>${eRows.map(x => (rgs.length > 1 && x.r !== lastR ? `<tr class="grp"><td colspan="14">${esc(lastR = x.r)}</td></tr>` : '') +
+      `<tr class="ck${S.se.length === 1 && S.se[0] === x.o ? ' sel' : ''}" data-se="${esc(x.o)}"><td class="l"><b style="color:var(--ac)">${esc(x.o)}</b></td>${cells(x.m)}<td class="flag">${flags(x.m, true)}</td></tr>`).join('') || '<tr><td colspan="14" class="l muted">No engineers for this selection</td></tr>'}</tbody></table></div></div>`;
+  // week-wise leads (Week 1 = days 1–7 …)
+  const wkN = [0, 0, 0, 0, 0], wkV = [0, 0, 0, 0, 0]; L.forEach(x => { const d = +x.c.slice(8, 10), w = Math.min(4, Math.floor((d - 1) / 7)); wkN[w]++; wkV[w] += x.v; });
+  const mx = Math.max(1, ...wkN);
+  const wk = `<div class="card"><div class="ch"><div><h2>Leads by week · ${perLabel()}</h2><div class="sub">Week 1 = days 1–7 · Week 5 = 29–31</div></div></div>
+    <div class="wk">${wkN.map((n, i) => `<div class="c"><b>${n || ''}</b><small>${n ? '₹' + fL(wkV[i]) + ' L' : ''}</small><i style="height:${Math.round(n / mx * 140)}px"></i></div>`).join('')}</div>
+    <div class="wkl">${['Week 1', 'Week 2', 'Week 3', 'Week 4', 'Week 5'].map(w => `<span>${w}</span>`).join('')}</div></div>`;
+  // pipeline by closing month (open, next 6 months)
+  const pm = {}; PP.forEach(x => { const z = pm[x.ym] || (pm[x.ym] = { n:0, a:0, w:0 }); z.n += x.n; z.a += x.a; z.w += x.w; });
+  const pk = Object.keys(pm).sort(), pmx = Math.max(1, ...pk.map(k => pm[k].a));
+  const pipe = `<div class="card"><div class="ch"><div><h2>Open pipeline by closing month</h2><div class="sub">Open potentials closing from today, next 6 months · ₹ L</div></div></div>
+    <div class="tw"><table><thead><tr><th class="l">Month</th><th>Deals</th><th class="l">Open pipeline ₹ L</th><th>Weighted ₹ L</th></tr></thead><tbody>${pk.map(k => `<tr><td class="l">${new Date(k + '-01').toLocaleDateString('en-IN', { month:'short', year:'2-digit' })}</td><td class="num">${fi(pm[k].n)}</td><td class="l num">${fL(pm[k].a)}<span class="bar" style="width:${Math.round(pm[k].a / pmx * 120)}px"></span></td><td class="num">${fL(pm[k].w)}</td></tr>`).join('') || '<tr><td colspan="4" class="l muted">No open pipeline</td></tr>'}</tbody></table></div></div>`;
+  // one consolidated funnel: lead → qualified → potential → closing this period → won
+  const lv = sum(L, x => x.v), dcv = sum(Dc, x => x.v), clv = sum(Dl, x => x.v), wv = sum(won, x => x.v), st = (t, n, v, cv, sub) => `<div class="st"><div class="t">${t}</div><div class="n">${n}</div><div class="s2">${sub || '₹' + fL(v) + ' L'}</div>${cv ? `<span class="cv">${cv}</span>` : ''}</div>`;
+  const fun = `<div class="card"><div class="ch"><div><h2>Lead → order funnel · ${perLabel()}</h2><div class="sub">Everything in one line: new leads, how many qualified, potentials raised, what is due to close and what was won</div></div></div><div class="fun">
+    ${st('New leads', fi(L.length), lv)}${st('Qualified', fi(qL.length), sum(qL, x => x.v), pc(qL.length, L.length) + ' of leads')}${st('Potentials created', fi(Dc.length), dcv, pc(Dc.length, L.length) + ' vs leads')}
+    ${st('Due to close', fi(Dl.length), clv, '', `₹${fL(clv)} L · ${op.length} still open`)}${st('Won', fi(won.length), wv, pc(wv, clv) + ' of value due')}</div></div>`;
+  $('vLP').innerHTML = `<div class="kpis">${k.join('')}</div>${fun}${rTbl}${eTbl}<div class="two">${wk}${pipe}</div>${listCard(X)}`;
+}
+function listCard(X){
+  const q = S.q.toLowerCase(), m = r => !q || JSON.stringify(r).toLowerCase().includes(q);
+  const tabs = [['L', `Leads (${X.L.length})`], ['C', `Potentials created (${X.Dc.length})`], ['P', `Closing in period (${X.Dl.length})`]];
+  let h = '';
+  if (S.lt === 'L') { const rows = X.L.filter(m).sort((a, b) => b.v - a.v);
+    h = `<thead><tr><th class="l">Lead owner</th><th class="l">Account / lead</th><th class="l">Product / solution type</th><th>Order value ₹ L</th><th class="l">Status</th><th class="l">Created</th><th class="l">Last activity</th><th class="l">Region</th></tr></thead><tbody>${rows.slice(0, 400).map(x => `<tr><td class="l"><b style="color:var(--ac)">${esc(x.o)}</b></td><td class="l"><a class="z" target="_blank" rel="noopener" href="${ZOHO}Leads/${x.id}">${esc(x.co || x.name)} ↗</a><div class="sub2">${esc(x.name)}</div></td><td class="l">${x.pt.slice(0, 3).map(t => `<span class="pt">${esc(t)}</span>`).join('')}${x.pt.length > 3 ? `<span class="sub2">+${x.pt.length - 3}</span>` : ''}</td><td class="num"><b>${fL(x.v)}</b></td><td class="l"><span class="pill ${x.grp === 'Qualified' ? 'g' : x.grp === 'Untouched' ? 'r' : 'b'}">${esc(x.st || x.grp)}</span></td><td class="l">${dt(x.c)}</td><td class="l">${dt(x.la)}</td><td class="l">${esc(x.rg)}</td></tr>`).join('')}</tbody>`; }
+  else { const src = S.lt === 'C' ? X.Dc : X.Dl, rows = src.filter(m).sort((a, b) => b.v - a.v);
+    h = `<thead><tr><th class="l">Account / potential</th><th class="l">Product type</th><th class="l">Owner</th><th class="l">Region</th><th class="l">Closing</th><th class="l">Created</th><th>Value ₹ L</th><th class="l">Status</th><th>Probability</th></tr></thead><tbody>${rows.slice(0, 400).map(x => { const carried = x.c && x.cl && x.c.slice(0, 7) < String(x.cl).slice(0, 7);
+      return `<tr><td class="l"><a class="z" target="_blank" rel="noopener" href="${ZOHO}Potentials/${x.id}">${esc(x.ac || x.name)} ↗</a><div class="sub2">${esc(x.name)}</div></td><td class="l">${x.pt.slice(0, 2).map(t => `<span class="pt">${esc(t)}</span>`).join('')}</td><td class="l">${esc(x.o)}</td><td class="l">${esc(x.rg)}</td><td class="l">${dt(x.cl)}${x.sg === 'Open' && x.cl && x.cl < TODAY ? ' <span class="pill r">Overdue</span>' : ''}</td><td class="l">${dt(x.c)} ${carried ? '<span class="pill a">Carried over</span>' : '<span class="pill g">New</span>'}</td><td class="num"><b>${fL(x.v)}</b></td><td class="l"><b style="color:${x.sg === 'Won' ? 'var(--good)' : x.sg === 'Lost' ? 'var(--bad)' : 'var(--ac)'}">${esc(x.sg)}</b> <span class="sub2">${esc(x.stg || '')}</span></td><td class="num">${fi(x.pr)}%</td></tr>`; }).join('')}</tbody>`; }
+  return `<div class="card"><div class="ch"><div class="seg" id="lt">${tabs.map(([k, t]) => `<button data-lt="${k}" class="${S.lt === k ? 'on' : ''}">${t}</button>`).join('')}</div>
+    <div style="display:flex;gap:8px"><input type="search" id="q" placeholder="Search account, owner, product…" value="${esc(S.q)}" style="min-width:260px"><button class="seg" style="padding:6px 12px;font-weight:700;cursor:pointer" id="csv">⬇ Excel (CSV)</button></div></div>
+    <div class="tw" style="max-height:65vh"><table id="lst">${h}</table></div><div class="note">Showing up to 400 rows, largest first · ↗ opens the record in Zoho CRM</div></div>`;
+}
+
+/* ---------- Visits ---------- */
+function renderV(){
+  const { daily, conv, cust } = vData(), es = engs().filter(seOk), wd = workDays();
+  const byO = o => { const d = daily.filter(x => x.o === o), c = conv.find(x => x.o === o) || { c:0, n:0, lf:0, df:0, rep:0, any:0 };
+    const vis = sum(d, x => x.n), days = new Set(d.map(x => x.d)).size, last = d.map(x => x.d).sort().pop();
+    return { o, r:homeOf(o), vis, days, vpd:vis / wd, cu:c.c, lf:c.lf, df:c.df, rep:c.rep, any:c.any, last }; };
+  const E = es.map(byO), tv = sum(E, x => x.vis), act = E.filter(x => x.vis), low = E.filter(x => x.vpd < 2), zero = E.filter(x => !x.vis);
+  const tc = sum(E, x => x.cu), ta = sum(E, x => x.any), tr = sum(E, x => x.rep);
+  const k = [
+    kp(`Visits · ${perLabel()}`, fi(tv), `${act.length} of ${E.length} engineers visited · ${wd} working days`, '', 0),
+    kp('Visits per engineer / day', f1(E.length ? tv / E.length / wd : 0), `target 2.0 · <span class="bad">${low.length} engineers below 2</span>`, '', 1),
+    kp('Customers visited', fi(tc), `${fi(sum(E, x => x.lf))} got a lead · ${fi(sum(E, x => x.df))} a potential after the visit`, '', 2),
+    kp('Visit → lead / potential', pc(ta, tc), `customers with an outcome within the period`, '', 3),
+    kp('Repeat visits, no outcome', fi(tr), `customers visited 2+ times with no lead or potential`, 'warn', 4),
+    kp('No visits logged', fi(zero.length), zero.length ? esc(zero.slice(0, 3).map(x => x.o).join(', ')) + (zero.length > 3 ? ` +${zero.length - 3}` : '') : 'every engineer logged visits', zero.length ? 'warn' : '', 5)];
+  const flag = x => { const f = []; if (!x.vis) f.push(['r', 'No visits']); else if (x.vpd < 1) f.push(['r', `${f1(x.vpd)}/day`]); else if (x.vpd < 2) f.push(['a', `${f1(x.vpd)}/day`]);
+    if (x.rep >= 5) f.push(['a', `${x.rep} repeat, no outcome`]); if (x.cu >= 5 && !x.any) f.push(['r', 'No outcome from visits']); if (x.last && (new Date(TODAY) - new Date(x.last)) / 864e5 > 7 && S.to >= TODAY) f.push(['a', `last visit ${dt(x.last)}`]);
+    if (!f.length) f.push(['g', 'On track']); return f.map(([c, t]) => `<span class="pill ${c}">${esc(t)}</span>`).join(''); };
+  const rgs = R().map(r => { const z = E.filter(x => x.r === r); const v = sum(z, x => x.vis), c = sum(z, x => x.cu);
+    return { r, n:z.length, v, vpd:z.length ? v / z.length / wd : 0, c, a:sum(z, x => x.any), rep:sum(z, x => x.rep), low:z.filter(x => x.vpd < 2).length, zero:z.filter(x => !x.vis).length }; }).filter(x => x.n);
+  rgs.sort((a, b) => b.vpd - a.vpd);
+  const rTbl = `<div class="card"><div class="ch"><div><h2>Region view · visits ${perLabel()}</h2><div class="sub">Click a region to see only its engineers · working days exclude Sundays</div></div></div><div class="tw"><table><thead><tr><th class="l">Region</th><th>Engineers</th><th>Visits</th><th>Per engineer / day</th><th>Customers</th><th>With outcome</th><th>Conversion</th><th>Repeat, no outcome</th><th>Below 2/day</th><th>No visits</th></tr></thead><tbody>${rgs.map(x => `<tr class="ck${S.rg.includes(x.r) ? ' sel' : ''}" data-rg="${esc(x.r)}"><td class="l"><b>${esc(x.r)}</b></td><td class="num">${x.n}</td><td class="num">${fi(x.v)}</td><td class="num"><b style="color:${x.vpd >= 2 ? 'var(--good)' : x.vpd >= 1 ? 'var(--warn)' : 'var(--bad)'}">${f1(x.vpd)}</b></td><td class="num">${fi(x.c)}</td><td class="num">${fi(x.a)}</td><td class="num">${pc(x.a, x.c)}</td><td class="num">${fi(x.rep)}</td><td class="num">${x.low}</td><td class="num">${x.zero}</td></tr>`).join('')}</tbody></table></div></div>`;
+  E.sort((a, b) => a.r.localeCompare(b.r) || b.vis - a.vis); let lastR = null;
+  const eTbl = `<div class="card"><div class="ch"><div><h2>Engineer visits · ${S.rg.length ? esc(S.rg.join(', ')) : esc(GMS[S.gm].name === 'All GMs' ? 'all regions' : gmRegions().join(', '))}</h2><div class="sub">${E.length} engineers · click an engineer for his day-wise visits and what came out of them</div></div></div><div class="tw" style="max-height:60vh"><table><thead><tr><th class="l">Engineer</th><th>Visits</th><th>Days in field</th><th>Per working day</th><th>Customers</th><th>→ Lead</th><th>→ Potential</th><th>Conversion</th><th>Repeat, no outcome</th><th class="l">Last visit</th><th class="l">GM flags</th></tr></thead><tbody>${E.map(x => (R().length > 1 && x.r !== lastR ? `<tr class="grp"><td colspan="11">${esc(lastR = x.r)}</td></tr>` : '') + `<tr class="ck" data-vd="${esc(x.o)}"><td class="l"><b style="color:var(--ac)">${esc(x.o)}</b></td><td class="num">${fi(x.vis)}</td><td class="num">${x.days}</td><td class="num"><b style="color:${x.vpd >= 2 ? 'var(--good)' : x.vpd >= 1 ? 'var(--warn)' : 'var(--bad)'}">${f1(x.vpd)}</b></td><td class="num">${fi(x.cu)}</td><td class="num">${fi(x.lf)}</td><td class="num">${fi(x.df)}</td><td class="num">${pc(x.any, x.cu)}</td><td class="num">${fi(x.rep)}</td><td class="l">${dt(x.last)}</td><td class="flag">${flag(x)}</td></tr>`).join('') || '<tr><td colspan="11" class="l muted">No engineers for this selection</td></tr>'}</tbody></table></div></div>`;
+  // visit pattern: engineer × day
+  const days = []; for (const d = new Date(S.from), e = new Date(Math.min(new Date(S.to), new Date(TODAY))); d <= e; d.setDate(d.getDate() + 1)) days.push(iso(d));
+  const top = E.filter(x => x.vis || true).slice(0, 60), cell = (o, d) => sum(daily.filter(x => x.o === o && x.d === d), x => x.n);
+  const hm = `<div class="card"><div class="ch"><div><h2>Visit pattern · day by day</h2><div class="sub">Each box = visits that day · darker = more · striped = Sunday · empty weekday = no visit logged</div></div></div>
+    <div style="overflow:auto;padding:4px 16px 14px"><div class="heat" style="grid-template-columns:190px repeat(${days.length},minmax(22px,1fr));min-width:${190 + days.length * 24}px">
+    <div></div>${days.map(d => `<div class="dh">${+d.slice(8)}<br>${'SMTWTFS'[new Date(d).getDay()]}</div>`).join('')}
+    ${top.map(x => `<div class="n" data-vd="${esc(x.o)}" title="${esc(x.o)} · ${esc(x.r)}">${esc(x.o)}</div>` + days.map(d => { const n = cell(x.o, d), sun = new Date(d).getDay() === 0;
+      return `<div class="h ${sun && !n ? 'sun' : ''}" style="${n ? `background:rgba(var(--heat),${Math.min(1, .18 + n * .16)});color:${n >= 4 ? '#fff' : '#0a3d6b'}` : sun ? '' : 'background:#fff1f1'}" title="${dt(d)}: ${n} visit${n === 1 ? '' : 's'}">${n || ''}</div>`; }).join('')).join('')}</div></div></div>`;
+  const rep = cust.filter(x => x.n >= 2 && !x.la && !x.da).sort((a, b) => b.n - a.n);
+  const rc = `<div class="card"><div class="ch"><div><h2>Repeat visits with no outcome (${rep.length})</h2><div class="sub">Customers visited 2+ times in the period, with no lead or potential for them in Zoho – ask why</div></div></div>
+    <div class="tw" style="max-height:50vh"><table><thead><tr><th class="l">Customer</th><th class="l">Engineer</th><th class="l">Region</th><th>Visits</th><th class="l">First</th><th class="l">Last</th></tr></thead><tbody>${rep.slice(0, 300).map(x => `<tr><td class="l"><b>${esc(x.nm)}</b></td><td class="l">${esc(x.o)}</td><td class="l">${esc(homeOf(x.o))}</td><td class="num"><b>${x.n}</b></td><td class="l">${dt(x.f)}</td><td class="l">${dt(x.l)}</td></tr>`).join('') || '<tr><td colspan="6" class="l muted">None – every repeat visit has a lead or potential</td></tr>'}</tbody></table></div></div>`;
+  $('vV').innerHTML = `<div class="kpis">${k.join('')}</div>${rTbl}${eTbl}${hm}${rc}`;
+}
+
+/* ---------- visit detail pop-up ---------- */
+async function visitDetail(o){
+  $('ovT').textContent = `${o} · visits ${perLabel()}`; $('ovB').innerHTML = '<div class="muted">Loading…</div>'; $('ov').classList.add('on');
+  try { const j = await rpc('hy_visit_detail', { p_owner:o, p_from:S.from, p_to:S.to }), by = {};
+    (j.meetings || []).forEach(m => { const d = String(m[1]).slice(0, 10); (by[d] = by[d] || []).push(m); });
+    const out = k => { const t = []; const l = (j.leads || {})[k], p = (j.pots || {})[k], b = (j.ob || {})[k];
+      if (l) t.push(`<span class="pill b">${l.length} lead${l.length > 1 ? 's' : ''}</span>`); if (p) t.push(`<span class="pill g">${p.length} potential${p.length > 1 ? 's' : ''} · ₹${fL(sum(p, x => +x[3]))} L</span>`);
+      if (b) t.push(`<span class="pill g">order ₹${fL(sum(b, x => +x[1]))} L</span>`); return t.join('') || '<span class="pill r">no lead / potential</span>'; };
+    $('ovB').innerHTML = Object.keys(by).sort().reverse().map(d => `<div class="day"><div class="dt">${new Date(d).toLocaleDateString('en-IN', { weekday:'short', day:'2-digit', month:'short' })} · ${by[d].length} visit${by[d].length > 1 ? 's' : ''}</div>${by[d].map(m => `<div class="m"><span><b>${esc(m[3] || '—')}</b> <span class="sub2">${esc(m[2] || '')} · ${String(m[1]).slice(11, 16)}</span></span><span>${m[4] ? out(m[4]) : ''}</span></div>`).join('')}</div>`).join('') || '<div class="muted">No visits logged in this period.</div>';
+  } catch (e) { $('ovB').innerHTML = `<div style="color:#b42323">${esc(e.message)}</div>`; }
+}
+$('ovX').onclick = () => $('ov').classList.remove('on'); $('ov').onclick = e => { if (e.target.id === 'ov') $('ov').classList.remove('on'); };
+
+/* ---------- render + events ---------- */
+function render(){
+  $('gms').innerHTML = GMS.map((g, i) => `<button data-gm="${i}" class="${S.gm === i ? 'on' : ''}" title="${esc(g.full)}">${esc(g.name)}<small>${g.regions ? g.regions.length + ' region' + (g.regions.length > 1 ? 's' : '') : ''}</small></button>`).join('');
+  if (drawRg) drawRg(); if (drawSe) drawSe();
+  $('chips').innerHTML = S.rg.map(r => `<span class="chip">${esc(r)} <button data-xrg="${esc(r)}">✕</button></span>`).join('') + S.se.map(o => `<span class="chip">${esc(o)} <button data-xse="${esc(o)}">✕</button></span>`).join('');
+  $('sub').textContent = `${GMS[S.gm].name === 'All GMs' ? 'All regions' : GMS[S.gm].full} · ${S.rg.length ? S.rg.join(', ') : gmRegions().length === 1 ? gmRegions()[0] : gmRegions().length + ' regions'} · ${perLabel()}`;
+  $('vt').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.v === S.v));
+  $('vLP').classList.toggle('hide', S.v !== 'lp'); $('vV').classList.toggle('hide', S.v !== 'v');
+  if (!S.G) return; if (S.v === 'lp') renderLP(); else renderV();
+}
+$('vt').onclick = e => { const b = e.target.closest('[data-v]'); if (b) { S.v = b.dataset.v; render(); } };
+$('gms').onclick = e => { const b = e.target.closest('[data-gm]'); if (!b) return; S.gm = +b.dataset.gm; S.rg = []; S.se = []; render(); };
+document.addEventListener('click', e => {
+  const r = e.target.closest('tr[data-rg]'); if (r) { const v = r.dataset.rg; S.rg = S.rg.length === 1 && S.rg[0] === v ? [] : [v]; S.se = S.se.filter(o => S.rg.includes(homeOf(o)) || !S.rg.length); render(); return; }
+  const s = e.target.closest('tr[data-se]'); if (s) { const v = s.dataset.se; S.se = S.se.length === 1 && S.se[0] === v ? [] : [v]; render(); return; }
+  const vd = e.target.closest('[data-vd]'); if (vd) { visitDetail(vd.dataset.vd); return; }
+  const x1 = e.target.closest('[data-xrg]'); if (x1) { S.rg = S.rg.filter(x => x !== x1.dataset.xrg); render(); return; }
+  const x2 = e.target.closest('[data-xse]'); if (x2) { S.se = S.se.filter(x => x !== x2.dataset.xse); render(); return; }
+  const lt = e.target.closest('[data-lt]'); if (lt) { S.lt = lt.dataset.lt; render(); return; }
+  if (e.target.id === 'csv') csv();
+});
+document.addEventListener('input', e => { if (e.target.id === 'q') { S.q = e.target.value; const p = e.target.selectionStart; renderLP(); const q = $('q'); q.focus(); q.setSelectionRange(p, p); } });
+function csv(){ const t = $('lst'); if (!t) return; const rows = [...t.querySelectorAll('tr')].map(tr => [...tr.children].map(td => '"' + td.innerText.replace(/\s*↗/g, '').replace(/\n/g, ' · ').replace(/"/g, '""') + '"').join(','));
+  const b = new Blob(['\ufeff' + rows.join('\r\n')], { type:'text/csv' }), a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = `GM review - ${S.lt === 'L' ? 'leads' : 'potentials'} - ${perLabel()}.csv`; a.click(); }
+$('mon').innerHTML = months().map(d => `<option value="${iso(d).slice(0, 7)}">${d.toLocaleDateString('en-IN', { month:'long', year:'numeric' })}</option>`).join('') + '<option value="">Custom dates</option>';
+$('mon').onchange = () => { if ($('mon').value) { setMonth($('mon').value); load(); } };
+['from', 'to'].forEach(id => $(id).onchange = () => { S.from = $('from').value; S.to = $('to').value; if (S.from && S.to && S.from <= S.to) { $('mon').value = ''; load(); } });
+$('refresh').onclick = () => { try { sessionStorage.setItem('pmFresh', Date.now()); } catch (e) {} load(); };
+drawRg = ms($('fRg'), () => gmRegions().map(v => ({ v })), () => S.rg, v => { S.rg = v; S.se = S.se.filter(o => !v.length || v.includes(homeOf(o))); }, () => GMS[S.gm].name === 'All GMs' ? 'All regions' : 'All ' + GMS[S.gm].name + ' regions');
+drawSe = ms($('fSe'), () => engs().map(v => ({ v, g:homeOf(v) })).sort((a, b) => a.g.localeCompare(b.g) || a.v.localeCompare(b.v)), () => S.se, v => S.se = v, () => `All engineers (${engs().length})`);
+setMonth(TODAY.slice(0, 7)); $('mon').value = TODAY.slice(0, 7);
+load();
+</script>
+</body>
+</html>
