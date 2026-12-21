@@ -140,6 +140,9 @@
   /* 25-Nov-2026 run-rate tiles ("Night") */
   .nchart{background:linear-gradient(150deg,#06416e,#0a6a8f);border-radius:12px;padding:10px 12px 8px;margin:0 0 12px}
   .nchart .legend{color:#bfe0f2;margin:2px 0 0}
+  .dstrip{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:0 0 12px}.dstrip>div{background:#f3f8ff;border:1px solid #d9e7f7;border-radius:10px;padding:8px 10px}
+  .dstrip .pk{font-size:10px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:#5b6f93}.dstrip .pv{font-size:17px;font-weight:800;color:#0a3d6b;margin:2px 0}.dstrip .ps{font-size:11px;color:#5b6f93}
+  @media(max-width:900px){.dstrip{grid-template-columns:1fr 1fr}}
   .nchart .chart.fit{max-width:1000px;margin:0 auto}
   .nchart .more{max-width:1000px!important;margin-left:auto;margin-right:auto}
   .nchart svg .nrow:hover>rect:first-child{fill:rgba(46,230,201,.10)}
@@ -430,6 +433,16 @@ async function loadCube(){
   const ls = c.last_sync, md = d => d ? new Date(d).toLocaleDateString('en-IN', {day:'2-digit', month:'short', year:'numeric'}) : '—';
   $('syncInfo').innerHTML = `OB data till <b>${md(c.max_date_ob)}</b> · Invoices till <b>${md(c.max_date_inv)}</b>` +
     (ls ? `<br>Last Zoho sync <b>${new Date(ls.at).toLocaleString('en-IN', {day:'2-digit', month:'short', hour:'2-digit', minute:'2-digit'})}</b>${ls.status === 'error' ? ' (failed)' : ''}` : '');
+}
+// 21-Dec-2026 (user): day-wise booking / invoicing of the running month for the Monthly | Daily toggle
+async function loadDaily(){
+  const md = S.cube?.max_date ? new Date(S.cube.max_date) : new Date(), y = md.getFullYear(), m = md.getMonth();
+  const from = `${y}-${String(m + 1).padStart(2, '0')}-01`, to = `${y}-${String(m + 1).padStart(2, '0')}-${String(new Date(y, m + 1, 0).getDate()).padStart(2, '0')}`;
+  if (S.daily && S.daily.from === from && !S.daily.err) return;
+  try { const d = await rpc('prd_daily', { p_from:from, p_to:to }); const by = {};
+    (d.rows || []).forEach(([doc, pd, f, v]) => { const k = f + '|' + (doc ? 'INV' : 'OB'); (by[k] = by[k] || {})[+String(pd).slice(8, 10)] = (by[k][+String(pd).slice(8, 10)] || 0) + +v; });
+    S.daily = { from, to, y, m:m + 1, dim:new Date(y, m + 1, 0).getDate(), by }; }
+  catch (e) { S.daily = { from, err:e.message || String(e), by:{} }; }
 }
 async function loadPend(){
   try {
@@ -776,6 +789,43 @@ const MONTH_ITEMS = () => MONTHS.map(m => ({ v:m, t:MNAME[m] }));
 /* ---------- 1A: month chart (bars coloured by % of revised target, dashed revised target, thin plan) ---------- */
 function heatCol(p){ return p == null ? '#0073C8' : p >= 100 ? '#16a34a' : p >= 90 ? '#7cb342' : p >= 75 ? '#e08a00' : '#b42323'; }
 // 25-Nov-2026 "Night" month chart: mint bars (value on top, % of revised target inside), orange revised-target line + area, dashed plan steps
+/* 21-Dec-2026 (user): Daily view of the running month – bars = booked / billed that day, orange = cumulative (right axis),
+   dashed = month target spread evenly over the days (right axis). Uses prd_daily (same product rules as the monthly figures). */
+function dailyCard(run, title, id, doc, tg){
+  const fam = S.view, D = S.daily, ci = curIdx(), r = run[ci] || {}, T = r.tgt != null ? r.tgt : null;
+  const head = `<div class="card"><div class="card-h"><h2>${title} — day by day, ${MNAME[curMonth()]}</h2><div style="display:flex;gap:10px;align-items:center"><div class="sub">₹ Lakhs</div>${tg}</div></div>`;
+  if (!D) return head + `<div class="note" style="padding:30px;text-align:center">Loading day-wise figures…</div></div>`;
+  if (D.err) return head + `<div class="note" style="color:#b42323">Could not load day-wise figures: ${esc(D.err)}</div></div>`;
+  const by = D.by[fam + '|' + doc] || {}, dim = D.dim, md = monthDays(), today = md.day;
+  const days = Array.from({ length:dim }, (_, i) => ({ d:i + 1, v:by[i + 1] || 0, dow:new Date(D.y, D.m - 1, i + 1).getDay(), fut:i + 1 > today }));
+  let c = 0; days.forEach(x => { c += x.v; x.c = c; });
+  const mtd = c, best = days.reduce((b, x) => x.v > b.v ? x : b, { v:0 }), work = days.filter(x => !x.fut && x.dow !== 0), zero = work.filter(x => x.v <= 0.0005).length;
+  const left = dim - today, gap = T != null ? Math.max(0, T - mtd) : null;
+  const W = 640, H = 250, pl = 44, pr = 44, pt = 22, pb = 26, cw = (W - pl - pr) / dim, gid = 'dc' + doc;
+  const mx = Math.max(1, ...days.map(x => x.v)) * 1.18, mc = Math.max(1, mtd, T || 0) * 1.08;
+  const y = v => pt + (H - pt - pb) * (1 - Math.max(0, v) / mx), y2 = v => pt + (H - pt - pb) * (1 - Math.max(0, v) / mc), cx = i => pl + i * cw + cw / 2;
+  let g = `<svg viewBox="0 0 ${W} ${H}"><defs><linearGradient id="${gid}b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2ee6c9"/><stop offset="1" stop-color="#0a9f9a"/></linearGradient></defs>`;
+  for (let k = 0; k <= 4; k++) { const v = mx * k / 4, v2 = mc * k / 4;
+    g += `<line x1="${pl}" x2="${W - pr}" y1="${y(v)}" y2="${y(v)}" stroke="rgba(255,255,255,.08)"/><text x="${pl - 6}" y="${y(v) + 4}" font-size="10" text-anchor="end" fill="#9fb3d1">${f0(v)}</text><text x="${W - pr + 6}" y="${y2(v2) + 4}" font-size="10" fill="#ffcf9f">${f0(v2)}</text>`; }
+  if (T != null) g += `<line x1="${cx(0) - cw / 2}" y1="${y2(0)}" x2="${cx(dim - 1) + cw / 2}" y2="${y2(T)}" stroke="rgba(159,208,255,.75)" stroke-width="1.6" stroke-dasharray="4 4"/><text x="${W - pr - 4}" y="${y2(T) - 6}" font-size="10" text-anchor="end" fill="#cfe6ff">target ₹${f0(T)} L</text>`;
+  days.forEach((x, i) => { const bw = Math.max(4, cw * .64), bx = pl + i * cw + (cw - bw) / 2;
+    if (x.dow === 0) g += `<rect x="${pl + i * cw}" y="${pt}" width="${cw}" height="${H - pt - pb}" fill="rgba(255,255,255,.04)"/>`;
+    if (!x.fut && x.v > 0) { g += `<rect x="${bx}" y="${y(x.v)}" width="${bw}" height="${Math.max(1, H - pb - y(x.v))}" rx="3" fill="url(#${gid}b)" data-tip="${esc(`${x.d} ${MNAME[D.m]} (${'SuMoTuWeThFrSa'.substr(x.dow * 2, 2)}): ₹${f2(x.v)} L · month to date ₹${f2(x.c)} L${T ? ' (' + fp(pc(x.c, T)) + ' of target)' : ''}`)}"/>`;
+      if (dim <= 31 && x.v >= mx / 6) g += `<text x="${cx(i)}" y="${y(x.v) - 4}" font-size="8.5" font-weight="700" text-anchor="middle" fill="#fff" pointer-events="none">${f0(x.v)}</text>`; }
+    g += `<text x="${cx(i)}" y="${H - 9}" font-size="9" text-anchor="middle" fill="${x.fut ? '#5d7598' : x.dow === 0 ? '#7f96b8' : '#c9d8ee'}">${x.d}</text>`; });
+  const pts = days.filter(x => !x.fut).map((x, i) => `${cx(i)},${y2(x.c)}`).join(' ');
+  g += `<polyline points="${pts}" fill="none" stroke="#ffb37a" stroke-width="2.4" stroke-linejoin="round" pointer-events="none"/>`;
+  if (today >= 1) g += `<circle cx="${cx(Math.min(today, dim) - 1)}" cy="${y2(mtd)}" r="3.5" fill="#0a5a80" stroke="#ffb37a" stroke-width="2"/>`;
+  g += '</svg>';
+  const k = (l, v, sub) => `<div><div class="pk">${l}</div><div class="pv">${v}</div><div class="ps">${sub}</div></div>`;
+  const strip = `<div class="dstrip">${k('Month to date', '₹' + f2(mtd) + ' L', T != null ? fp(pc(mtd, T)) + ' of ₹' + f2(T) + ' L revised target' : 'no target')}
+    ${k('Average / day', '₹' + f2(today ? mtd / today : 0) + ' L', `${today} days gone · best ${best.d ? best.d + ' ' + MNAME[D.m] + ' ₹' + f2(best.v) + ' L' : '—'}`)}
+    ${k(gap ? 'Needed / day' : 'Target', gap ? '₹' + f2(left ? gap / left : gap) + ' L' : T != null ? '✓ reached' : '—', gap ? `₹${f2(gap)} L still to ${doc === 'OB' ? 'book' : 'bill'} in ${left} day${left === 1 ? '' : 's'}` : '')}
+    ${k('Days with nothing', String(zero), `of ${work.length} working days so far (Sundays left out)`)}</div>`;
+  const rows = days.filter(x => !x.fut).slice().reverse().map(x => `<tr class="${x.dow === 0 ? 'fut' : ''}"><td class="l">${x.d} ${MNAME[D.m]} <span class="sub">${'SuMoTuWeThFrSa'.substr(x.dow * 2, 2)}</span></td><td>${x.v ? f2(x.v) : '—'}</td><td>${f2(x.c)}</td><td>${T ? fp(pc(x.c, T)) : '—'}</td><td>${T ? f2(T * x.d / dim) : '—'}</td></tr>`).join('');
+  return head + `<div class="nchart"><div class="chart">${g}</div><div class="legend"><span><i class="sw" style="background:linear-gradient(#2ee6c9,#0a9f9a)"></i>${doc === 'OB' ? 'Booked' : 'Billed'} that day (left axis)</span><span><i class="sw" style="background:#ffb37a;height:3px;width:18px"></i>Month to date (right axis)</span>${T != null ? '<span><i class="sw" style="background:repeating-linear-gradient(90deg,rgba(159,208,255,.8) 0 5px,transparent 5px 9px);height:3px;width:18px"></i>Target spread over the month</span>' : ''}<span>shaded = Sunday</span></div></div>
+    ${strip}<div class="tbl" style="max-height:300px;overflow:auto"><table id="${id}"><thead><tr><th class="l">Date</th><th>${doc === 'OB' ? 'Booked' : 'Billed'}</th><th>Month to date</th><th>% of target</th><th>Target to date</th></tr></thead><tbody>${rows}</tbody></table></div></div>`;
+}
 function monthChart1A(run, doc, fam){
   const ci = curIdx(), hasT = run.some(r => r.tgt != null), gid = 'mc' + doc;
   const W = 640, H = 250, pl = 48, pr = 10, pt = 24, pb = 26, cw = (W - pl - pr) / 12;
@@ -814,7 +864,9 @@ function monthTable(run, title, id){
       <td class="${heat(p)}">${p == null ? '—' : fp(p)}</td><td>${hasT && !fut ? (r.a >= r.tgt ? '<span class="gr-up">done</span>' : f2(r.tgt - r.a)) : ''}</td></tr>`; });
   const T = hasT ? run.reduce((t, r) => t + r.plan, 0) : null, A = run.reduce((t, r) => t + r.a, 0);
   rows += `<tr class="tot"><td class="l">FY total</td><td>${hasT ? f2(T) : '—'}</td><td></td><td><a class="dd" href="#" data-dd="${doc}" data-m="ytd">${f2(A)}</a></td><td>${hasT ? fp(pc(A, T)) : '—'}</td><td>${hasT ? f2(Math.max(0, T - A)) : '—'}</td></tr>`;
-  return `<div class="card"><div class="card-h"><h2>${title}</h2><div class="sub">₹ Lakhs · click a bar or an achieved value for the breakdown</div></div>
+  const tg = `<div class="toggle mdT"><button data-dly="m" class="${S.dly === 'd' ? '' : 'on'}">Monthly</button><button data-dly="d" class="${S.dly === 'd' ? 'on' : ''}">Daily · ${MNAME[curMonth()]}</button></div>`;
+  if (S.dly === 'd') return dailyCard(run, title, id, doc, tg);
+  return `<div class="card"><div class="card-h"><h2>${title}</h2><div style="display:flex;gap:10px;align-items:center"><div class="sub">₹ Lakhs · click a bar or an achieved value for the breakdown</div>${tg}</div></div>
     <div class="nchart"><div class="chart" id="${id}C">${monthChart1A(run, doc)}</div>
     <div class="legend"><span><i class="sw" style="background:linear-gradient(#2ee6c9,#0a9f9a)"></i>Achieved</span>${hasT ? '<span><i class="sw" style="background:#ffb37a;height:3px;width:18px"></i>Revised target</span><span><i class="sw" style="background:repeating-linear-gradient(90deg,rgba(159,208,255,.8) 0 5px,transparent 5px 9px);height:3px;width:18px"></i>Plan</span><span>% inside bar = of revised target</span>' : ''}<span>${MNAME[curMonth()]} lighter = month still running</span></div></div>
     <div class="tbl"><table id="${id}"><thead><tr><th class="l">Month</th><th>Plan</th><th>Revised target</th><th>Achieved</th><th>% ach.</th><th>Pending / carried</th></tr></thead><tbody>${rows}</tbody></table></div></div>`;
@@ -1567,6 +1619,7 @@ function bindTips(){
 /* ---------------- events of a family view ---------------- */
 function bindFam(fam){
   const rer = () => { const y = scrollY; renderFam(fam); scrollTo(0, y); };
+  $('view').querySelectorAll('.mdT [data-dly]').forEach(b => b.onclick = async e => { e.stopPropagation(); S.dly = b.dataset.dly; rer(); if (S.dly === 'd' && (!S.daily || S.daily.err)) { await loadDaily(); if (S.view === fam) rer(); } });
   const on = (id, ev, fn) => { const el = $(id); if (el) el[ev] = fn; };
   msBind($('view'), rer);
   // Achieved (table value or bar) -> PM Cumulative style pop-up
