@@ -248,6 +248,10 @@
   .dtb tr.ln td{background:#fbfcfe;font-size:12px;color:var(--t2)}.dtb tr.ln td:first-child{padding-left:26px}.dtb tr.tot td{font-weight:800;background:#f3f8ff}
   .dtools{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:4px 0 8px}.dtools input{font:inherit;font-size:13px;border:1px solid var(--line);border-radius:9px;padding:6px 10px;min-width:240px}
   .dflt{display:inline-flex;gap:6px;align-items:center;background:#e6f1ff;color:#0b4f86;border-radius:999px;padding:4px 10px;font-size:12px;font-weight:700}.dflt button{border:0;background:none;cursor:pointer;color:#0b4f86;font-weight:800}
+  .drange{display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:#f3f8ff;border:1px solid #d9e7f7;border-radius:10px;padding:8px 10px;margin:0 0 10px;font-size:12.5px}
+  .drange b{color:#0b4f86}.drange span{color:var(--t2)}.drange select{font:inherit;font-size:12.5px;border:1px solid var(--line);border-radius:8px;padding:4px 6px;background:#fff}
+  .drange .q{font:inherit;font-size:12px;font-weight:700;border:1px solid var(--line);background:#fff;border-radius:999px;padding:4px 10px;cursor:pointer;color:var(--t2)}.drange .q:hover{border-color:#0073c8;color:#0073c8}
+  .drange .sep{width:1px;height:18px;background:#cfdcef}.drange .hint{color:#8a9bb8;font-size:12px}
   .dtwo{display:grid;grid-template-columns:1fr;gap:12px}.dr.max .dtwo{grid-template-columns:1.25fr 1fr}
   .dk{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-bottom:14px}
   .dk .k{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 12px}
@@ -803,7 +807,7 @@ function donut(list, total){
   return s;
 }
 function openRegion(r, keep){
-  if (S.open !== r) { S.dday = null; S.dsr = null; S.dq = ''; S.dopen = new Set(); }
+  if (S.open !== r) { S.ddays = new Set(); S.dsr = null; S.dq = ''; S.dopen = new Set(); }
   S.open = r; if (!keep) S.openBk = null;
   $('dMode').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.dm === (S.dmode || 'ov')));
   if (S.dmode === 'day') { $('dTitle').textContent = r; $('ov').classList.add('on'); $('dr').classList.add('on'); return openDay(r); }
@@ -922,11 +926,19 @@ function dayHtml(r, m, D){
   const by = {}; (D.days || []).forEach(([d, n, v]) => by[+String(d).slice(8, 10)] = { n:+n, v:+v });
   const days = Array.from({ length:dim }, (_, i) => { const d = i + 1, o = by[d] || { n:0, v:0 }; return { d, n:o.n, v:o.v, dow:new Date(y, m - 1, d).getDay(), fut:d > last }; });
   let c = 0; days.forEach(x => { c += x.v; x.c = c; });
+  const SD = S.ddays || (S.ddays = new Set());
+  const dL = (() => { const a = [...SD].sort((p, q) => p - q), out = []; for (let i = 0; i < a.length; i++) { let j = i; while (j + 1 < a.length && a[j + 1] === a[j] + 1) j++; out.push(j > i ? `${a[i]}–${a[j]}` : String(a[i])); i = j; } return out.join(', ') + ' ' + MN[m]; })();
   const tot = c, docs = (D.docs || []).map(a => ({ id:String(a[0]), d:String(a[1]).slice(0, 10), card:a[2], ch:a[3], bk:a[4], q:+a[5], v:+a[6], sr:a[7] || [] }));
   const best = days.reduce((b, x) => x.v > b.v ? x : b, { v:0 }), work = days.filter(x => !x.fut && x.dow !== 0), zero = work.filter(x => !x.v).length;
   const x0 = regionStats(r), plainM = (x0.T != null && typeof plan === 'function') ? plan(x0.T, m) : null;
   const kp = (l, v, s2) => `<div class="k"><div class="l">${l}</div><div class="v">${v}</div><div class="s">${s2}</div></div>`;
-  let h = mon + `<div class="dk">${kp(isOB ? 'Booked · ' + MN[m] : 'Billed · ' + MN[m], fL(tot), `₹ L${plainM ? ' · ' + Math.round(tot / plainM * 100) + '% of ₹' + fL(plainM) + ' L target' : ''}`)}
+  const selV = days.filter(x => SD.has(x.d)).reduce((t, x) => t + x.v, 0), selN = days.filter(x => SD.has(x.d)).reduce((t, x) => t + x.n, 0);
+  const opt = d => Array.from({ length:dim }, (_, i) => `<option value="${i + 1}"${i + 1 === d ? ' selected' : ''}>${i + 1} ${MN[m]}</option>`).join('');
+  const sA = SD.size ? Math.min(...SD) : 1, sB = SD.size ? Math.max(...SD) : Math.max(1, last);
+  const rangeBar = `<div class="drange"><b>Choose days</b><span>From</span><select id="dFrom">${opt(sA)}</select><span>to</span><select id="dTo">${opt(sB)}</select><button class="btn" data-drq="pick">Apply</button>
+    <span class="sep"></span>${[[1, 7], [8, 14], [15, 21], [22, dim]].map(([a, b]) => `<button class="q" data-drq="${a}-${b}">${a}–${b}</button>`).join('')}${last ? `<button class="q" data-drq="1-${last}">Till today</button>` : ''}
+    ${SD.size ? `<span class="dflt">Selected: ${esc(dL)} · ₹${fL(selV)} L · ${selN} ${selN === 1 ? W : Ws} <button data-dclr="1" title="Clear">×</button></span>` : '<span class="hint">or click bars / days to add or remove them</span>'}</div>`;
+  let h = mon + `<div class="dk">${SD.size ? kp('Selected days', fL(selV), `₹ L · ${esc(dL)} · ${selN} ${Ws}`) : ''}${kp(isOB ? 'Booked · ' + MN[m] : 'Billed · ' + MN[m], fL(tot), `₹ L${plainM ? ' · ' + Math.round(tot / plainM * 100) + '% of ₹' + fL(plainM) + ' L target' : ''}`)}
     ${kp(Ws, String(docs.length), `${new Set(docs.map(x => x.card)).size} customers`)}${kp('Average / day', fL(last ? tot / last : 0), `₹ L · ${last} day${last === 1 ? '' : 's'}`)}
     ${kp('Best day', best.d ? best.d + ' ' + MN[m] : '—', best.d ? '₹' + fL(best.v) + ' L' : '')}${kp('Days with nothing', String(zero), `of ${work.length} working days (Sundays left out)`)}</div>`;
   // chart: bars = that day, line = month to date (right axis)
@@ -938,32 +950,32 @@ function dayHtml(r, m, D){
   if (plainM) g += `<line x1="${pl}" y1="${y2(0)}" x2="${Wd - pr}" y2="${y2(plainM)}" stroke="#9fb7d6" stroke-width="1.4" stroke-dasharray="4 4"/><text x="${Wd - pr - 4}" y="${y2(plainM) - 5}" font-size="10" text-anchor="end" fill="#6d84a8">target ₹${fL(plainM)} L</text>`;
   days.forEach((x, i) => { const bw = Math.max(4, cw * .62), bx = pl + i * cw + (cw - bw) / 2;
     if (x.dow === 0) g += `<rect x="${pl + i * cw}" y="${pt}" width="${cw}" height="${H - pt - pb}" fill="#f4f6fa"/>`;
-    if (x.v > 0) { g += `<rect class="ck" data-dday="${x.d}" x="${bx}" y="${yy(x.v)}" width="${bw}" height="${Math.max(1, H - pb - yy(x.v))}" rx="3" fill="${S.dday === x.d ? '#f08c2a' : 'url(#dgb)'}"><title>${x.d} ${MN[m]}: ₹${fL(x.v)} L · ${x.n} ${x.n === 1 ? W : Ws} · month to date ₹${fL(x.c)} L — click for details</title></rect>`;
+    if (x.v > 0) { g += `<rect class="ck" data-dday="${x.d}" x="${bx}" y="${yy(x.v)}" width="${bw}" height="${Math.max(1, H - pb - yy(x.v))}" rx="3" fill="${SD.has(x.d) ? '#f08c2a' : 'url(#dgb)'}"><title>${x.d} ${MN[m]}: ₹${fL(x.v)} L · ${x.n} ${x.n === 1 ? W : Ws} · month to date ₹${fL(x.c)} L — click for details</title></rect>`;
       if (x.v >= mx / 7) g += `<text x="${cx(i)}" y="${yy(x.v) - 4}" font-size="9" font-weight="700" text-anchor="middle" fill="#0b2942" pointer-events="none">${fL(x.v)}</text>`; }
     g += `<text x="${cx(i)}" y="${H - 8}" font-size="9.5" text-anchor="middle" fill="${x.fut ? '#c3cddd' : x.dow === 0 ? '#a8b4c8' : '#5d7092'}">${x.d}</text>`; });
   const pts = days.filter(x => !x.fut).map((x, i) => `${cx(i)},${y2(x.c)}`).join(' ');
   if (pts) g += `<polyline points="${pts}" fill="none" stroke="#f08c2a" stroke-width="2.2" stroke-linejoin="round" pointer-events="none"/>`;
   g += '</svg>';
-  h += `<div class="card"><div class="card-h"><div><h2>${isOB ? 'Order booking' : 'Invoicing'} by day — ${esc(r)} · ${MN[m]}</h2><div class="sub">Bars = ₹ L that day (left) · orange = month to date (right) · dashed = month target spread over the days · shaded = Sunday · click a bar or a day</div></div></div><div class="dchart">${g}</div>
-    <div class="dtb" style="max-height:240px;margin-top:10px"><table><thead><tr><th class="l">Date</th><th>${Ws}</th><th>Value ₹ L</th><th>Month to date</th>${plainM ? '<th>% of target</th>' : ''}</tr></thead><tbody>${days.filter(x => !x.fut).reverse().map(x => `<tr class="${x.v ? 'ck' : ''}${x.dow === 0 ? ' sun' : ''}${S.dday === x.d ? ' sel' : ''}"${x.v ? ` data-dday="${x.d}"` : ''}><td class="l">${x.d} ${MN[m]} <small>${'SuMoTuWeThFrSa'.substr(x.dow * 2, 2)}</small></td><td>${x.n || '—'}</td><td>${x.v ? fL(x.v) : '—'}</td><td>${fL(x.c)}</td>${plainM ? `<td>${Math.round(x.c / plainM * 100)}%</td>` : ''}</tr>`).join('')}</tbody></table></div></div>`;
+  h += `<div class="card"><div class="card-h"><div><h2>${isOB ? 'Order booking' : 'Invoicing'} by day — ${esc(r)} · ${MN[m]}</h2><div class="sub">Bars = ₹ L that day (left) · orange = month to date (right) · dashed = month target spread over the days · shaded = Sunday · click bars or days to add them to your selection</div></div></div>${rangeBar}<div class="dchart">${g}</div>
+    <div class="dtb" style="max-height:240px;margin-top:10px"><table><thead><tr><th class="l">Date</th><th>${Ws}</th><th>Value ₹ L</th><th>Month to date</th>${plainM ? '<th>% of target</th>' : ''}</tr></thead><tbody>${days.filter(x => !x.fut).reverse().map(x => `<tr class="${x.v ? 'ck' : ''}${x.dow === 0 ? ' sun' : ''}${SD.has(x.d) ? ' sel' : ''}"${x.v ? ` data-dday="${x.d}"` : ''}><td class="l">${x.d} ${MN[m]} <small>${'SuMoTuWeThFrSa'.substr(x.dow * 2, 2)}</small></td><td>${x.n || '—'}</td><td>${x.v ? fL(x.v) : '—'}</td><td>${fL(x.c)}</td>${plainM ? `<td>${Math.round(x.c / plainM * 100)}%</td>` : ''}</tr>`).join('')}</tbody></table></div></div>`;
   // OA / invoice details
   // 28-Dec-2026 (user): product series of the month (or of the day clicked) – click a series to filter the OA list
-  const inDay = docs.filter(x => !S.dday || +x.d.slice(8, 10) === S.dday), SR = {};
+  const inDay = docs.filter(x => !SD.size || SD.has(+x.d.slice(8, 10))), SR = {};
   inDay.forEach(x => x.sr.forEach(z => { const o = SR[z[0]] || (SR[z[0]] = { n:0, q:0, v:0 }); o.n++; o.q += +z[1]; o.v += +z[2]; }));
   const srl = Object.entries(SR).sort((a, b) => b[1].v - a[1].v), srT = srl.reduce((t, z) => t + z[1].v, 0), srM = Math.max(1, ...srl.map(z => z[1].v));
   if (S.dsr && !SR[S.dsr]) S.dsr = null;
-  const serCard = `<div class="card dsr"><div class="card-h"><div><h2>Product series · ${S.dday ? S.dday + ' ' + MN[m] : MN[m]}</h2><div class="sub">${srl.length} series · ₹${fL(srT)} L · click a series to see only its ${Ws}</div></div></div>
+  const serCard = `<div class="card dsr"><div class="card-h"><div><h2>Product series · ${SD.size ? dL : MN[m]}</h2><div class="sub">${srl.length} series · ₹${fL(srT)} L · click a series to see only its ${Ws}</div></div></div>
     <div class="dtb" style="max-height:480px"><table><thead><tr><th class="l">Product series</th><th>${Ws}</th><th>Qty</th><th>Value ₹ L</th><th class="l">Share</th></tr></thead><tbody>
     ${srl.map(([k, o]) => `<tr class="ck${S.dsr === k ? ' sel' : ''}" data-dsr="${esc(k)}"><td class="l"><b>${esc(k)}</b></td><td>${o.n}</td><td>${Math.round(o.q).toLocaleString('en-IN')}</td><td>${fL(o.v)}</td><td class="l">${srT ? (o.v / srT * 100).toFixed(1) : 0}%<span class="bar" style="width:${Math.max(3, o.v / srM * 90)}px"></span></td></tr>`).join('') || '<tr><td colspan="5" class="l" style="color:#8a9bb8">No series</td></tr>'}
     ${srl.length ? `<tr class="tot"><td class="l">Total</td><td>${inDay.length}</td><td>${Math.round(srl.reduce((t, z) => t + z[1].q, 0)).toLocaleString('en-IN')}</td><td>${fL(srT)}</td><td class="l">100%</td></tr>` : ''}</tbody></table></div></div>`;
   const q = (S.dq || '').toLowerCase(), L = inDay.filter(x => (!S.dsr || x.sr.some(z => z[0] === S.dsr)) && (!q || [x.id, x.card, x.ch, x.bk, x.sr.map(z => z[0]).join(' ')].join(' ').toLowerCase().includes(q)));
   const sumV = L.reduce((t, x) => t + x.v, 0), sumQ = L.reduce((t, x) => t + x.q, 0);
-  h += `<div class="dtwo"><div class="card"><div class="card-h"><div><h2>${W} details${S.dday ? ' · ' + S.dday + ' ' + MN[m] : ' · ' + MN[m]}</h2><div class="sub">${L.length} ${L.length === 1 ? W : Ws} · ₹${fL(sumV)} L${S.dsr ? ` (full ${W} values; ${esc(S.dsr)} alone ₹${fL(SR[S.dsr] ? SR[S.dsr].v : 0)} L)` : ''} · click ▸ for the product series in it</div></div></div>
-    <div class="dtools">${S.dday ? `<span class="dflt">Day: ${S.dday} ${MN[m]} <button data-dclr="1" title="Show the whole month">×</button></span>` : ''}${S.dsr ? `<span class="dflt">Series: ${esc(S.dsr)} <button data-dsrx="1" title="All series">×</button></span>` : ''}<input id="ddq" placeholder="Search ${W} no., customer, basket, series…" value="${esc(S.dq || '')}"><span style="flex:1"></span><button class="btn" data-dcsv="1">⬇ CSV</button></div>
+  h += `<div class="dtwo"><div class="card"><div class="card-h"><div><h2>${W} details${' · ' + (SD.size ? dL : MN[m])}</h2><div class="sub">${L.length} ${L.length === 1 ? W : Ws} · ₹${fL(sumV)} L${S.dsr ? ` (full ${W} values; ${esc(S.dsr)} alone ₹${fL(SR[S.dsr] ? SR[S.dsr].v : 0)} L)` : ''} · click ▸ for the product series in it</div></div></div>
+    <div class="dtools">${SD.size ? `<span class="dflt">Days: ${esc(dL)} <button data-dclr="1" title="Show the whole month">×</button></span>` : ''}${S.dsr ? `<span class="dflt">Series: ${esc(S.dsr)} <button data-dsrx="1" title="All series">×</button></span>` : ''}<input id="ddq" placeholder="Search ${W} no., customer, basket, series…" value="${esc(S.dq || '')}"><span style="flex:1"></span><button class="btn" data-dcsv="1">⬇ CSV</button></div>
     <div class="dtb" style="max-height:480px"><table id="dDocs"><thead><tr><th class="l">${W} no.</th><th class="l">Date</th><th class="l">Customer</th><th class="l">Channel</th><th class="l">Basket / series</th><th>Qty</th><th>Value ₹ L</th></tr></thead><tbody>
     ${L.map(x => { const o = S.dopen && S.dopen.has(x.id);
       return `<tr class="ck" data-doa="${esc(x.id)}"><td class="l"><b style="color:#0073c8">${o ? '▾' : '▸'} ${esc(x.id)}</b></td><td class="l">${new Date(x.d + 'T00:00:00').toLocaleDateString('en-IN', { day:'2-digit', month:'short' })}</td><td class="l">${esc(x.card || '—')}</td><td class="l">${esc(x.ch || '—')}</td><td class="l">${esc(x.bk || '—')}${x.sr.length ? ` <small style="color:#8a9bb8">· ${esc(x.sr[0][0])}${x.sr.length > 1 ? ' +' + (x.sr.length - 1) : ''}</small>` : ''}</td><td>${Math.round(x.q).toLocaleString('en-IN')}</td><td><b>${fL(x.v)}</b></td></tr>` +
-        (o ? x.sr.map(z => `<tr class="ln"><td class="l" colspan="5">${esc(z[0])}</td><td>${Math.round(+z[1]).toLocaleString('en-IN')}</td><td>${fL(+z[2])}</td></tr>`).join('') : ''); }).join('') || `<tr><td colspan="7" class="l" style="color:#8a9bb8">No ${Ws} ${S.dday ? 'on this day' : 'in this month'}</td></tr>`}
+        (o ? x.sr.map(z => `<tr class="ln"><td class="l" colspan="5">${esc(z[0])}</td><td>${Math.round(+z[1]).toLocaleString('en-IN')}</td><td>${fL(+z[2])}</td></tr>`).join('') : ''); }).join('') || `<tr><td colspan="7" class="l" style="color:#8a9bb8">No ${Ws} ${S.ddays && S.ddays.size ? 'on these days' : 'in this month'}</td></tr>`}
     ${L.length ? `<tr class="tot"><td class="l" colspan="5">Total · ${new Set(L.map(x => x.card)).size} customers</td><td>${Math.round(sumQ).toLocaleString('en-IN')}</td><td>${fL(sumV)}</td></tr>` : ''}</tbody></table></div></div>${serCard}</div>`;
   return h;
 }
@@ -972,14 +984,16 @@ try { if (localStorage.getItem('rtMax') === '1') { $('dr').classList.add('max');
 $('dMode').addEventListener('click', e => { const b = e.target.closest('[data-dm]'); if (!b || !S.open) return; S.dmode = b.dataset.dm; openRegion(S.open, true); $('dr').scrollTop = 0; });
 $('dBody').addEventListener('click', e => {
   if (S.dmode !== 'day' || !S.open) return;
-  const mo = e.target.closest('[data-dmon]'); if (mo) { S.dm = +mo.dataset.dmon; S.dday = null; S.dsr = null; return openDay(S.open); }
-  const dy = e.target.closest('[data-dday]'); if (dy) { const d = +dy.dataset.dday; S.dday = S.dday === d ? null : d; openDay(S.open); const t = $('dDocs'); if (t) t.scrollIntoView({ behavior:'smooth', block:'start' }); return; }
-  if (e.target.closest('[data-dclr]')) { S.dday = null; return openDay(S.open); }
+  const mo = e.target.closest('[data-dmon]'); if (mo) { S.dm = +mo.dataset.dmon; S.ddays = new Set(); S.dsr = null; return openDay(S.open); }
+  const dy = e.target.closest('[data-dday]'); if (dy) { const d = +dy.dataset.dday; S.ddays = S.ddays || new Set(); S.ddays.has(d) ? S.ddays.delete(d) : S.ddays.add(d); const y = $('dr').scrollTop; openDay(S.open); $('dr').scrollTop = y; return; }
+  const rg = e.target.closest('[data-drq]'); if (rg) { const m = dMonth(), dim = new Date(dYear(m), m, 0).getDate(), [a, b] = rg.dataset.drq === 'pick' ? [+$('dFrom').value, +$('dTo').value] : rg.dataset.drq.split('-').map(Number);
+    S.ddays = new Set(); for (let d = Math.min(a, b); d <= Math.min(dim, Math.max(a, b)); d++) S.ddays.add(d); const y = $('dr').scrollTop; openDay(S.open); $('dr').scrollTop = y; return; }
+  if (e.target.closest('[data-dclr]')) { S.ddays = new Set(); return openDay(S.open); }
   const sr = e.target.closest('[data-dsr]'); if (sr) { S.dsr = S.dsr === sr.dataset.dsr ? null : sr.dataset.dsr; const y = $('dr').scrollTop; openDay(S.open); $('dr').scrollTop = y; return; }
   if (e.target.closest('[data-dsrx]')) { S.dsr = null; return openDay(S.open); }
   const oa = e.target.closest('[data-doa]'); if (oa) { S.dopen = S.dopen || new Set(); const k = oa.dataset.doa; S.dopen.has(k) ? S.dopen.delete(k) : S.dopen.add(k); const y = $('dr').scrollTop; openDay(S.open); $('dr').scrollTop = y; return; }
   if (e.target.closest('[data-dcsv]')) { const t = $('dDocs'); if (!t) return; const rows = [...t.querySelectorAll('tr')].filter(tr => !tr.classList.contains('ln')).map(tr => [...tr.children].map(td => '"' + td.innerText.replace(/^[▸▾]\s*/, '').replace(/"/g, '""') + '"').join(','));
-    const b = new Blob(['\ufeff' + rows.join('\r\n')], { type:'text/csv' }), a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = `${S.open} - ${S.doc === 'OB' ? 'OA' : 'invoice'} details - ${MN[dMonth()]}${S.dday ? ' ' + S.dday : ''}.csv`; a.click(); }
+    const b = new Blob(['\ufeff' + rows.join('\r\n')], { type:'text/csv' }), a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = `${S.open} - ${S.doc === 'OB' ? 'OA' : 'invoice'} details - ${MN[dMonth()]}${S.ddays && S.ddays.size ? ' days ' + [...S.ddays].sort((a, b) => a - b).join('_') : ''}.csv`; a.click(); }
 });
 $('dBody').addEventListener('input', e => { if (e.target.id !== 'ddq' || S.dmode !== 'day') return; S.dq = e.target.value; const pos = e.target.selectionStart; openDay(S.open); const q = $('ddq'); if (q) { q.focus(); q.setSelectionRange(pos, pos); } });
 function closeDrawer(){ S.open = null; S.openBk = null; $('ov').classList.remove('on'); $('dr').classList.remove('on'); }
