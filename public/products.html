@@ -810,7 +810,7 @@ function dailyCard(run, title, id, doc, tg){
   if (T != null) g += `<line x1="${cx(0) - cw / 2}" y1="${y2(0)}" x2="${cx(dim - 1) + cw / 2}" y2="${y2(T)}" stroke="rgba(159,208,255,.75)" stroke-width="1.6" stroke-dasharray="4 4"/><text x="${W - pr - 4}" y="${y2(T) - 6}" font-size="10" text-anchor="end" fill="#cfe6ff">target ₹${f0(T)} L</text>`;
   days.forEach((x, i) => { const bw = Math.max(4, cw * .64), bx = pl + i * cw + (cw - bw) / 2;
     if (x.dow === 0) g += `<rect x="${pl + i * cw}" y="${pt}" width="${cw}" height="${H - pt - pb}" fill="rgba(255,255,255,.04)"/>`;
-    if (!x.fut && x.v > 0) { g += `<rect x="${bx}" y="${y(x.v)}" width="${bw}" height="${Math.max(1, H - pb - y(x.v))}" rx="3" fill="url(#${gid}b)" data-tip="${esc(`${x.d} ${MNAME[D.m]} (${'SuMoTuWeThFrSa'.substr(x.dow * 2, 2)}): ₹${f2(x.v)} L · month to date ₹${f2(x.c)} L${T ? ' (' + fp(pc(x.c, T)) + ' of target)' : ''}`)}"/>`;
+    if (!x.fut && x.v > 0) { g += `<rect x="${bx}" y="${y(x.v)}" width="${bw}" height="${Math.max(1, H - pb - y(x.v))}" rx="3" fill="url(#${gid}b)" class="ck" data-dday="${D.y}-${String(D.m).padStart(2, '0')}-${String(x.d).padStart(2, '0')}" data-ddoc="${doc}" data-tip="${esc(`${x.d} ${MNAME[D.m]} (${'SuMoTuWeThFrSa'.substr(x.dow * 2, 2)}): ₹${f2(x.v)} L · month to date ₹${f2(x.c)} L${T ? ' (' + fp(pc(x.c, T)) + ' of target)' : ''}`)}"/>`;
       if (dim <= 31 && x.v >= mx / 6) g += `<text x="${cx(i)}" y="${y(x.v) - 4}" font-size="8.5" font-weight="700" text-anchor="middle" fill="#fff" pointer-events="none">${f0(x.v)}</text>`; }
     g += `<text x="${cx(i)}" y="${H - 9}" font-size="9" text-anchor="middle" fill="${x.fut ? '#5d7598' : x.dow === 0 ? '#7f96b8' : '#c9d8ee'}">${x.d}</text>`; });
   const pts = days.filter(x => !x.fut).map((x, i) => `${cx(i)},${y2(x.c)}`).join(' ');
@@ -822,8 +822,8 @@ function dailyCard(run, title, id, doc, tg){
     ${k('Average / day', '₹' + f2(today ? mtd / today : 0) + ' L', `${today} days gone · best ${best.d ? best.d + ' ' + MNAME[D.m] + ' ₹' + f2(best.v) + ' L' : '—'}`)}
     ${k(gap ? 'Needed / day' : 'Target', gap ? '₹' + f2(left ? gap / left : gap) + ' L' : T != null ? '✓ reached' : '—', gap ? `₹${f2(gap)} L still to ${doc === 'OB' ? 'book' : 'bill'} in ${left} day${left === 1 ? '' : 's'}` : '')}
     ${k('Days with nothing', String(zero), `of ${work.length} working days so far (Sundays left out)`)}</div>`;
-  const rows = days.filter(x => !x.fut).slice().reverse().map(x => `<tr class="${x.dow === 0 ? 'fut' : ''}"><td class="l">${x.d} ${MNAME[D.m]} <span class="sub">${'SuMoTuWeThFrSa'.substr(x.dow * 2, 2)}</span></td><td>${x.v ? f2(x.v) : '—'}</td><td>${f2(x.c)}</td><td>${T ? fp(pc(x.c, T)) : '—'}</td><td>${T ? f2(T * x.d / dim) : '—'}</td></tr>`).join('');
-  return head + `<div class="nchart"><div class="chart">${g}</div><div class="legend"><span><i class="sw" style="background:linear-gradient(#2ee6c9,#0a9f9a)"></i>${doc === 'OB' ? 'Booked' : 'Billed'} that day (left axis)</span><span><i class="sw" style="background:#ffb37a;height:3px;width:18px"></i>Month to date (right axis)</span>${T != null ? '<span><i class="sw" style="background:repeating-linear-gradient(90deg,rgba(159,208,255,.8) 0 5px,transparent 5px 9px);height:3px;width:18px"></i>Target spread over the month</span>' : ''}<span>shaded = Sunday</span></div></div>
+  const rows = days.filter(x => !x.fut).slice().reverse().map(x => `<tr class="${x.dow === 0 ? 'fut' : ''}${x.v ? ' ck' : ''}"${x.v ? ` data-dday="${D.y}-${String(D.m).padStart(2, '0')}-${String(x.d).padStart(2, '0')}" data-ddoc="${doc}" title="Click for that day's ${doc === 'OB' ? 'OAs' : 'invoices'} by region and series"` : ''}><td class="l">${x.d} ${MNAME[D.m]} <span class="sub">${'SuMoTuWeThFrSa'.substr(x.dow * 2, 2)}</span></td><td>${x.v ? f2(x.v) : '—'}</td><td>${f2(x.c)}</td><td>${T ? fp(pc(x.c, T)) : '—'}</td><td>${T ? f2(T * x.d / dim) : '—'}</td></tr>`).join('');
+  return head + `<div class="nchart"><div class="chart">${g}</div><div class="legend"><span><i class="sw" style="background:linear-gradient(#2ee6c9,#0a9f9a)"></i>${doc === 'OB' ? 'Booked' : 'Billed'} that day (left axis)</span><span><i class="sw" style="background:#ffb37a;height:3px;width:18px"></i>Month to date (right axis)</span>${T != null ? '<span><i class="sw" style="background:repeating-linear-gradient(90deg,rgba(159,208,255,.8) 0 5px,transparent 5px 9px);height:3px;width:18px"></i>Target spread over the month</span>' : ''}<span>shaded = Sunday · click a bar or a day for its breakdown</span></div></div>
     ${strip}<div class="tbl" style="max-height:300px;overflow:auto"><table id="${id}"><thead><tr><th class="l">Date</th><th>${doc === 'OB' ? 'Booked' : 'Billed'}</th><th>Month to date</th><th>% of target</th><th>Target to date</th></tr></thead><tbody>${rows}</tbody></table></div></div>`;
 }
 function monthChart1A(run, doc, fam){
@@ -1131,21 +1131,23 @@ function ddShell(title, sub, extra){
 function ddClose(){ const ov = $('ddOv'); if (ov) { ov.style.display = 'none'; ov.innerHTML = ''; } }
 const nf = v => (+v || 0).toLocaleString('en-IN');
 // (a) Achieved → same pop-up as PM Cumulative (pm_drill: region, series, OA list)
-async function openPm(fam, doc, months){
-  Object.assign(DD, { mode:'pm', fam, doc, months, rg:null, sr:null, data:null, q:'', open:new Set(), items:{} });
-  ddShell(`${esc(TOT_KEYS[fam] || fam)} · ${doc === 'OB' ? 'Order booked' : 'Billed'} · ${esc(monthsLabel(months))}`,
+async function openPm(fam, doc, months, day){   // 28-Dec-2026: day = 'YYYY-MM-DD' from the Daily view → that day only
+  Object.assign(DD, { mode:'pm', fam, doc, months, day:day || null, rg:null, sr:null, data:null, q:'', open:new Set(), items:{} });
+  ddShell(`${esc(TOT_KEYS[fam] || fam)} · ${doc === 'OB' ? 'Order booked' : 'Billed'} · ${esc(day ? ddDayLbl(day) : monthsLabel(months))}`,
     `${fyLabel(S.fy)} · baskets: ${esc([...new Set(famItems(fam).flatMap(x => x.b))].join(', '))}${famItems(fam).some(x => x.xg) ? ' · Govt Projects left out for Prepaid/Smart' : ''} · click a region or series to filter the list`);
   await ddLoadPm();
 }
+const ddDayLbl = d => new Date(d + 'T00:00:00').toLocaleDateString('en-IN', { weekday:'short', day:'2-digit', month:'short', year:'numeric' });
 async function ddLoadPm(){
-  try { DD.data = await rpc('pm_drill', { p_fy:S.fy, p_doc:DD.doc, p_months:DD.months, p_items:drillItems(DD.fam), p_rg:DD.rg, p_sr:DD.sr }); ddRenderPm(); }
+  try { const a = { p_fy:S.fy, p_doc:DD.doc, p_months:DD.months, p_items:drillItems(DD.fam), p_rg:DD.rg, p_sr:DD.sr };
+    DD.data = DD.day ? await rpc('pm_drill_day', Object.assign(a, { p_day:DD.day })) : await rpc('pm_drill', a); ddRenderPm(); }
   catch (e) { $('ddBd').innerHTML = `<div class="dd-load">Could not load the breakdown — ${esc(e.message)}</div>`; }
 }
 function ddRenderPm(){
   const D = DD.data, t = D.tot || {}, isOB = DD.doc === 'OB', W = isOB ? 'OA' : 'Invoice', Ws = isOB ? 'OAs' : 'invoices';
   const tot = +t.v || 0, sh = v => tot ? v / tot * 100 : 0, reg = D.reg || [], ser = D.ser || [], mr = Math.max(1, ...reg.map(x => +x[3] || 0)), ms = Math.max(1, ...ser.map(x => +x[2] || 0));
   $('ddBd').innerHTML = `<div class="dd-kp">
-      <div class="dd-k"><div class="l">Value</div><div class="v">₹${f2(tot)} L</div><div class="n">${isOB ? 'order booked' : 'billed'} · ${esc(monthsLabel(DD.months))}</div></div>
+      <div class="dd-k"><div class="l">Value</div><div class="v">₹${f2(tot)} L</div><div class="n">${isOB ? 'order booked' : 'billed'} · ${esc(DD.day ? ddDayLbl(DD.day) : monthsLabel(DD.months))}</div></div>
       <div class="dd-k"><div class="l">Quantity</div><div class="v">${nf(t.q)} pcs</div><div class="n">across ${nf(t.series)} series</div></div>
       <div class="dd-k"><div class="l">${Ws}</div><div class="v">${nf(t.docs)}</div><div class="n">avg ₹${t.docs ? f2(tot / t.docs) : '—'} L per ${W}</div></div>
       <div class="dd-k"><div class="l">Customers</div><div class="v">${nf(t.cust)}</div><div class="n">in ${nf(t.regions)} regions</div></div></div>
@@ -1619,6 +1621,7 @@ function bindTips(){
 /* ---------------- events of a family view ---------------- */
 function bindFam(fam){
   const rer = () => { const y = scrollY; renderFam(fam); scrollTo(0, y); };
+  $('view').querySelectorAll('[data-dday]').forEach(el => el.onclick = e => { e.preventDefault(); e.stopPropagation(); openPm(fam, el.dataset.ddoc, [curMonth()], el.dataset.dday); });
   $('view').querySelectorAll('.mdT [data-dly]').forEach(b => b.onclick = async e => { e.stopPropagation(); S.dly = b.dataset.dly; rer(); if (S.dly === 'd' && (!S.daily || S.daily.err)) { await loadDaily(); if (S.view === fam) rer(); } });
   const on = (id, ev, fn) => { const el = $(id); if (el) el[ev] = fn; };
   msBind($('view'), rer);
