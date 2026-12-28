@@ -235,6 +235,18 @@
   .dr .dh .s{font-size:12.5px;opacity:.85;margin-top:3px}
   .dr .x{background:rgba(255,255,255,.15);border:0;color:#fff;font-size:18px;width:34px;height:34px;border-radius:50%;cursor:pointer}
   .dr .db{padding:16px 20px}
+  /* 28-Dec-2026: day-wise view in the region pop-up */
+  .dmode{display:inline-flex;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.35);border-radius:11px;padding:3px;margin-left:auto;align-self:center}
+  .dmode button{font:inherit;font-size:12.5px;font-weight:700;border:0;background:none;color:#fff;padding:6px 12px;border-radius:8px;cursor:pointer;white-space:nowrap}.dmode button.on{background:#fff;color:#0073c8}
+  .dmon{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 12px}.dmon button{font:inherit;font-size:12px;font-weight:700;border:1px solid var(--line);background:#fff;border-radius:999px;padding:5px 12px;cursor:pointer;color:var(--t2)}.dmon button.on{background:#0073c8;border-color:#0073c8;color:#fff}
+  .dchart svg{width:100%;height:auto;display:block}.dchart rect.ck{cursor:pointer}.dchart rect.ck:hover{opacity:.8}
+  .dtb{max-height:330px;overflow:auto;border:1px solid var(--line);border-radius:10px}
+  .dtb table{width:100%;border-collapse:collapse;font-size:12.5px}.dtb th{position:sticky;top:0;background:#0b4f86;color:#fff;font-size:10.5px;text-transform:uppercase;letter-spacing:.05em;padding:7px 8px;text-align:right;white-space:nowrap}.dtb th.l,.dtb td.l{text-align:left}
+  .dtb td{padding:7px 8px;border-top:1px solid #eef2f7;text-align:right;white-space:nowrap}.dtb tr.ck{cursor:pointer}.dtb tr.ck:hover td{background:#f5f9ff}.dtb tr.sel td{background:#e6f1ff}.dtb tr.sun td{color:#9aa6bf}
+  .dtb tr.ln td{background:#fbfcfe;font-size:12px;color:var(--t2)}.dtb tr.ln td:first-child{padding-left:26px}.dtb tr.tot td{font-weight:800;background:#f3f8ff}
+  .dtools{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:4px 0 8px}.dtools input{font:inherit;font-size:13px;border:1px solid var(--line);border-radius:9px;padding:6px 10px;min-width:240px}
+  .dflt{display:inline-flex;gap:6px;align-items:center;background:#e6f1ff;color:#0b4f86;border-radius:999px;padding:4px 10px;font-size:12px;font-weight:700}.dflt button{border:0;background:none;cursor:pointer;color:#0b4f86;font-weight:800}
+  .dtwo{display:grid;grid-template-columns:1fr;gap:12px}
   .dk{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-bottom:14px}
   .dk .k{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 12px}
   .dk .k .l{font-size:10.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--t3);font-weight:700}
@@ -358,7 +370,7 @@
 </div>
 
 <div class="ov" id="ov"></div>
-<div class="dr" id="dr"><div class="dh"><div><h3 id="dTitle"></h3><div class="s" id="dSub"></div></div><button class="x" id="dX" title="Close">✕</button></div><div class="db" id="dBody"></div></div>
+<div class="dr" id="dr"><div class="dh"><div><h3 id="dTitle"></h3><div class="s" id="dSub"></div></div><div class="dmode" id="dMode"><button data-dm="ov" class="on">Overview</button><button data-dm="day">📅 Day-wise &amp; OA details</button></div><button class="x" id="dX" title="Close">✕</button></div><div class="db" id="dBody"></div></div>
 <div class="pp dk-skip" id="pp"><div class="box"><div class="hd"><div><h3 id="ppT">Pending to bill</h3><div class="s" id="ppS"></div></div><button class="x" id="ppX" title="Close">✕</button></div>
   <div class="kp2" id="ppK"></div>
   <div class="tabs" id="ppTabs"><button data-t="bsk" class="on">Product basket</button><button data-t="ser">Product series</button><button data-t="reg">Region</button><button data-t="docs">OA details</button><span class="sp"></span><button class="csv" id="ppCsv">⬇ CSV</button></div>
@@ -789,7 +801,10 @@ function donut(list, total){
   return s;
 }
 function openRegion(r, keep){
+  if (S.open !== r) { S.dday = null; S.dq = ''; S.dopen = new Set(); }
   S.open = r; if (!keep) S.openBk = null;
+  $('dMode').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.dm === (S.dmode || 'ov')));
+  if (S.dmode === 'day') { $('dTitle').textContent = r; $('ov').classList.add('on'); $('dr').classList.add('on'); return openDay(r); }
   const x = regionStats(r), list = basketsOf(r), tot = list.reduce((s, o) => s + o.a, 0);
   list.forEach((o, i) => o.c = BK_COL[i % BK_COL.length]);
   $('dTitle').textContent = r;
@@ -882,6 +897,76 @@ function noaHtml(r){
       ${S.showUnl ? `<div class="sub" style="margin:6px 0 8px">Counted as having an OA (OA for the same account within 45 days before / 60 days after closing). Link the OA to the potential in Zoho to clear these.</div>` + render(unl, true) : ''}</div>`;
   return h;
 }
+/* ---------- 28-Dec-2026 (user): day-wise OB / invoicing of the region with OA details (rt_daily) ---------- */
+const dYear = m => m >= 4 ? S.cy : S.cy + 1;
+const dKey = (r, m) => `${S.cy}|${S.doc}|${r}|${m}`;
+function dMonth(){ const sel = MONTHS.filter(m => S.months.includes(m)); if (!sel.includes(S.dm)) S.dm = sel.length ? sel[sel.length - 1] : curMonth(); return S.dm; }
+async function openDay(r){
+  const m = dMonth(), W = S.doc === 'OB' ? 'OA' : 'Invoice';
+  $('dSub').textContent = `${S.doc === 'OB' ? 'Order booking' : 'Invoicing'} day by day · ${MN[m]} ${dYear(m)} · ${fyLabel(S.cy)} · click a day for its ${W}s`;
+  S.dd = S.dd || {}; const k = dKey(r, m);
+  if (!S.dd[k]) { $('dBody').innerHTML = '<div class="empty">Loading day-wise figures…</div>';
+    const y = dYear(m), from = `${y}-${String(m).padStart(2, '0')}-01`, to = `${y}-${String(m).padStart(2, '0')}-${String(new Date(y, m, 0).getDate()).padStart(2, '0')}`;
+    try { S.dd[k] = await rpc('rt_daily', { p_rg:r, p_doc:S.doc, p_from:from, p_to:to }); } catch (e) { S.dd[k] = { err:e.message || String(e) }; }
+    if (S.open !== r || S.dmode !== 'day') return; }
+  $('dBody').innerHTML = dayHtml(r, m, S.dd[k]);
+}
+function dayHtml(r, m, D){
+  const W = S.doc === 'OB' ? 'OA' : 'Invoice', Ws = W + 's', isOB = S.doc === 'OB';
+  const sel = MONTHS.filter(x => S.months.includes(x));
+  const mon = sel.length > 1 ? `<div class="dmon">${sel.map(x => `<button data-dmon="${x}" class="${x === m ? 'on' : ''}">${MN[x]}</button>`).join('')}</div>` : '';
+  if (D.err) return mon + `<div class="empty">Could not load — ${esc(D.err)}${/rt_daily|PGRST202|404/.test(D.err) ? '<br>Run <b>supabase\\rt_daily.sql</b> in Supabase once.' : ''}</div>`;
+  const y = dYear(m), dim = new Date(y, m, 0).getDate(), now = new Date(), isCur = now.getFullYear() === y && now.getMonth() + 1 === m, last = isCur ? now.getDate() : (new Date(y, m - 1, 1) > now ? 0 : dim);
+  const by = {}; (D.days || []).forEach(([d, n, v]) => by[+String(d).slice(8, 10)] = { n:+n, v:+v });
+  const days = Array.from({ length:dim }, (_, i) => { const d = i + 1, o = by[d] || { n:0, v:0 }; return { d, n:o.n, v:o.v, dow:new Date(y, m - 1, d).getDay(), fut:d > last }; });
+  let c = 0; days.forEach(x => { c += x.v; x.c = c; });
+  const tot = c, docs = (D.docs || []).map(a => ({ id:String(a[0]), d:String(a[1]).slice(0, 10), card:a[2], ch:a[3], bk:a[4], q:+a[5], v:+a[6], sr:a[7] || [] }));
+  const best = days.reduce((b, x) => x.v > b.v ? x : b, { v:0 }), work = days.filter(x => !x.fut && x.dow !== 0), zero = work.filter(x => !x.v).length;
+  const x0 = regionStats(r), plainM = (x0.T != null && typeof plan === 'function') ? plan(x0.T, m) : null;
+  const kp = (l, v, s2) => `<div class="k"><div class="l">${l}</div><div class="v">${v}</div><div class="s">${s2}</div></div>`;
+  let h = mon + `<div class="dk">${kp(isOB ? 'Booked · ' + MN[m] : 'Billed · ' + MN[m], fL(tot), `₹ L${plainM ? ' · ' + Math.round(tot / plainM * 100) + '% of ₹' + fL(plainM) + ' L target' : ''}`)}
+    ${kp(Ws, String(docs.length), `${new Set(docs.map(x => x.card)).size} customers`)}${kp('Average / day', fL(last ? tot / last : 0), `₹ L · ${last} day${last === 1 ? '' : 's'}`)}
+    ${kp('Best day', best.d ? best.d + ' ' + MN[m] : '—', best.d ? '₹' + fL(best.v) + ' L' : '')}${kp('Days with nothing', String(zero), `of ${work.length} working days (Sundays left out)`)}</div>`;
+  // chart: bars = that day, line = month to date (right axis)
+  const Wd = 760, H = 230, pl = 40, pr = 44, pt = 18, pb = 24, cw = (Wd - pl - pr) / dim;
+  const mx = Math.max(1, ...days.map(x => x.v)) * 1.18, mc = Math.max(1, tot, plainM || 0) * 1.08;
+  const yy = v => pt + (H - pt - pb) * (1 - v / mx), y2 = v => pt + (H - pt - pb) * (1 - v / mc), cx = i => pl + i * cw + cw / 2;
+  let g = `<svg viewBox="0 0 ${Wd} ${H}"><defs><linearGradient id="dgb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2ea8ff"/><stop offset="1" stop-color="#0060b0"/></linearGradient></defs>`;
+  for (let i = 0; i <= 4; i++) g += `<line x1="${pl}" x2="${Wd - pr}" y1="${yy(mx * i / 4)}" y2="${yy(mx * i / 4)}" stroke="#eef2f7"/><text x="${pl - 5}" y="${yy(mx * i / 4) + 4}" font-size="10" text-anchor="end" fill="#8a9bb8">${fL(mx * i / 4)}</text><text x="${Wd - pr + 5}" y="${y2(mc * i / 4) + 4}" font-size="10" fill="#d9822b">${fL(mc * i / 4)}</text>`;
+  if (plainM) g += `<line x1="${pl}" y1="${y2(0)}" x2="${Wd - pr}" y2="${y2(plainM)}" stroke="#9fb7d6" stroke-width="1.4" stroke-dasharray="4 4"/><text x="${Wd - pr - 4}" y="${y2(plainM) - 5}" font-size="10" text-anchor="end" fill="#6d84a8">target ₹${fL(plainM)} L</text>`;
+  days.forEach((x, i) => { const bw = Math.max(4, cw * .62), bx = pl + i * cw + (cw - bw) / 2;
+    if (x.dow === 0) g += `<rect x="${pl + i * cw}" y="${pt}" width="${cw}" height="${H - pt - pb}" fill="#f4f6fa"/>`;
+    if (x.v > 0) { g += `<rect class="ck" data-dday="${x.d}" x="${bx}" y="${yy(x.v)}" width="${bw}" height="${Math.max(1, H - pb - yy(x.v))}" rx="3" fill="${S.dday === x.d ? '#f08c2a' : 'url(#dgb)'}"><title>${x.d} ${MN[m]}: ₹${fL(x.v)} L · ${x.n} ${x.n === 1 ? W : Ws} · month to date ₹${fL(x.c)} L — click for details</title></rect>`;
+      if (x.v >= mx / 7) g += `<text x="${cx(i)}" y="${yy(x.v) - 4}" font-size="9" font-weight="700" text-anchor="middle" fill="#0b2942" pointer-events="none">${fL(x.v)}</text>`; }
+    g += `<text x="${cx(i)}" y="${H - 8}" font-size="9.5" text-anchor="middle" fill="${x.fut ? '#c3cddd' : x.dow === 0 ? '#a8b4c8' : '#5d7092'}">${x.d}</text>`; });
+  const pts = days.filter(x => !x.fut).map((x, i) => `${cx(i)},${y2(x.c)}`).join(' ');
+  if (pts) g += `<polyline points="${pts}" fill="none" stroke="#f08c2a" stroke-width="2.2" stroke-linejoin="round" pointer-events="none"/>`;
+  g += '</svg>';
+  h += `<div class="card"><div class="card-h"><div><h2>${isOB ? 'Order booking' : 'Invoicing'} by day — ${esc(r)} · ${MN[m]}</h2><div class="sub">Bars = ₹ L that day (left) · orange = month to date (right) · dashed = month target spread over the days · shaded = Sunday · click a bar or a day</div></div></div><div class="dchart">${g}</div>
+    <div class="dtb" style="max-height:240px;margin-top:10px"><table><thead><tr><th class="l">Date</th><th>${Ws}</th><th>Value ₹ L</th><th>Month to date</th>${plainM ? '<th>% of target</th>' : ''}</tr></thead><tbody>${days.filter(x => !x.fut).reverse().map(x => `<tr class="${x.v ? 'ck' : ''}${x.dow === 0 ? ' sun' : ''}${S.dday === x.d ? ' sel' : ''}"${x.v ? ` data-dday="${x.d}"` : ''}><td class="l">${x.d} ${MN[m]} <small>${'SuMoTuWeThFrSa'.substr(x.dow * 2, 2)}</small></td><td>${x.n || '—'}</td><td>${x.v ? fL(x.v) : '—'}</td><td>${fL(x.c)}</td>${plainM ? `<td>${Math.round(x.c / plainM * 100)}%</td>` : ''}</tr>`).join('')}</tbody></table></div></div>`;
+  // OA / invoice details
+  const q = (S.dq || '').toLowerCase(), L = docs.filter(x => (!S.dday || +x.d.slice(8, 10) === S.dday) && (!q || [x.id, x.card, x.ch, x.bk, x.sr.map(z => z[0]).join(' ')].join(' ').toLowerCase().includes(q)));
+  const sumV = L.reduce((t, x) => t + x.v, 0), sumQ = L.reduce((t, x) => t + x.q, 0);
+  h += `<div class="card"><div class="card-h"><div><h2>${W} details${S.dday ? ' · ' + S.dday + ' ' + MN[m] : ' · ' + MN[m]}</h2><div class="sub">${L.length} ${L.length === 1 ? W : Ws} · ₹${fL(sumV)} L · click ▸ for the product series in it</div></div></div>
+    <div class="dtools">${S.dday ? `<span class="dflt">Day: ${S.dday} ${MN[m]} <button data-dclr="1" title="Show the whole month">×</button></span>` : ''}<input id="ddq" placeholder="Search ${W} no., customer, basket, series…" value="${esc(S.dq || '')}"><span style="flex:1"></span><button class="btn" data-dcsv="1">⬇ CSV</button></div>
+    <div class="dtb" style="max-height:480px"><table id="dDocs"><thead><tr><th class="l">${W} no.</th><th class="l">Date</th><th class="l">Customer</th><th class="l">Channel</th><th class="l">Basket / series</th><th>Qty</th><th>Value ₹ L</th></tr></thead><tbody>
+    ${L.map(x => { const o = S.dopen && S.dopen.has(x.id);
+      return `<tr class="ck" data-doa="${esc(x.id)}"><td class="l"><b style="color:#0073c8">${o ? '▾' : '▸'} ${esc(x.id)}</b></td><td class="l">${new Date(x.d + 'T00:00:00').toLocaleDateString('en-IN', { day:'2-digit', month:'short' })}</td><td class="l">${esc(x.card || '—')}</td><td class="l">${esc(x.ch || '—')}</td><td class="l">${esc(x.bk || '—')}${x.sr.length ? ` <small style="color:#8a9bb8">· ${esc(x.sr[0][0])}${x.sr.length > 1 ? ' +' + (x.sr.length - 1) : ''}</small>` : ''}</td><td>${Math.round(x.q).toLocaleString('en-IN')}</td><td><b>${fL(x.v)}</b></td></tr>` +
+        (o ? x.sr.map(z => `<tr class="ln"><td class="l" colspan="5">${esc(z[0])}</td><td>${Math.round(+z[1]).toLocaleString('en-IN')}</td><td>${fL(+z[2])}</td></tr>`).join('') : ''); }).join('') || `<tr><td colspan="7" class="l" style="color:#8a9bb8">No ${Ws} ${S.dday ? 'on this day' : 'in this month'}</td></tr>`}
+    ${L.length ? `<tr class="tot"><td class="l" colspan="5">Total · ${new Set(L.map(x => x.card)).size} customers</td><td>${Math.round(sumQ).toLocaleString('en-IN')}</td><td>${fL(sumV)}</td></tr>` : ''}</tbody></table></div></div>`;
+  return h;
+}
+$('dMode').addEventListener('click', e => { const b = e.target.closest('[data-dm]'); if (!b || !S.open) return; S.dmode = b.dataset.dm; openRegion(S.open, true); $('dr').scrollTop = 0; });
+$('dBody').addEventListener('click', e => {
+  if (S.dmode !== 'day' || !S.open) return;
+  const mo = e.target.closest('[data-dmon]'); if (mo) { S.dm = +mo.dataset.dmon; S.dday = null; return openDay(S.open); }
+  const dy = e.target.closest('[data-dday]'); if (dy) { const d = +dy.dataset.dday; S.dday = S.dday === d ? null : d; openDay(S.open); const t = $('dDocs'); if (t) t.scrollIntoView({ behavior:'smooth', block:'start' }); return; }
+  if (e.target.closest('[data-dclr]')) { S.dday = null; return openDay(S.open); }
+  const oa = e.target.closest('[data-doa]'); if (oa) { S.dopen = S.dopen || new Set(); const k = oa.dataset.doa; S.dopen.has(k) ? S.dopen.delete(k) : S.dopen.add(k); const y = $('dr').scrollTop; openDay(S.open); $('dr').scrollTop = y; return; }
+  if (e.target.closest('[data-dcsv]')) { const t = $('dDocs'); if (!t) return; const rows = [...t.querySelectorAll('tr')].filter(tr => !tr.classList.contains('ln')).map(tr => [...tr.children].map(td => '"' + td.innerText.replace(/^[▸▾]\s*/, '').replace(/"/g, '""') + '"').join(','));
+    const b = new Blob(['\ufeff' + rows.join('\r\n')], { type:'text/csv' }), a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = `${S.open} - ${S.doc === 'OB' ? 'OA' : 'invoice'} details - ${MN[dMonth()]}${S.dday ? ' ' + S.dday : ''}.csv`; a.click(); }
+});
+$('dBody').addEventListener('input', e => { if (e.target.id !== 'ddq' || S.dmode !== 'day') return; S.dq = e.target.value; const pos = e.target.selectionStart; openDay(S.open); const q = $('ddq'); if (q) { q.focus(); q.setSelectionRange(pos, pos); } });
 function closeDrawer(){ S.open = null; S.openBk = null; $('ov').classList.remove('on'); $('dr').classList.remove('on'); }
 $('dX').onclick = closeDrawer; $('ov').onclick = closeDrawer;
 document.addEventListener('keydown', e => { if (e.key === 'Escape') closeDrawer(); });
