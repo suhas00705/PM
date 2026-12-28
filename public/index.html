@@ -120,6 +120,7 @@ setTimeout(function(){h.classList.remove('ei-boot');},6000);}catch(e){}})();</sc
           <button class="tab-btn" data-target="regiontrack">📍 Region Tracking</button>
           <button class="tab-btn" data-target="salesreview">🗓️ Sales Review</button>
           <button class="tab-btn" data-target="lvs">🔌 LVS</button>
+          <button class="tab-btn" data-target="fgstock">🏬 FG Stock</button>
           <button class="tab-btn" data-target="enquiry">🔎 Enquiry Decoder</button>
           <button class="tab-btn" data-target="doclib">📚 Doc Library</button>
           <button class="tab-btn" data-target="comp">⚔️ Competitor Analysis</button>
@@ -156,6 +157,7 @@ setTimeout(function(){h.classList.remove('ei-boot');},6000);}catch(e){}})();</sc
     <iframe id="frame-comp" title="Competitor Analysis" data-src="/comp.html"></iframe>
     <iframe id="frame-lpv" title="Lead-Potential's-Visits Analytics" data-src="/lpv.html"></iframe>
     <iframe id="frame-gmreview" title="GM Review" data-src="/gm-review.html"></iframe>
+    <iframe id="frame-fgstock" title="FG Stock" data-src="/fgstock.html"></iframe>
     <iframe id="frame-control" title="Control - app users" data-src="/control.html"></iframe>
     <iframe id="frame-cumulative" title="Cumulative Dashboard"></iframe>
     <iframe id="frame-geoleads" title="Geo-Leads Dashboard"></iframe>
@@ -531,7 +533,7 @@ document.addEventListener('DOMContentLoaded', function() {
     email: 'portal@elmeasure.com',
     name: 'Elmeasure',
     picture: '',
-    allowedTabs:    ['leads','potentials','cpanalytics','pmtracking','products','oemtracking','salestracking','pathtarget','regiontrack','lvs','control'],
+    allowedTabs:    ['leads','potentials','cpanalytics','pmtracking','products','oemtracking','salestracking','pathtarget','regiontrack','lvs','fgstock','control'],
     allowedRegions: []
   };
   document.cookie = 'pm_regions=;path=/;SameSite=Lax;max-age=86400';

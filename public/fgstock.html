@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script src="/pm-cache.js?v=1"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FG Stock</title>
+<!-- 28-Dec-2026 · FG Stock (tab key fgstock). Google Sheet "Elmeasure Live Stock Report_NEW" (updates every 2 hours):
+     Switchgear = sheet "SwitchGear" via /api/lvs-stock (saved copy, refreshed every 2 h by the cron; ⟳ reads it now);
+     Metering   = sheet "Metering" via /api/lvs-stock?sheet=metering (read live, cached 10 min) – stock split ELM / CBE / AHM. -->
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  :root{--ink:#13294b;--mu:#5b6f93;--li:#e3e9f3;--bg:#eef2f8;--ac:#0a6fa8;--good:#0f7a36;--bad:#c62828;--warn:#b45309;
+    --hd:linear-gradient(110deg,#005fa8,#0089b8 55%,#00a3a3);--kp:linear-gradient(150deg,#06416e,#0a6a8f);--th:linear-gradient(90deg,#005fa8,#0089b8 60%,#00a3a3)}
+  body{font-family:Inter,'Segoe UI',system-ui,sans-serif;background:var(--bg);color:var(--ink);font-size:13.5px;-webkit-font-smoothing:antialiased}
+  .wrap{padding:16px 18px 60px;max-width:1600px;margin:0 auto}
+  .top{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;background:var(--hd);color:#fff;border-radius:16px;padding:14px 18px;box-shadow:0 10px 26px rgba(0,95,168,.18)}
+  .top h1{font-size:20px;font-weight:800}.top .s{font-size:12.5px;opacity:.92;margin-top:3px}
+  .vt{display:flex;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.4);border-radius:14px;padding:4px;gap:4px}
+  .vt button{border:0;background:transparent;color:#fff;font:700 14px Inter,sans-serif;padding:9px 18px;border-radius:10px;cursor:pointer;transition:.2s}
+  .vt button.on{background:#fff;color:#0a4d7a;box-shadow:0 4px 12px rgba(0,0,0,.15)}
+  .btnw{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.45);color:#fff;border-radius:10px;padding:8px 13px;font:600 13px Inter,sans-serif;cursor:pointer}
+  .warn{display:none;background:#fff6e5;border:1px solid #f3d9a8;color:#8a5300;border-radius:12px;padding:10px 14px;margin:12px 0 0;font-size:13px}
+  .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin:14px 0}
+  .kp{background:var(--kp);color:#fff;border-radius:16px;padding:14px 16px;box-shadow:0 10px 22px rgba(6,65,110,.2);animation:up .35s ease both}
+  .kp .l{font-size:10.5px;font-weight:800;letter-spacing:.07em;color:#9fd8ff;text-transform:uppercase}.kp .v{font-size:24px;font-weight:800;margin:4px 0 2px}
+  .kp .d{font-size:12px;color:#d7e8ff;line-height:1.4}.kp .d b{color:#5ff5dc}.kp .d .bad{color:#ffb4b4;font-weight:700}
+  .kp.loc{cursor:pointer}.kp.loc.on{outline:3px solid #5ff5dc}.kp.warnk{background:linear-gradient(150deg,#5a2a06,#8a4510)}.kp.warnk .l{color:#ffd6a8}
+  @keyframes up{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+  .card{background:#fff;border:1px solid var(--li);border-radius:16px;margin-bottom:14px;overflow:hidden;box-shadow:0 4px 14px rgba(15,40,80,.05)}
+  .ch{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:12px 16px 10px}
+  .ch h2{font-size:15px;font-weight:800}.ch .sub{font-size:12px;color:var(--mu);margin-top:2px}
+  .fl{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  select,input[type=search]{font:inherit;font-size:13px;border:1px solid #d6dfec;border-radius:9px;padding:7px 10px;background:#fff;color:var(--ink)}
+  .seg{display:inline-flex;background:#f2f5fa;border:1px solid var(--li);border-radius:11px;padding:3px;gap:3px;flex-wrap:wrap}
+  .seg button{border:0;background:transparent;font:600 12.5px Inter,sans-serif;color:var(--mu);padding:6px 11px;border-radius:8px;cursor:pointer}.seg button.on{background:var(--ac);color:#fff}
+  .btn{border:1px solid #cfdcef;background:#fff;border-radius:9px;padding:7px 12px;font:700 12.5px Inter,sans-serif;cursor:pointer;color:#0a4d7a}
+  .tw{overflow:auto;max-height:70vh}
+  table{width:100%;border-collapse:separate;border-spacing:0;font-size:13px}
+  th{background:var(--th);color:#fff;font-size:10.5px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;text-align:right;padding:10px;position:sticky;top:0;z-index:2;white-space:nowrap;cursor:pointer;user-select:none}
+  th.l,td.l{text-align:left}td{border-top:1px solid #eef2f7;padding:8px 10px;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+  td.w{white-space:normal;min-width:220px;max-width:420px}
+  tbody tr:hover td{background:#f5f9ff}tr.ck{cursor:pointer}tr.sel td{background:#e9f4ff!important}tr.tot td{font-weight:800;background:#f3f8ff;border-top:2px solid #cfe0f5}
+  .z{color:#b9c4d6}.hl{background:#eefbf6!important;font-weight:800;color:#0b6b4f}
+  .pill{display:inline-block;border-radius:999px;padding:2px 9px;font-size:11px;font-weight:700;white-space:nowrap}
+  .pill.r{background:#ffe3e6;color:#b42323}.pill.a{background:#fff1d9;color:#a8650a}.pill.g{background:#dff7ea;color:#0f7a36}.pill.b{background:#e9f0fb;color:#3b5a85}.pill.x{background:#eef1f6;color:#6b7a93}
+  .sub2{font-size:11.5px;color:var(--mu)}
+  .bar{display:inline-block;height:7px;border-radius:9px;background:linear-gradient(90deg,#0089b8,#2ee6c9);vertical-align:middle;margin-left:8px}
+  .split{display:flex;height:8px;border-radius:9px;overflow:hidden;min-width:90px;background:#eef2f7}.split i{display:block;height:100%}
+  .srch{position:relative;display:flex;gap:0}.srch select{border-radius:9px 0 0 9px;border-right:0;background:#f6f9fd;font-weight:600}.srch input{border-radius:0 9px 9px 0;min-width:240px}
+  .sug{position:fixed;min-width:380px;background:#fff;border:1px solid var(--li);border-radius:12px;box-shadow:0 16px 34px rgba(15,40,80,.18);z-index:30;max-height:360px;overflow:auto}
+  .sug button{display:block;width:100%;text-align:left;border:0;background:none;padding:8px 12px;cursor:pointer;font:13px Inter,sans-serif;color:var(--ink);border-top:1px solid #f0f3f8}.sug button:hover,.sug button.k{background:#eef6ff}
+  .sug b{font-weight:800}.sug mark{background:#fff1a8;color:inherit;border-radius:3px;padding:0 1px}.sug .r{float:right;color:var(--mu);font-size:12px;margin-left:10px}.sug .e{padding:10px 12px;color:var(--mu);font-size:12.5px}
+  a.fgv{color:var(--ac);font-weight:800;text-decoration:none;border-bottom:1px dashed #9cc3e6;cursor:pointer}a.fgv:hover{color:#00507f}
+  .pop{position:fixed;z-index:60;background:#fff;border:1px solid var(--li);border-radius:14px;box-shadow:0 20px 44px rgba(15,40,80,.25);width:min(360px,92vw);display:none;animation:up .18s ease both}
+  .pop.on{display:block}.pop .ph{background:var(--hd);color:#fff;border-radius:14px 14px 0 0;padding:10px 14px;display:flex;justify-content:space-between;gap:10px}
+  .pop .ph b{font-size:13.5px}.pop .ph small{display:block;opacity:.85;font-size:11.5px;margin-top:2px}.pop .ph button{border:0;background:rgba(255,255,255,.2);color:#fff;border-radius:8px;width:26px;height:26px;cursor:pointer}
+  .pop table{font-size:13px}.pop td{padding:8px 12px}.pop .lb{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:7px;vertical-align:middle}
+  .note{font-size:12px;color:var(--mu);padding:8px 16px 12px}
+  .loading{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(238,242,248,.7);font-weight:700;color:var(--ac);z-index:40}.loading.off{display:none}
+  .hide{display:none!important}
+  @media(max-width:700px){.wrap{padding:10px 10px 50px}.vt button{padding:8px 12px;font-size:13px}.kp .v{font-size:20px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div><h1>🏬 FG Stock</h1><div class="s" id="sub">Live stock from the Elmeasure stock sheet · updates every 2 hours</div></div>
+    <div class="vt" id="vt"><button data-v="sw" class="on">⚡ Switchgear</button><button data-v="mt">📊 Metering</button></div>
+    <div style="display:flex;gap:8px;align-items:center"><span class="s" id="asof"></span><button class="btnw" id="refresh" title="Read the stock sheet now">⟳ Refresh</button></div>
+  </div>
+  <div class="warn" id="warn"></div>
+  <div id="view"></div>
+</div>
+<div class="pop" id="pop"></div>
+<div class="loading" id="loading">Loading stock…</div>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
+const fi = v => Math.round(+v || 0).toLocaleString('en-IN'), fL = v => (Math.round((+v || 0) * 100) / 100).toLocaleString('en-IN', { minimumFractionDigits:2, maximumFractionDigits:2 });
+const z = v => +v ? fi(v) : '<span class="z">0</span>';
+const sum = (a, f) => a.reduce((t, x) => t + (+f(x) || 0), 0);
+const S = { v:(() => { try { return localStorage.getItem('fgView') || 'sw'; } catch (e) { return 'sw'; } })(), sw:null, mt:null, err:{}, q:'', qf:'all', grp:'', st:'', inst:true, loc:'', cat:'', sort:{} };
+
+/* ---------- groups ---------- */
+function swType(x){ const t = (x.model + ' ' + x.name).toUpperCase();
+  if (/ACCESSOR/.test(x.model.toUpperCase()) || /SPREADER|ROTARY|SHUNT|UNDER VOLTAGE|AUX|TRIP ALARM|ADD-ON|SPARE|COIL|KIT|RELEASE|BEZEL|INTERLOCK|ADAPTOR|RAIL|FACIA|MODULE|CONTACT KIT|SHROUD|FUSE COVER/.test(t) && !/ACB,|MCCB,|CONTACTOR,/.test(t)) return 'Accessories';
+  if (/ACB/.test(t)) return 'ACB'; if (/MOTOR PROTECTION MCCB/.test(t)) return 'MPCB / Motor MCCB'; if (/MCCB/.test(t)) return 'MCCB';
+  if (/CAPACI\w* DUTY/.test(t)) return 'Capacitor duty contactor'; if (/MODULAR CONTACTOR/.test(t)) return 'Modular contactor'; if (/CONTACTOR/.test(t)) return 'Contactor';
+  if (/OVERLOAD RELAY/.test(t)) return 'Overload relay'; if (/MCB ISOLATOR/.test(t)) return 'MCB isolator'; if (/RCCB/.test(t)) return 'RCCB'; if (/ MCB/.test(' ' + t)) return 'MCB';
+  if (/SDF/.test(t)) return 'SDF (switch disconnector fuse)'; if (/SPD/.test(t)) return 'SPD'; if (/\bDB\b/.test(t)) return 'Distribution board';
+  if (/SWITCH/.test(t)) return 'Selector / changeover switch'; if (/ENCLOSURE/.test(t)) return 'Enclosure'; return 'Other'; }
+function mtFam(x){ const m = x.model, n = (m + ' ' + x.name).toUpperCase();
+  if (/^ATeSL/i.test(m)) return 'ATeSL (ATS)'; if (/^ATeS/i.test(m) || /ATS\b/.test(n) && /TRANSFER/.test(n)) return 'ATeS (ATS)'; if (/^(E-)?MCS|^MTS/i.test(m)) return 'MCS / MTS'; if (/^ED 50/i.test(m)) return 'ATeS (ATS)';
+  if (/ACCL/i.test(m)) return 'ACCL'; if (/^PE|^EV|^SM|PREPAID|SMART METER/i.test(m + ' ' + n)) return 'Prepaid / Smart';
+  if (/^PQ|^PN|^Nano/i.test(m)) return 'PQ / PN 8700'; if (/^EN/i.test(m)) return 'EN 84** / 75**'; if (/^LG 64|^LG 6/i.test(m)) return 'LG 64**'; if (/^LG 25|^LG 1|^LG 5|^LG\+/i.test(m)) return 'LG 25** / LG+';
+  if (/^LG M|^LD|^VT/i.test(m)) return 'DIN meters'; if (/^SL|^µAlpha|^Alpha|^Smart 3E|^GD|^µG|^MicroAlpha/i.test(m)) return 'SL / µAlpha / basic';
+  if (/CBCT/i.test(m)) return 'CBCT'; if (/iELR|EFR|EG 100|GMD/i.test(m)) return 'Relays (ELR / EFR / GMD)'; if (/^TR|^ISO|^ITF/i.test(m)) return 'Transducers / isolators';
+  if (/^GW|^IO|^iDI|^RS 485|^RU|^RDU|^IOT|^CFG/i.test(m)) return 'Gateways / IO / RDU'; if (/APFC/i.test(m)) return 'APFC'; if (/EDC|^ET|^BM/i.test(m)) return 'EDC / ET / BM';
+  if (/Accessor/i.test(m)) return 'Accessories'; return 'Others'; }
+const mtStatus = x => /obsolete/i.test(x.rem) ? 'Obsolete' : /not recommended/i.test(x.rem) ? 'Not recommended' : 'Active';
+
+/* ---------- search: all / cat code / model / code / item name, with matching results while typing ---------- */
+const QF = [['all', 'All fields'], ['cat', 'Cat code'], ['model', 'Model'], ['code', 'Code'], ['name', 'Item name']];
+const qn = t => String(t || '').toLowerCase();
+function qHit(x){ const q = qn(S.q).trim(); if (!q) return true; const f = S.qf, parts = q.split(/\s+/);
+  const hay = f === 'all' ? [x.cat, x.code, x.model, x.name].join(' ') : x[f]; const h = qn(hay); return parts.every(p => h.includes(p)); }
+const srchBox = () => `<div class="srch" id="srch"><select id="qf" title="Search in">${QF.map(([k, t]) => `<option value="${k}"${S.qf === k ? ' selected' : ''}>${t}</option>`).join('')}</select><input type="search" id="q" autocomplete="off" placeholder="Type to search ${(QF.find(z => z[0] === S.qf) || QF[0])[1].toLowerCase()}…" value="${esc(S.q)}"><div class="sug hide" id="sug"></div></div>`;
+let SUG = [], SK = -1;
+function curItems(){ return S.v === 'sw' ? (S.sw && S.sw.items || []) : (S.mt && S.mt.items || []); }
+function drawSug(){
+  const box = $('sug'); if (!box) return; const q = S.q.trim();
+  if (!q || document.activeElement !== $('q')) { box.classList.add('hide'); return; }
+  SUG = curItems().filter(qHit).slice(0, 10); SK = Math.min(SK, SUG.length - 1);
+  const hl = t => { let h = esc(t); q.split(/\s+/).filter(w => w.length > 0).forEach(w => { h = h.replace(new RegExp('(' + w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ')', 'ig'), '<mark>$1</mark>'); }); return h; };
+  const stk = x => S.v === 'sw' ? `stock ${fi(x.total)}` : `FG ${fi(x.fg)}`;
+  box.innerHTML = SUG.length ? SUG.map((x, i) => `<button type="button" data-sug="${i}" class="${i === SK ? 'k' : ''}"><span class="r">${stk(x)}</span><b>${hl(x.cat)}</b> · ${hl(x.model)} · <span class="sub2">${hl(x.code)}</span><br><span class="sub2">${hl(x.name)}</span></button>`).join('') +
+    `<div class="e">${fi(curItems().filter(qHit).length)} matching · Enter = show all of them below · ↑ ↓ to pick one</div>` : '<div class="e">No matching item</div>';
+  const r = $('q').getBoundingClientRect(); box.style.left = Math.max(6, Math.min(innerWidth - 386, r.left - 90)) + 'px'; box.style.top = (r.bottom + 4) + 'px'; box.style.width = Math.max(380, r.width + 90) + 'px';
+  box.classList.remove('hide');
+}
+function pickSug(i){ const x = SUG[i]; if (!x) return; S.qf = 'cat'; S.q = x.cat; S.inst = false; S.grp = ''; render(); }
+
+/* ---------- ELM / CBE / AHM breakdown pop-up (click an FG stock value) ---------- */
+function showPop(ev, o, title, sub){
+  const t = o.elm + o.cbe + o.ahm, v = l => o.lp != null ? o[l] * o.lp / 1e5 : o['v_' + l];
+  const rows = LOCS.map(([l, n, c]) => `<tr><td class="l"><i class="lb" style="background:${c}"></i><b>${n}</b></td><td>${fi(o[l])} pcs</td><td>${t ? Math.round(o[l] / t * 100) : 0}%</td><td>₹${fL(v(l))} L</td></tr>`).join('');
+  const P = $('pop'); P.innerHTML = `<div class="ph"><div><b>${esc(title)}</b><small>${esc(sub)}</small></div><button id="popX">✕</button></div><table><tbody>${rows}<tr class="tot"><td class="l">FG stock</td><td>${fi(o.fg)} pcs</td><td>${o.fg !== t ? '<span class="pill a" title="ELM + CBE + AHM differs from FG stock in the sheet">≠ ' + fi(t) + '</span>' : '100%'}</td><td>₹${fL(LOCS.reduce((a, [l]) => a + v(l), 0))} L</td></tr></tbody></table>
+    <div class="note" style="padding:8px 12px 10px">${LOCS.map(([l, n, c]) => `<span style="display:inline-block;height:8px;width:${t ? o[l] / t * 100 : 0}%;background:${c}"></span>`).join('')}</div>`;
+  const r = ev.target.getBoundingClientRect(), W = Math.min(360, innerWidth * .92);
+  P.style.left = Math.max(8, Math.min(innerWidth - W - 8, r.left + r.width / 2 - W / 2)) + 'px'; P.style.top = Math.min(innerHeight - 220, r.bottom + 8) + 'px'; P.classList.add('on');
+}
+document.addEventListener('scroll', e => { $('pop').classList.remove('on'); if (!e.target.closest || !e.target.closest('#sug')) { const b = $('sug'); if (b) b.classList.add('hide'); } }, true);
+
+/* ---------- load ---------- */
+async function load(fresh, again){
+  $('loading').classList.remove('off');
+  const tasks = [];
+  if (fresh || again || !S.sw) tasks.push(fetch('/api/lvs-stock' + (fresh ? '?fresh=1' : '')).then(r => r.json()).then(j => { if (j.error && !j.items) throw new Error(j.error); S.sw = j; S.err.sw = j.stale ? j.error : null; }).catch(e => S.err.sw = e.message));
+  if (fresh || again || !S.mt) tasks.push(fetch('/api/lvs-stock?sheet=metering' + (fresh ? '&fresh=1' : '')).then(r => r.json()).then(j => { if (j.error) throw new Error(j.error); S.mt = j; S.err.mt = null; }).catch(e => S.err.mt = e.message));
+  await Promise.all(tasks); $('loading').classList.add('off'); render();
+}
+
+/* ---------- KPI ---------- */
+const kp = (l, v, d, cls = '', attr = '') => `<div class="kp ${cls}" ${attr}><div class="l">${l}</div><div class="v">${v}</div><div class="d">${d}</div></div>`;
+
+/* ---------- Switchgear ---------- */
+function renderSw(){
+  const D = S.sw; if (!D) return `<div class="card"><div class="note" style="color:#b42323">Switchgear stock could not be read: ${esc(S.err.sw || '')}</div></div>`;
+  const all = (D.items || []).map(x => ({ ...x, model:x.model || '', name:x.name || '', type:swType({ model:x.model || '', name:x.name || '' }), free:x.total - x.open }));
+  all.forEach(x => x.st = x.open > 0 && x.total < x.open ? (x.total ? 'short' : 'none') : x.total > 0 ? 'ok' : 'zero');
+  const inS = all.filter(x => x.total > 0), short = all.filter(x => x.st === 'short' || x.st === 'none');
+  const k = [kp('Items in stock', fi(inS.length), `of ${fi(all.length)} item codes in the sheet`, '', ''),
+    kp('Total stock', fi(sum(all, x => x.total)) + ' pcs', `FG ${fi(sum(all, x => x.fg))} · at SWG ${fi(sum(all, x => x.swg))} · IQC ${fi(sum(all, x => x.iqc))}`),
+    kp('Open customer orders', fi(sum(all, x => x.open)) + ' pcs', `${fi(all.filter(x => x.open > 0).length)} items on order`),
+    kp('Short for open orders', fi(short.length) + ' items', `<span class="bad">${fi(sum(short, x => x.open - x.total))} pcs short</span> · ${short.filter(x => !x.total).length} with no stock at all`, 'warnk'),
+    kp('Due from L&amp;K', fi(sum(all, x => x.d1 + x.d4 + x.d8)) + ' pcs', `1 wk ${fi(sum(all, x => x.d1))} · 4 wk ${fi(sum(all, x => x.d4))} · 8 wk ${fi(sum(all, x => x.d8))}`)];
+  // type summary
+  const T = {}; all.forEach(x => { const o = T[x.type] || (T[x.type] = { n:0, ins:0, fg:0, swg:0, iqc:0, total:0, open:0, sh:0, due:0 }); o.n++; if (x.total > 0) o.ins++; o.fg += x.fg; o.swg += x.swg; o.iqc += x.iqc; o.total += x.total; o.open += x.open; if (x.st === 'short' || x.st === 'none') o.sh++; o.due += x.d1 + x.d4 + x.d8; });
+  const tl = Object.entries(T).sort((a, b) => b[1].total - a[1].total), mx = Math.max(1, ...tl.map(t => t[1].total));
+  const sumT = `<div class="card"><div class="ch"><div><h2>By product type</h2><div class="sub">Click a type to see its items · Total = FG + at SWG + IQC</div></div></div><div class="tw" style="max-height:420px"><table id="swSum"><thead><tr><th class="l">Product type</th><th>Items in stock</th><th>FG</th><th>At SWG</th><th>IQC</th><th class="l">Total stock</th><th>Open orders</th><th>Items short</th><th>Due from L&amp;K</th></tr></thead><tbody>
+    ${tl.map(([t, o]) => `<tr class="ck${S.grp === t ? ' sel' : ''}" data-grp="${esc(t)}"><td class="l"><b>${esc(t)}</b></td><td>${o.ins} <span class="sub2">/ ${o.n}</span></td><td>${z(o.fg)}</td><td>${z(o.swg)}</td><td>${z(o.iqc)}</td><td class="l"><b>${fi(o.total)}</b><span class="bar" style="width:${Math.max(2, o.total / mx * 110)}px"></span></td><td>${z(o.open)}</td><td>${o.sh ? `<span class="pill r">${o.sh}</span>` : '<span class="z">0</span>'}</td><td>${z(o.due)}</td></tr>`).join('')}
+    <tr class="tot"><td class="l">Total</td><td>${inS.length} / ${all.length}</td><td>${fi(sum(all, x => x.fg))}</td><td>${fi(sum(all, x => x.swg))}</td><td>${fi(sum(all, x => x.iqc))}</td><td class="l">${fi(sum(all, x => x.total))}</td><td>${fi(sum(all, x => x.open))}</td><td>${short.length}</td><td>${fi(sum(all, x => x.d1 + x.d4 + x.d8))}</td></tr></tbody></table></div></div>`;
+  // items
+  const q = S.q.toLowerCase(), STL = { short:['Short', 'a'], none:['No stock – on order', 'r'], ok:['In stock', 'g'], zero:['No stock', 'x'] };
+  let L = all.filter(x => (!S.grp || x.type === S.grp) && (!S.st || x.st === S.st) && (!S.inst || x.total > 0 || x.open > 0) && qHit(x));
+  L.sort((a, b) => (b.st === 'none' || b.st === 'short') - (a.st === 'none' || a.st === 'short') || b.total - a.total);
+  const items = `<div class="card"><div class="ch"><div><h2>Items${S.grp ? ' · ' + esc(S.grp) : ''}</h2><div class="sub">${fi(L.length)} items · Free = total stock − open customer orders</div></div>
+    <div class="fl">${srchBox()}
+      <div class="seg" id="stSeg">${[['', 'All'], ['short', 'Short'], ['none', 'No stock, on order'], ['ok', 'In stock']].map(([k, t]) => `<button data-st="${k}" class="${S.st === k ? 'on' : ''}">${t}</button>`).join('')}</div>
+      <label class="sub2"><input type="checkbox" id="inst" ${S.inst ? 'checked' : ''}> only items with stock or orders</label>${S.grp ? `<button class="btn" data-grp="">✕ ${esc(S.grp)}</button>` : ''}<button class="btn" id="csv">⬇ CSV</button></div></div>
+    <div class="tw"><table id="swItems"><thead><tr><th class="l">Cat code</th><th class="l">Item</th><th class="l">Type</th><th>FG</th><th>At SWG</th><th>IQC</th><th>Total</th><th>Open orders</th><th>Free</th><th>Due 1 wk</th><th>Due 4 wk</th><th>Due 8 wk</th><th class="l">Status</th></tr></thead><tbody>
+    ${L.slice(0, 600).map(x => `<tr><td class="l"><b>${esc(x.cat)}</b><div class="sub2">${esc(x.model)} · ${esc(x.code)}</div></td><td class="l w">${esc(x.name)}</td><td class="l sub2">${esc(x.type)}</td><td>${z(x.fg)}</td><td>${z(x.swg)}</td><td>${z(x.iqc)}</td><td><b>${fi(x.total)}</b></td><td>${z(x.open)}</td><td style="color:${x.free < 0 ? 'var(--bad)' : 'inherit'}">${x.open ? fi(x.free) : '<span class="z">—</span>'}</td><td>${z(x.d1)}</td><td>${z(x.d4)}</td><td>${z(x.d8)}</td><td class="l"><span class="pill ${STL[x.st][1]}">${STL[x.st][0]}</span></td></tr>`).join('') || '<tr><td colspan="13" class="l sub2">Nothing for this selection</td></tr>'}</tbody></table></div>${L.length > 600 ? '<div class="note">Showing the first 600 – search or pick a type to narrow down.</div>' : ''}</div>`;
+  return `<div class="kpis">${k.join('')}</div>${sumT}${items}`;
+}
+
+/* ---------- Metering ---------- */
+const LOCS = [['elm', 'ELM', '#0089b8'], ['cbe', 'CBE', '#7c5ce0'], ['ahm', 'AHM', '#e08a1e']];
+function renderMt(){
+  const D = S.mt; if (!D) return `<div class="card"><div class="note" style="color:#b42323">Metering stock could not be read: ${esc(S.err.mt || '')}</div></div>`;
+  const all = (D.items || []).map(x => ({ ...x, fam:mtFam(x), status:mtStatus(x), v:(x.fg * x.lp) / 1e5 }));
+  const lv = (x, l) => l ? x[l] : x.fg, lval = (x, l) => lv(x, l) * x.lp / 1e5;
+  const L0 = S.loc, inS = all.filter(x => lv(x, L0) > 0), risk = inS.filter(x => x.status !== 'Active');
+  const k = [kp('Items in stock' + (L0 ? ' · ' + L0.toUpperCase() : ''), fi(inS.length), `of ${fi(all.length)} item codes`),
+    kp('Stock value', '₹' + fL(sum(all, x => lval(x, L0))) + ' L', `${fi(sum(all, x => lv(x, L0)))} pcs at list price`)]
+    .concat(LOCS.map(([l, t]) => kp(`${t} stock`, fi(sum(all, x => x[l])) + ' pcs', `₹${fL(sum(all, x => lval(x, l)))} L · ${fi(all.filter(x => x[l] > 0).length)} items · tap to filter`, 'loc' + (L0 === l ? ' on' : ''), `data-loc="${l}"`)))
+    .concat([kp('Not-recommended / obsolete stock', '₹' + fL(sum(risk, x => lval(x, L0))) + ' L', `<span class="bad">${fi(risk.length)} items · ${fi(sum(risk, x => lv(x, L0)))} pcs</span> – push these first`, 'warnk')]);
+  // family summary
+  const F = {}; all.forEach(x => { const o = F[x.fam] || (F[x.fam] = { n:0, ins:0, elm:0, cbe:0, ahm:0, fg:0, v:0, rv:0, v_elm:0, v_cbe:0, v_ahm:0 }); o.n++; if (lv(x, L0) > 0) o.ins++; o.elm += x.elm; o.cbe += x.cbe; o.ahm += x.ahm; o.fg += x.fg; LOCS.forEach(([l]) => o['v_' + l] += x[l] * x.lp / 1e5); o.v += lval(x, L0); if (x.status !== 'Active') o.rv += lval(x, L0); });
+  const fl = Object.entries(F).sort((a, b) => b[1].v - a[1].v); S.F = F; S.ALL = { elm:sum(all, x => x.elm), cbe:sum(all, x => x.cbe), ahm:sum(all, x => x.ahm), fg:sum(all, x => x.fg), v_elm:sum(all, x => x.elm * x.lp / 1e5), v_cbe:sum(all, x => x.cbe * x.lp / 1e5), v_ahm:sum(all, x => x.ahm * x.lp / 1e5) };
+  const split = o => { const t = o.elm + o.cbe + o.ahm || 1; return `<div class="split" title="ELM ${fi(o.elm)} · CBE ${fi(o.cbe)} · AHM ${fi(o.ahm)}">${LOCS.map(([l, , c]) => `<i style="width:${o[l] / t * 100}%;background:${c}"></i>`).join('')}</div>`; };
+  const sumT = `<div class="card"><div class="ch"><div><h2>By product family${L0 ? ' · ' + L0.toUpperCase() + ' stock' : ''}</h2><div class="sub">Value = stock × list price · click FG stock or value for the ELM / CBE / AHM breakdown · click a family to see its items</div></div></div><div class="tw" style="max-height:440px"><table id="mtSum"><thead><tr><th class="l">Family</th><th>Items in stock</th><th>FG stock</th><th>Value ₹ L</th><th>Not-rec. / obsolete ₹ L</th></tr></thead><tbody>
+    ${fl.map(([f, o]) => `<tr class="ck${S.grp === f ? ' sel' : ''}" data-grp="${esc(f)}"><td class="l"><b>${esc(f)}</b></td><td>${o.ins} <span class="sub2">/ ${o.n}</span></td><td><a class="fgv" data-popf="${esc(f)}" title="Click for the ELM / CBE / AHM breakdown">${fi(L0 ? o[L0] : o.fg)}</a></td><td><a class="fgv" data-popf="${esc(f)}" title="Click for the ELM / CBE / AHM breakdown">${fL(o.v)}</a></td><td>${o.rv > 0.005 ? `<span style="color:var(--bad)">${fL(o.rv)}</span>` : '<span class="z">—</span>'}</td></tr>`).join('')}
+    <tr class="tot"><td class="l">Total</td><td>${inS.length} / ${all.length}</td><td><a class="fgv" data-popf="__all">${fi(sum(all, x => lv(x, L0)))}</a></td><td>${fL(sum(all, x => lval(x, L0)))}</td><td>${fL(sum(risk, x => lval(x, L0)))}</td></tr></tbody></table></div></div>`;
+  const cats = [...new Set(all.map(x => x.catg).filter(Boolean))].sort((a, b) => (+a.replace(/\D/g, '') || 99) - (+b.replace(/\D/g, '') || 99));
+  const q = S.q.toLowerCase();
+  const L = all.filter(x => (!S.grp || x.fam === S.grp) && (!S.st || x.status === S.st) && (!S.cat || x.catg === S.cat) && (!S.inst || lv(x, L0) > 0) && qHit(x))
+    .sort((a, b) => lval(b, L0) - lval(a, L0));
+  const stc = s => s === 'Active' ? 'g' : s === 'Obsolete' ? 'r' : 'a';
+  const items = `<div class="card"><div class="ch"><div><h2>Items${S.grp ? ' · ' + esc(S.grp) : ''}${L0 ? ' · ' + L0.toUpperCase() : ''}</h2><div class="sub">${fi(L.length)} items · ₹${fL(sum(L, x => lval(x, L0)))} L · largest value first</div></div>
+    <div class="fl">${srchBox()}
+      <div class="seg" id="locSeg">${[['', 'All locations']].concat(LOCS.map(([l, t]) => [l, t])).map(([k, t]) => `<button data-loc="${k}" class="${S.loc === k ? 'on' : ''}">${t}</button>`).join('')}</div>
+      <select id="cat"><option value="">All categories</option>${cats.map(c => `<option${S.cat === c ? ' selected' : ''}>${esc(c)}</option>`).join('')}</select>
+      <select id="stSel"><option value="">All status</option>${['Active', 'Not recommended', 'Obsolete'].map(s => `<option${S.st === s ? ' selected' : ''}>${s}</option>`).join('')}</select>
+      <label class="sub2"><input type="checkbox" id="inst" ${S.inst ? 'checked' : ''}> in stock only</label>${S.grp ? `<button class="btn" data-grp="">✕ ${esc(S.grp)}</button>` : ''}<button class="btn" id="csv">⬇ CSV</button></div></div>
+    <div class="tw"><table id="mtItems"><thead><tr><th class="l">Cat code</th><th class="l">Item</th><th class="l">Family</th><th>List price ₹</th><th>FG stock${L0 ? ' · ' + L0.toUpperCase() : ''}</th><th>Value ₹ L</th><th class="l">Status</th><th class="l">Category</th></tr></thead><tbody>
+    ${L.slice(0, 600).map(x => `<tr><td class="l"><b>${esc(x.cat)}</b><div class="sub2">${esc(x.model)} · ${esc(x.code)}</div></td><td class="l w">${esc(x.name)}</td><td class="l sub2">${esc(x.fam)}</td><td>${fi(x.lp)}</td><td><a class="fgv" data-popi="${esc(x.cat)}|${esc(x.code)}" title="Click for the ELM / CBE / AHM breakdown">${fi(lv(x, L0))}</a>${L0 ? ` <span class="sub2">of ${fi(x.fg)}</span>` : ''}</td><td><a class="fgv" data-popi="${esc(x.cat)}|${esc(x.code)}" title="Click for the ELM / CBE / AHM breakdown">${fL(lval(x, L0))}</a></td><td class="l"><span class="pill ${stc(x.status)}">${x.status}</span></td><td class="l sub2">${esc(x.catg)}</td></tr>`).join('') || '<tr><td colspan="8" class="l sub2">Nothing for this selection</td></tr>'}</tbody></table></div>${L.length > 600 ? '<div class="note">Showing the first 600 – search or pick a family to narrow down.</div>' : ''}</div>`;
+  return `<div class="kpis">${k.join('')}</div>${sumT}${items}`;
+}
+
+/* ---------- render ---------- */
+function render(){
+  $('vt').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.v === S.v));
+  const D = S.v === 'sw' ? S.sw : S.mt, er = S.err[S.v];
+  $('asof').textContent = D && D.fetchedAt ? 'Sheet read ' + new Date(D.fetchedAt).toLocaleString('en-IN', { day:'2-digit', month:'short', hour:'2-digit', minute:'2-digit' }) : '';
+  const age = D && D.fetchedAt ? (Date.now() - new Date(D.fetchedAt)) / 36e5 : 0;
+  $('warn').style.display = er || age > 3 ? 'block' : 'none';
+  $('warn').innerHTML = er ? `<b>Stock sheet:</b> ${esc(er)}${D ? ' (showing the last copy read)' : ''}` : age > 3 ? `<b>Stock sheet:</b> last read ${Math.floor(age)} hours ago – press ⟳ Refresh.` : '';
+  $('sub').textContent = S.v === 'sw' ? 'Switchgear · FG + at SWG + IQC, open customer orders and L&K deliveries · sheet updates every 2 hours' : 'Metering · stock at ELM, CBE and AHM, valued at list price · sheet updates every 2 hours';
+  $('view').innerHTML = S.v === 'sw' ? renderSw() : renderMt();
+}
+$('vt').onclick = e => { const b = e.target.closest('[data-v]'); if (!b) return; S.v = b.dataset.v; S.grp = ''; S.st = ''; S.q = ''; S.cat = ''; try { localStorage.setItem('fgView', S.v); } catch (x) {} render(); };
+$('refresh').onclick = () => { try { sessionStorage.setItem('pmFresh', Date.now()); } catch (e) {} load(true); };
+document.addEventListener('click', e => {
+  const sg = e.target.closest('[data-sug]'); if (sg) { pickSug(+sg.dataset.sug); return; }
+  if (e.target.id === 'popX' || !e.target.closest('#pop')) $('pop').classList.remove('on');
+  const pf = e.target.closest('[data-popf]'); if (pf) { e.stopPropagation(); const k = pf.dataset.popf, o = k === '__all' ? S.ALL : S.F[k]; if (o) showPop(e, Object.assign({}, o, { lp:null }), k === '__all' ? 'All metering stock' : k, 'FG stock by location'); return; }
+  const pi = e.target.closest('[data-popi]'); if (pi) { e.stopPropagation(); const [c, d] = pi.dataset.popi.split('|'), x = (S.mt.items || []).find(z => z.cat === c && String(z.code) === d); if (x) showPop(e, x, x.cat, `${x.model} · ${x.name}`.slice(0, 90)); return; }
+  const g = e.target.closest('[data-grp]'); if (g) { S.grp = S.grp === g.dataset.grp ? '' : g.dataset.grp; render(); return; }
+  const l = e.target.closest('[data-loc]'); if (l) { S.loc = S.loc === l.dataset.loc && l.classList.contains('kp') ? '' : l.dataset.loc; render(); return; }
+  const s = e.target.closest('[data-st]'); if (s) { S.st = s.dataset.st; render(); return; }
+  if (e.target.id === 'csv') csv();
+});
+document.addEventListener('change', e => { if (e.target.id === 'qf') { S.qf = e.target.value; render(); const q = $('q'); if (q) { q.focus(); drawSug(); } return; } if (e.target.id === 'inst') { S.inst = e.target.checked; render(); } if (e.target.id === 'cat') { S.cat = e.target.value; render(); } if (e.target.id === 'stSel') { S.st = e.target.value; render(); } });
+document.addEventListener('input', e => { if (e.target.id !== 'q') return; S.q = e.target.value; SK = -1; const p = e.target.selectionStart; render(); const q = $('q'); q.focus(); q.setSelectionRange(p, p); drawSug(); });
+document.addEventListener('keydown', e => { if (e.target.id !== 'q') return;
+  if (e.key === 'ArrowDown') { e.preventDefault(); SK = Math.min(SUG.length - 1, SK + 1); drawSug(); }
+  else if (e.key === 'ArrowUp') { e.preventDefault(); SK = Math.max(-1, SK - 1); drawSug(); }
+  else if (e.key === 'Enter') { e.preventDefault(); if (SK >= 0) pickSug(SK); else { $('sug').classList.add('hide'); e.target.blur(); } }
+  else if (e.key === 'Escape') $('sug').classList.add('hide'); });
+document.addEventListener('focusin', e => { if (e.target.id === 'q') drawSug(); });
+document.addEventListener('focusout', e => { if (e.target.id === 'q') setTimeout(() => { const b = $('sug'); if (b && document.activeElement !== $('q') && !b.matches(':hover')) b.classList.add('hide'); }, 150); });
+function csv(){ const t = $(S.v === 'sw' ? 'swItems' : 'mtItems'); if (!t) return;
+  const rows = [...t.querySelectorAll('tr')].map(tr => [...tr.children].map(td => '"' + td.innerText.replace(/\n/g, ' · ').replace(/"/g, '""') + '"').join(','));
+  const b = new Blob(['\ufeff' + rows.join('\r\n')], { type:'text/csv' }), a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = `FG stock - ${S.v === 'sw' ? 'Switchgear' : 'Metering'}${S.loc && S.v === 'mt' ? ' ' + S.loc.toUpperCase() : ''} - ${new Date().toISOString().slice(0, 10)}.csv`; a.click(); }
+load(false);
+setInterval(() => { if (document.visibilityState === 'visible') load(false, true); }, 30 * 60 * 1000);   // pick up the 2-hourly sheet updates while the tab stays open
+</script>
+</body>
+</html>

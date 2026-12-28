@@ -76,7 +76,34 @@ async function readSheet() {
   return toItems(parseCsv(text));
 }
 
+// 28-Dec-2026: ?sheet=metering → the "Metering" sheet of the same file (FG Stock tab): stock split ELM / CBE / AHM.
+// Read by sheet name (Google "gviz" CSV), so the tab's gid does not matter; env METER_STOCK_CSV_URL overrides it.
+const METER_URL = process.env.METER_STOCK_CSV_URL ||
+  `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&headers=1&sheet=Metering`;
+function toMeter(rows) {
+  const hi = rows.findIndex(r => r.some(c => norm(c) === 'catcode') && r.some(c => norm(c) === 'fgstock'));
+  if (hi < 0) throw new Error('Header row with "CatCode" and "FG Stock" not found in the Metering sheet');
+  const h = rows[hi].map(norm), col = n => h.indexOf(n), g = (r, i) => (i >= 0 ? r[i] : '');
+  const C = { catg: col('category'), code: col('itemcode'), cat: col('catcode'), model: col('modelid'), name: col('itemname'), lp: col('listprice'),
+    elm: col('elmstock'), cbe: col('cbestock'), ahm: col('ahmstock'), fg: col('fgstock'), rem: col('remarks') };
+  return rows.slice(hi + 1).filter(r => String(g(r, C.cat)).trim() || String(g(r, C.code)).trim()).map(r => ({
+    catg: String(g(r, C.catg)).trim(), code: String(g(r, C.code)).trim(), cat: String(g(r, C.cat)).trim(), model: String(g(r, C.model)).trim(),
+    name: String(g(r, C.name)).trim(), lp: num(g(r, C.lp)), elm: num(g(r, C.elm)), cbe: num(g(r, C.cbe)), ahm: num(g(r, C.ahm)), fg: num(g(r, C.fg)),
+    rem: String(g(r, C.rem)).trim() }));
+}
+async function readMeter() {
+  const r = await fetch(METER_URL, { redirect: 'follow' }), text = await r.text();
+  if (!r.ok) throw new Error(`Google Sheet returned ${r.status}`);
+  if (/^\s*<(!doctype|html)/i.test(text)) throw new Error('The Metering sheet cannot be read – share the file "Anyone with the link – Viewer".');
+  return toMeter(parseCsv(text));
+}
+
 module.exports = async (req, res) => {
+  if ((req.query || {}).sheet === 'metering') {   // 28-Dec-2026: FG Stock tab – Metering view (cached 10 min at Vercel's edge)
+    try { const items = await readMeter(); res.setHeader('Cache-Control', (req.query || {}).fresh ? 'no-store' : 's-maxage=600, stale-while-revalidate=1200');
+      return res.status(200).json({ fetchedAt: new Date().toISOString(), count: items.length, items }); }
+    catch (e) { res.setHeader('Cache-Control', 'no-store'); return res.status(502).json({ error: e.message }); }
+  }
   res.setHeader('Cache-Control', 'no-store');
   const q = req.query || {};
   // 15-Dec-2026: ?pending=1 → copy the OEM "Pending Orders" Drive file into Supabase (lib/oemPending.js); called every 2 h by /api/cron-2h

@@ -43,6 +43,8 @@
         accTbl: { cards: true, title: 1, keep: [1, 2, 4, 5, 7, 8], rows: 12 } } },
     'frame-lvs': { open: 2, tables: {
         projTbl: { keep: [0, 2, 8, 9, 10, 11], rows: 15 }, powTbl: { keep: [0, 1, 3, 4, 8] }, poTbl: { keep: [0, 2, 10, 14, 15, 16], rows: 15 } } },
+    'frame-fgstock': { open: 3, tables: { swSum: { keep: [0, 1, 5, 7] }, swItems: { cards: true, title: 0, keep: [0, 1, 6, 7, 12], rows: 20 },
+        mtSum: { keep: [0, 1, 2, 3] }, mtItems: { cards: true, title: 0, keep: [0, 1, 4, 5, 6], rows: 20 } } },   // 28-Dec-2026
     'frame-regiontrack': { open: 9, tables: { league: { keep: [0, 1, 2, 3, 7], rows: 30 } } },
     'frame-control': { open: 9, tables: { rows: { cards: true, title: 1, keep: [1, 2, 3, 4, 5, 10] }, pRows: { cards: true, title: 1, keep: [1, 2, 3, 4, 5, 9] } } }
   };
