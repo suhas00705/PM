@@ -252,6 +252,9 @@
   .drange b{color:#0b4f86}.drange span{color:var(--t2)}.drange select{font:inherit;font-size:12.5px;border:1px solid var(--line);border-radius:8px;padding:4px 6px;background:#fff}
   .drange .q{font:inherit;font-size:12px;font-weight:700;border:1px solid var(--line);background:#fff;border-radius:999px;padding:4px 10px;cursor:pointer;color:var(--t2)}.drange .q:hover{border-color:#0073c8;color:#0073c8}
   .drange .sep{width:1px;height:18px;background:#cfdcef}.drange .hint{color:#8a9bb8;font-size:12px}
+  .kday{cursor:pointer;transition:transform .15s,box-shadow .15s}.kday:hover{transform:translateY(-2px);box-shadow:0 10px 24px rgba(0,0,0,.25);border-color:rgba(255,255,255,.55)!important}
+  .kday .kgo{font-size:11px;opacity:.85;margin-left:4px}
+  .drgc .bar{display:inline-block;height:7px;border-radius:9px;background:linear-gradient(90deg,#0f9d76,#3ddc84);vertical-align:middle;margin-left:8px}
   .dtwo{display:grid;grid-template-columns:1fr;gap:12px}.dr.max .dtwo{grid-template-columns:1.25fr 1fr}
   .dk{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-bottom:14px}
   .dk .k{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 12px}
@@ -560,6 +563,7 @@ const chip = p => p == null ? '<span class="chip c-na">—</span>' : `<span clas
 const grTxt = (a, l) => !l ? (a ? '<span class="gr-up">new</span>' : '—') : `<span class="${a >= l ? 'gr-up' : 'gr-dn'}">${a >= l ? '▲' : '▼'} ${Math.abs((a - l) / l * 100).toFixed(1)}%</span>`;
 
 /* ---------- render ---------- */
+document.addEventListener('click', e => { if (e.target.closest('[data-allday]')) { S.dm = null; openRegion(ALLR); $('dr').scrollTop = 0; } });
 function renderAll(){ if (!S.raw) return; renderHero(); renderLeague(); renderMonths(); if (S.open) openRegion(S.open, true); }
 
 function gauge(p){
@@ -588,7 +592,7 @@ function renderHero(){
     <div class="kp">
       <div class="k"><div class="l">${S.months.length === 1 ? 'Monthly target' : 'Target'} · plain</div><div class="v">₹${fCr(hasT ? tot.pl : null)}</div><div class="s">${hasT ? esc(periodLabel()) + ' · 520 Cr phased 20/25/25/30' : 'targets set for FY 2026-27 only'}</div></div>
       <div class="k"><div class="l">Carried forward</div><div class="v">${hasT ? '₹' + fCr(cf) : '—'}</div><div class="s">${hasT ? 'shortfall from earlier months' : ''}${hasT && OBK && S.doc === 'INV' && cf > 0 ? `<br><span class="cover">order book covers it ${(OBK.pv / cf).toFixed(1)}×</span>` : ''}</div></div>
-      <div class="k"><div class="l">${docW} · achieved</div><div class="v">₹${fCr(tot.a)}</div><div class="s">${hasT ? (tot.pl - tot.a > 0 ? 'gap to plain target ₹' + fCr(tot.pl - tot.a) : 'ahead of plain target by ₹' + fCr(tot.a - tot.pl)) : ''}</div></div>
+      <div class="k kday" data-allday="1" title="Click for day-wise ${docW.toLowerCase()} with regions, product series and ${S.doc === 'OB' ? 'OA' : 'invoice'} details"><div class="l">${docW} · achieved <span class="kgo">📅</span></div><div class="v">₹${fCr(tot.a)}</div><div class="s">${hasT ? (tot.pl - tot.a > 0 ? 'gap to plain target ₹' + fCr(tot.pl - tot.a) : 'ahead of plain target by ₹' + fCr(tot.a - tot.pl)) : ''}</div></div>
       <div class="k"><div class="l">vs last year (same period)</div><div class="v ${tot.a >= tot.l ? 'up' : 'dn'}">${tot.l ? (tot.a >= tot.l ? '▲ ' : '▼ ') + Math.abs((tot.a - tot.l) / tot.l * 100).toFixed(1) + '%' : '—'}</div><div class="s">LY ₹${fCr(tot.l)}</div></div>
       <div class="k"><div class="l">Regions on target</div><div class="v">${hasT ? on + ' / ' + withT : '—'}</div><div class="s">at or above 100% for the period</div></div>
       <div class="k" style="background:rgba(123,79,214,.22);border-color:rgba(190,160,255,.35)"><div class="l">Potentials won · period</div><div class="v">₹${fCr(tot.wv)}</div><div class="s">${tot.wn} deals closed won</div></div>
@@ -806,11 +810,14 @@ function donut(list, total){
   s += `<text x="${cx}" y="${cy - 4}" text-anchor="middle" font-size="22" font-weight="800" fill="#16264d">${fL(total)}</text><text x="${cx}" y="${cy + 16}" text-anchor="middle" font-size="11" fill="#7a8fb8">₹ lakhs</text></svg>`;
   return s;
 }
+const ALLR = '__ALL__', isDayV = () => S.open === ALLR || S.dmode === 'day';
+const regTitle = r => r === ALLR ? 'All regions' + (S.gm ? ' · ' + S.gm : '') : r;
 function openRegion(r, keep){
-  if (S.open !== r) { S.ddays = new Set(); S.dsr = null; S.dq = ''; S.dopen = new Set(); }
+  if (S.open !== r) { S.ddays = new Set(); S.dsr = null; S.drg = null; S.dq = ''; S.dopen = new Set(); }
   S.open = r; if (!keep) S.openBk = null;
   $('dMode').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.dm === (S.dmode || 'ov')));
-  if (S.dmode === 'day') { $('dTitle').textContent = r; $('ov').classList.add('on'); $('dr').classList.add('on'); return openDay(r); }
+  $('dMode').style.display = r === ALLR ? 'none' : '';
+  if (isDayV()) { $('dTitle').textContent = regTitle(r); $('ov').classList.add('on'); $('dr').classList.add('on'); return openDay(r); }
   const x = regionStats(r), list = basketsOf(r), tot = list.reduce((s, o) => s + o.a, 0);
   list.forEach((o, i) => o.c = BK_COL[i % BK_COL.length]);
   $('dTitle').textContent = r;
@@ -914,7 +921,7 @@ async function openDay(r){
   if (!S.dd[k]) { $('dBody').innerHTML = '<div class="empty">Loading day-wise figures…</div>';
     const y = dYear(m), from = `${y}-${String(m).padStart(2, '0')}-01`, to = `${y}-${String(m).padStart(2, '0')}-${String(new Date(y, m, 0).getDate()).padStart(2, '0')}`;
     try { S.dd[k] = await rpc('rt_daily', { p_rg:r, p_doc:S.doc, p_from:from, p_to:to }); } catch (e) { S.dd[k] = { err:e.message || String(e) }; }
-    if (S.open !== r || S.dmode !== 'day') return; }
+    if (S.open !== r || !isDayV()) return; }
   $('dBody').innerHTML = dayHtml(r, m, S.dd[k]);
 }
 function dayHtml(r, m, D){
@@ -923,14 +930,17 @@ function dayHtml(r, m, D){
   const mon = sel.length > 1 ? `<div class="dmon">${sel.map(x => `<button data-dmon="${x}" class="${x === m ? 'on' : ''}">${MN[x]}</button>`).join('')}</div>` : '';
   if (D.err) return mon + `<div class="empty">Could not load — ${esc(D.err)}${/rt_daily|PGRST202|404/.test(D.err) ? '<br>Run <b>supabase\\rt_daily.sql</b> in Supabase once.' : ''}</div>`;
   const y = dYear(m), dim = new Date(y, m, 0).getDate(), now = new Date(), isCur = now.getFullYear() === y && now.getMonth() + 1 === m, last = isCur ? now.getDate() : (new Date(y, m - 1, 1) > now ? 0 : dim);
-  const by = {}; (D.days || []).forEach(([d, n, v]) => by[+String(d).slice(8, 10)] = { n:+n, v:+v });
+  const AL = r === ALLR, RS = AL ? new Set(allRegions().map(x => x.r)) : null;
+  const docs0 = (D.docs || []).map(a => ({ id:String(a[0]), d:String(a[1]).slice(0, 10), card:a[2], ch:a[3], bk:a[4], q:+a[5], v:+a[6], sr:a[7] || [], rg:a[8] || r })).filter(x => !AL || RS.has(x.rg));
+  const by = {}; if (AL) docs0.forEach(x => { const o = by[+x.d.slice(8, 10)] || (by[+x.d.slice(8, 10)] = { n:0, v:0 }); o.n++; o.v += x.v; });
+  else (D.days || []).forEach(([d, n, v]) => by[+String(d).slice(8, 10)] = { n:+n, v:+v });
   const days = Array.from({ length:dim }, (_, i) => { const d = i + 1, o = by[d] || { n:0, v:0 }; return { d, n:o.n, v:o.v, dow:new Date(y, m - 1, d).getDay(), fut:d > last }; });
   let c = 0; days.forEach(x => { c += x.v; x.c = c; });
   const SD = S.ddays || (S.ddays = new Set());
   const dL = (() => { const a = [...SD].sort((p, q) => p - q), out = []; for (let i = 0; i < a.length; i++) { let j = i; while (j + 1 < a.length && a[j + 1] === a[j] + 1) j++; out.push(j > i ? `${a[i]}–${a[j]}` : String(a[i])); i = j; } return out.join(', ') + ' ' + MN[m]; })();
-  const tot = c, docs = (D.docs || []).map(a => ({ id:String(a[0]), d:String(a[1]).slice(0, 10), card:a[2], ch:a[3], bk:a[4], q:+a[5], v:+a[6], sr:a[7] || [] }));
+  const tot = c, docs = docs0;
   const best = days.reduce((b, x) => x.v > b.v ? x : b, { v:0 }), work = days.filter(x => !x.fut && x.dow !== 0), zero = work.filter(x => !x.v).length;
-  const x0 = regionStats(r), plainM = (x0.T != null && typeof plan === 'function') ? plan(x0.T, m) : null;
+  const x0 = AL ? { T:allRegions().reduce((t, x) => t + (x.T || 0), 0) } : regionStats(r), plainM = (x0.T != null && typeof plan === 'function') ? plan(x0.T, m) : null;
   const kp = (l, v, s2) => `<div class="k"><div class="l">${l}</div><div class="v">${v}</div><div class="s">${s2}</div></div>`;
   const selV = days.filter(x => SD.has(x.d)).reduce((t, x) => t + x.v, 0), selN = days.filter(x => SD.has(x.d)).reduce((t, x) => t + x.n, 0);
   const opt = d => Array.from({ length:dim }, (_, i) => `<option value="${i + 1}"${i + 1 === d ? ' selected' : ''}>${i + 1} ${MN[m]}</option>`).join('');
@@ -956,34 +966,43 @@ function dayHtml(r, m, D){
   const pts = days.filter(x => !x.fut).map((x, i) => `${cx(i)},${y2(x.c)}`).join(' ');
   if (pts) g += `<polyline points="${pts}" fill="none" stroke="#f08c2a" stroke-width="2.2" stroke-linejoin="round" pointer-events="none"/>`;
   g += '</svg>';
-  h += `<div class="card"><div class="card-h"><div><h2>${isOB ? 'Order booking' : 'Invoicing'} by day — ${esc(r)} · ${MN[m]}</h2><div class="sub">Bars = ₹ L that day (left) · orange = month to date (right) · dashed = month target spread over the days · shaded = Sunday · click bars or days to add them to your selection</div></div></div>${rangeBar}<div class="dchart">${g}</div>
+  h += `<div class="card"><div class="card-h"><div><h2>${isOB ? 'Order booking' : 'Invoicing'} by day — ${esc(regTitle(r))} · ${MN[m]}</h2><div class="sub">Bars = ₹ L that day (left) · orange = month to date (right) · dashed = month target spread over the days · shaded = Sunday · click bars or days to add them to your selection</div></div></div>${rangeBar}<div class="dchart">${g}</div>
     <div class="dtb" style="max-height:240px;margin-top:10px"><table><thead><tr><th class="l">Date</th><th>${Ws}</th><th>Value ₹ L</th><th>Month to date</th>${plainM ? '<th>% of target</th>' : ''}</tr></thead><tbody>${days.filter(x => !x.fut).reverse().map(x => `<tr class="${x.v ? 'ck' : ''}${x.dow === 0 ? ' sun' : ''}${SD.has(x.d) ? ' sel' : ''}"${x.v ? ` data-dday="${x.d}"` : ''}><td class="l">${x.d} ${MN[m]} <small>${'SuMoTuWeThFrSa'.substr(x.dow * 2, 2)}</small></td><td>${x.n || '—'}</td><td>${x.v ? fL(x.v) : '—'}</td><td>${fL(x.c)}</td>${plainM ? `<td>${Math.round(x.c / plainM * 100)}%</td>` : ''}</tr>`).join('')}</tbody></table></div></div>`;
   // OA / invoice details
   // 28-Dec-2026 (user): product series of the month (or of the day clicked) – click a series to filter the OA list
-  const inDay = docs.filter(x => !SD.size || SD.has(+x.d.slice(8, 10))), SR = {};
+  const inDay0 = docs.filter(x => !SD.size || SD.has(+x.d.slice(8, 10)));
+  // 29-Dec-2026 (user): region-wise booking for the days chosen – click a region to see only its OAs and series
+  const RG = {}; if (AL) inDay0.forEach(x => { const o = RG[x.rg] || (RG[x.rg] = { n:0, v:0, c:new Set() }); o.n++; o.v += x.v; o.c.add(x.card); });
+  if (S.drg && !RG[S.drg]) S.drg = null;
+  const inDay = inDay0.filter(x => !S.drg || x.rg === S.drg), SR = {};
+  const rgl = Object.entries(RG).sort((a, b) => b[1].v - a[1].v), rgT = rgl.reduce((t, z) => t + z[1].v, 0), rgM = Math.max(1, ...rgl.map(z => z[1].v));
+  const rgCard = AL ? `<div class="card drgc"><div class="card-h"><div><h2>Region-wise ${isOB ? 'booking' : 'invoicing'} · ${SD.size ? dL : MN[m]}</h2><div class="sub">${rgl.length} regions · ₹${fL(rgT)} L · click a region to see only its ${Ws} and product series</div></div>${S.drg ? `<span class="dflt">Region: ${esc(S.drg)} <button data-drgx="1" title="All regions">×</button></span>` : ''}</div>
+    <div class="dtb" style="max-height:340px"><table><thead><tr><th class="l">Region</th><th>${Ws}</th><th>Customers</th><th>Value ₹ L</th><th class="l">Share</th></tr></thead><tbody>
+    ${rgl.map(([k, o]) => `<tr class="ck${S.drg === k ? ' sel' : ''}" data-drg="${esc(k)}"><td class="l"><b>${esc(k)}</b></td><td>${o.n}</td><td>${o.c.size}</td><td>${fL(o.v)}</td><td class="l">${rgT ? (o.v / rgT * 100).toFixed(1) : 0}%<span class="bar" style="width:${Math.max(2, o.v / rgM * 120)}px"></span></td></tr>`).join('')}
+    ${rgl.length ? `<tr class="tot"><td class="l">Total</td><td>${inDay0.length}</td><td>${new Set(inDay0.map(x => x.card)).size}</td><td>${fL(rgT)}</td><td class="l">100%</td></tr>` : ''}</tbody></table></div></div>` : '';
   inDay.forEach(x => x.sr.forEach(z => { const o = SR[z[0]] || (SR[z[0]] = { n:0, q:0, v:0 }); o.n++; o.q += +z[1]; o.v += +z[2]; }));
   const srl = Object.entries(SR).sort((a, b) => b[1].v - a[1].v), srT = srl.reduce((t, z) => t + z[1].v, 0), srM = Math.max(1, ...srl.map(z => z[1].v));
   if (S.dsr && !SR[S.dsr]) S.dsr = null;
-  const serCard = `<div class="card dsr"><div class="card-h"><div><h2>Product series · ${SD.size ? dL : MN[m]}</h2><div class="sub">${srl.length} series · ₹${fL(srT)} L · click a series to see only its ${Ws}</div></div></div>
+  const serCard = `<div class="card dsr"><div class="card-h"><div><h2>Product series · ${SD.size ? dL : MN[m]}${S.drg ? ' · ' + esc(S.drg) : ''}</h2><div class="sub">${srl.length} series · ₹${fL(srT)} L · click a series to see only its ${Ws}</div></div></div>
     <div class="dtb" style="max-height:480px"><table><thead><tr><th class="l">Product series</th><th>${Ws}</th><th>Qty</th><th>Value ₹ L</th><th class="l">Share</th></tr></thead><tbody>
     ${srl.map(([k, o]) => `<tr class="ck${S.dsr === k ? ' sel' : ''}" data-dsr="${esc(k)}"><td class="l"><b>${esc(k)}</b></td><td>${o.n}</td><td>${Math.round(o.q).toLocaleString('en-IN')}</td><td>${fL(o.v)}</td><td class="l">${srT ? (o.v / srT * 100).toFixed(1) : 0}%<span class="bar" style="width:${Math.max(3, o.v / srM * 90)}px"></span></td></tr>`).join('') || '<tr><td colspan="5" class="l" style="color:#8a9bb8">No series</td></tr>'}
     ${srl.length ? `<tr class="tot"><td class="l">Total</td><td>${inDay.length}</td><td>${Math.round(srl.reduce((t, z) => t + z[1].q, 0)).toLocaleString('en-IN')}</td><td>${fL(srT)}</td><td class="l">100%</td></tr>` : ''}</tbody></table></div></div>`;
-  const q = (S.dq || '').toLowerCase(), L = inDay.filter(x => (!S.dsr || x.sr.some(z => z[0] === S.dsr)) && (!q || [x.id, x.card, x.ch, x.bk, x.sr.map(z => z[0]).join(' ')].join(' ').toLowerCase().includes(q)));
+  const q = (S.dq || '').toLowerCase(), L = inDay.filter(x => (!S.dsr || x.sr.some(z => z[0] === S.dsr)) && (!q || [x.id, x.card, x.ch, x.bk, x.rg, x.sr.map(z => z[0]).join(' ')].join(' ').toLowerCase().includes(q)));
   const sumV = L.reduce((t, x) => t + x.v, 0), sumQ = L.reduce((t, x) => t + x.q, 0);
-  h += `<div class="dtwo"><div class="card"><div class="card-h"><div><h2>${W} details${' · ' + (SD.size ? dL : MN[m])}</h2><div class="sub">${L.length} ${L.length === 1 ? W : Ws} · ₹${fL(sumV)} L${S.dsr ? ` (full ${W} values; ${esc(S.dsr)} alone ₹${fL(SR[S.dsr] ? SR[S.dsr].v : 0)} L)` : ''} · click ▸ for the product series in it</div></div></div>
+  h += rgCard + `<div class="dtwo"><div class="card"><div class="card-h"><div><h2>${W} details${' · ' + (SD.size ? dL : MN[m])}${S.drg ? ' · ' + esc(S.drg) : ''}</h2><div class="sub">${L.length} ${L.length === 1 ? W : Ws} · ₹${fL(sumV)} L${S.dsr ? ` (full ${W} values; ${esc(S.dsr)} alone ₹${fL(SR[S.dsr] ? SR[S.dsr].v : 0)} L)` : ''} · click ▸ for the product series in it</div></div></div>
     <div class="dtools">${SD.size ? `<span class="dflt">Days: ${esc(dL)} <button data-dclr="1" title="Show the whole month">×</button></span>` : ''}${S.dsr ? `<span class="dflt">Series: ${esc(S.dsr)} <button data-dsrx="1" title="All series">×</button></span>` : ''}<input id="ddq" placeholder="Search ${W} no., customer, basket, series…" value="${esc(S.dq || '')}"><span style="flex:1"></span><button class="btn" data-dcsv="1">⬇ CSV</button></div>
-    <div class="dtb" style="max-height:480px"><table id="dDocs"><thead><tr><th class="l">${W} no.</th><th class="l">Date</th><th class="l">Customer</th><th class="l">Channel</th><th class="l">Basket / series</th><th>Qty</th><th>Value ₹ L</th></tr></thead><tbody>
+    <div class="dtb" style="max-height:480px"><table id="dDocs"><thead><tr><th class="l">${W} no.</th><th class="l">Date</th><th class="l">Customer</th>${AL ? '<th class="l">Region</th>' : ''}<th class="l">Channel</th><th class="l">Basket / series</th><th>Qty</th><th>Value ₹ L</th></tr></thead><tbody>
     ${L.map(x => { const o = S.dopen && S.dopen.has(x.id);
-      return `<tr class="ck" data-doa="${esc(x.id)}"><td class="l"><b style="color:#0073c8">${o ? '▾' : '▸'} ${esc(x.id)}</b></td><td class="l">${new Date(x.d + 'T00:00:00').toLocaleDateString('en-IN', { day:'2-digit', month:'short' })}</td><td class="l">${esc(x.card || '—')}</td><td class="l">${esc(x.ch || '—')}</td><td class="l">${esc(x.bk || '—')}${x.sr.length ? ` <small style="color:#8a9bb8">· ${esc(x.sr[0][0])}${x.sr.length > 1 ? ' +' + (x.sr.length - 1) : ''}</small>` : ''}</td><td>${Math.round(x.q).toLocaleString('en-IN')}</td><td><b>${fL(x.v)}</b></td></tr>` +
-        (o ? x.sr.map(z => `<tr class="ln"><td class="l" colspan="5">${esc(z[0])}</td><td>${Math.round(+z[1]).toLocaleString('en-IN')}</td><td>${fL(+z[2])}</td></tr>`).join('') : ''); }).join('') || `<tr><td colspan="7" class="l" style="color:#8a9bb8">No ${Ws} ${S.ddays && S.ddays.size ? 'on these days' : 'in this month'}</td></tr>`}
-    ${L.length ? `<tr class="tot"><td class="l" colspan="5">Total · ${new Set(L.map(x => x.card)).size} customers</td><td>${Math.round(sumQ).toLocaleString('en-IN')}</td><td>${fL(sumV)}</td></tr>` : ''}</tbody></table></div></div>${serCard}</div>`;
+      return `<tr class="ck" data-doa="${esc(x.id)}"><td class="l"><b style="color:#0073c8">${o ? '▾' : '▸'} ${esc(x.id)}</b></td><td class="l">${new Date(x.d + 'T00:00:00').toLocaleDateString('en-IN', { day:'2-digit', month:'short' })}</td><td class="l">${esc(x.card || '—')}</td>${AL ? `<td class="l" style="color:#0f7a5c;font-weight:600">${esc(x.rg)}</td>` : ''}<td class="l">${esc(x.ch || '—')}</td><td class="l">${esc(x.bk || '—')}${x.sr.length ? ` <small style="color:#8a9bb8">· ${esc(x.sr[0][0])}${x.sr.length > 1 ? ' +' + (x.sr.length - 1) : ''}</small>` : ''}</td><td>${Math.round(x.q).toLocaleString('en-IN')}</td><td><b>${fL(x.v)}</b></td></tr>` +
+        (o ? x.sr.map(z => `<tr class="ln"><td class="l" colspan="${AL ? 6 : 5}">${esc(z[0])}</td><td>${Math.round(+z[1]).toLocaleString('en-IN')}</td><td>${fL(+z[2])}</td></tr>`).join('') : ''); }).join('') || `<tr><td colspan="${AL ? 8 : 7}" class="l" style="color:#8a9bb8">No ${Ws} ${S.ddays && S.ddays.size ? 'on these days' : 'in this month'}</td></tr>`}
+    ${L.length ? `<tr class="tot"><td class="l" colspan="${AL ? 6 : 5}">Total · ${new Set(L.map(x => x.card)).size} customers</td><td>${Math.round(sumQ).toLocaleString('en-IN')}</td><td>${fL(sumV)}</td></tr>` : ''}</tbody></table></div></div>${serCard}</div>`;
   return h;
 }
 $('dMax').onclick = () => { const on = !$('dr').classList.contains('max'); $('dr').classList.toggle('max', on); $('dMax').textContent = on ? '⤡' : '⤢'; $('dMax').title = on ? 'Restore the pop-up size' : 'Maximise the pop-up'; try { localStorage.setItem('rtMax', on ? '1' : '0'); } catch (e) {} };
 try { if (localStorage.getItem('rtMax') === '1') { $('dr').classList.add('max'); $('dMax').textContent = '⤡'; } } catch (e) {}
 $('dMode').addEventListener('click', e => { const b = e.target.closest('[data-dm]'); if (!b || !S.open) return; S.dmode = b.dataset.dm; openRegion(S.open, true); $('dr').scrollTop = 0; });
 $('dBody').addEventListener('click', e => {
-  if (S.dmode !== 'day' || !S.open) return;
+  if (!isDayV() || !S.open) return;
   const mo = e.target.closest('[data-dmon]'); if (mo) { S.dm = +mo.dataset.dmon; S.ddays = new Set(); S.dsr = null; return openDay(S.open); }
   const dy = e.target.closest('[data-dday]'); if (dy) { const d = +dy.dataset.dday; S.ddays = S.ddays || new Set(); S.ddays.has(d) ? S.ddays.delete(d) : S.ddays.add(d); const y = $('dr').scrollTop; openDay(S.open); $('dr').scrollTop = y; return; }
   const rg = e.target.closest('[data-drq]'); if (rg) { const m = dMonth(), dim = new Date(dYear(m), m, 0).getDate(), [a, b] = rg.dataset.drq === 'pick' ? [+$('dFrom').value, +$('dTo').value] : rg.dataset.drq.split('-').map(Number);
@@ -991,11 +1010,13 @@ $('dBody').addEventListener('click', e => {
   if (e.target.closest('[data-dclr]')) { S.ddays = new Set(); return openDay(S.open); }
   const sr = e.target.closest('[data-dsr]'); if (sr) { S.dsr = S.dsr === sr.dataset.dsr ? null : sr.dataset.dsr; const y = $('dr').scrollTop; openDay(S.open); $('dr').scrollTop = y; return; }
   if (e.target.closest('[data-dsrx]')) { S.dsr = null; return openDay(S.open); }
+  const rgc = e.target.closest('[data-drg]'); if (rgc) { S.drg = S.drg === rgc.dataset.drg ? null : rgc.dataset.drg; S.dsr = null; const y = $('dr').scrollTop; openDay(S.open); $('dr').scrollTop = y; return; }
+  if (e.target.closest('[data-drgx]')) { S.drg = null; const y = $('dr').scrollTop; openDay(S.open); $('dr').scrollTop = y; return; }
   const oa = e.target.closest('[data-doa]'); if (oa) { S.dopen = S.dopen || new Set(); const k = oa.dataset.doa; S.dopen.has(k) ? S.dopen.delete(k) : S.dopen.add(k); const y = $('dr').scrollTop; openDay(S.open); $('dr').scrollTop = y; return; }
   if (e.target.closest('[data-dcsv]')) { const t = $('dDocs'); if (!t) return; const rows = [...t.querySelectorAll('tr')].filter(tr => !tr.classList.contains('ln')).map(tr => [...tr.children].map(td => '"' + td.innerText.replace(/^[▸▾]\s*/, '').replace(/"/g, '""') + '"').join(','));
-    const b = new Blob(['\ufeff' + rows.join('\r\n')], { type:'text/csv' }), a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = `${S.open} - ${S.doc === 'OB' ? 'OA' : 'invoice'} details - ${MN[dMonth()]}${S.ddays && S.ddays.size ? ' days ' + [...S.ddays].sort((a, b) => a - b).join('_') : ''}.csv`; a.click(); }
+    const b = new Blob(['\ufeff' + rows.join('\r\n')], { type:'text/csv' }), a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = `${regTitle(S.open)} - ${S.doc === 'OB' ? 'OA' : 'invoice'} details - ${MN[dMonth()]}${S.ddays && S.ddays.size ? ' days ' + [...S.ddays].sort((a, b) => a - b).join('_') : ''}.csv`; a.click(); }
 });
-$('dBody').addEventListener('input', e => { if (e.target.id !== 'ddq' || S.dmode !== 'day') return; S.dq = e.target.value; const pos = e.target.selectionStart; openDay(S.open); const q = $('ddq'); if (q) { q.focus(); q.setSelectionRange(pos, pos); } });
+$('dBody').addEventListener('input', e => { if (e.target.id !== 'ddq' || !isDayV()) return; S.dq = e.target.value; const pos = e.target.selectionStart; openDay(S.open); const q = $('ddq'); if (q) { q.focus(); q.setSelectionRange(pos, pos); } });
 function closeDrawer(){ S.open = null; S.openBk = null; $('ov').classList.remove('on'); $('dr').classList.remove('on'); }
 $('dX').onclick = closeDrawer; $('ov').onclick = closeDrawer;
 document.addEventListener('keydown', e => { if (e.key === 'Escape') closeDrawer(); });
