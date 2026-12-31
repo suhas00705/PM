@@ -60,12 +60,17 @@ async function syncLines(accessToken, req, kind = 'lines') {
   const C = LINE_SYNC[kind];
   const deadline = Date.now() + 40000;
   const st = (await sb(`${C.state}?id=eq.1&select=*`))[0] || {};
+  // 31-Dec-2026: the full copy (every line rewritten) now runs once a day; the other slots copy only lines changed
+  // in Zoho since the last run. Rewriting ~170,000 lines every few hours was slowing the whole database down.
+  const changedOnly = req.query?.restart !== '1' && !st.cursor_id && st.last_done && st.last_run
+    && Date.now() - new Date(st.last_done).getTime() < 20 * 3600000;
   let cursor = req.query?.restart === '1' ? null : st.cursor_id || null;
   let sweepStart = cursor && st.sweep_start ? st.sweep_start : new Date().toISOString();
   const runAt = new Date().toISOString();
   let fetched = 0, saved = 0, done = false, removed = 0;
+  const since = changedOnly ? istIso(new Date(st.last_run).getTime() - 3600000) : null;
   while (Date.now() < deadline) {
-    const where = cursor ? `id > ${cursor}` : 'id is not null';
+    const where = (cursor ? `id > ${cursor}` : 'id is not null') + (since ? ` and Modified_Time >= '${since}'` : '');
     const q = `select id, Parent_Id, ${C.cols}, Model_Name, Quantity, Amount, Modified_Time from ${C.module} where ${where} order by id asc limit 2000`;
     const { data, more } = await coql(accessToken, q);
     fetched += data.length;
@@ -86,6 +91,12 @@ async function syncLines(accessToken, req, kind = 'lines') {
     saved += rows.length;
     if (data.length) cursor = String(data[data.length - 1].id);
     if (!more || data.length < 2000) { done = true; break; }
+  }
+  if (changedOnly) {
+    // not finished in time → last_run stays, so the next slot starts from the same point again
+    if (done) await sb(`${C.state}?id=eq.1`, { method: 'PATCH', headers: { Prefer: 'return=minimal' },
+      body: JSON.stringify({ last_run: runAt, note: `changed only: fetched ${fetched}, saved ${saved}` }) });
+    return { ok: true, mode: kind, changedOnly: true, fetched, saved, done, removed: 0, hasMore: !done };
   }
   if (done) {
     // lines not seen since this pass started were deleted in Zoho

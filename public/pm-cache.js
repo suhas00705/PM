@@ -1,6 +1,7 @@
 // pm-cache.js · 08-Dec-2026 (saves Supabase egress)
 // Keeps each tab's Supabase report data (POST /rest/v1/rpc/…) in this browser and re-uses it while the database
 // has not changed. "Has it changed?" is one tiny call (pm_ver_all) per minute. ⟳ / ↻ Refresh always downloads fresh.
+// If the server is busy it shows the last good copy (up to 2 days old) instead of an error.
 // Writes (save / put / set / delete …) are never cached. If anything fails, the page simply downloads as before.
 (function(){
   if (window.__pmCacheOn || !window.fetch || !window.indexedDB) return; window.__pmCacheOn = true;
@@ -35,7 +36,16 @@
       if (!v) return realFetch(input, init);
       if (!fresh) { const c = await get(key);
         if (c && c.v === v && Date.now() - c.at < MAX_AGE) return new Response(c.t, { status:200, headers:{ 'Content-Type':'application/json', 'X-PM-Cache':'hit' } }); }
-      const r = await realFetch(input, init);
+      // 31-Dec-2026: server busy / timeout → try once more, then show the last good copy instead of an error
+      let r = await realFetch(input, init).catch(() => null);
+      if (!r || r.status >= 500) {
+        const old = await get(key), usable = old && Date.now() - old.at < 2 * 864e5;
+        const again = usable ? null : await new Promise(ok => setTimeout(ok, 2500)).then(() => realFetch(input, init)).catch(() => null);
+        if (again && again.ok) r = again;
+        else if (usable) return new Response(old.t, { status:200, headers:{ 'Content-Type':'application/json', 'X-PM-Cache':'last-good' } });
+        else if ([again, r].some(x => x && x.status >= 500)) return new Response('The server is busy just now. Please refresh in a minute.', { status:503 });
+        else return again || r || new Response(JSON.stringify({ message:'The server is busy or you are offline. Please try again in a minute.' }), { status:503 });
+      }
       if (r.ok) r.clone().text().then(t => { if (t.length < 15e6) put(key, { v, t, at:Date.now() }); }).catch(() => {});
       return r;
     } catch (e) { return realFetch(input, init); }

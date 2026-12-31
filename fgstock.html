@@ -154,10 +154,10 @@ function pickSug(i){ const x = SUG[i]; if (!x) return; S.qf = 'cat'; S.q = x.cat
 
 /* ---------- ELM / CBE / AHM breakdown pop-up (click an FG stock value) ---------- */
 function showPop(ev, o, title, sub){
-  const t = o.elm + o.cbe + o.ahm, v = l => o.lp != null ? o[l] * o.lp / 1e5 : o['v_' + l];
-  const rows = LOCS.map(([l, n, c]) => `<tr><td class="l"><i class="lb" style="background:${c}"></i><b>${n}</b></td><td>${fi(o[l])} pcs</td><td>${t ? Math.round(o[l] / t * 100) : 0}%</td></tr>`).join('');
-  const P = $('pop'); P.innerHTML = `<div class="ph"><div><b>${esc(title)}</b><small>${esc(sub)}</small></div><button id="popX">✕</button></div><table><tbody>${rows}<tr class="tot"><td class="l">FG stock</td><td>${fi(o.fg)} pcs</td><td>${o.fg !== t ? '<span class="pill a" title="ELM + CBE + AHM differs from FG stock in the sheet">≠ ' + fi(t) + '</span>' : '100%'}</td></tr></tbody></table>
-    <div class="note" style="padding:8px 12px 10px">${LOCS.map(([l, n, c]) => `<span style="display:inline-block;height:8px;width:${t ? o[l] / t * 100 : 0}%;background:${c}"></span>`).join('')}</div>`;
+  const PL = o.PL || LOCS, tk = o.tk || 'fg', tl = o.tl || 'FG stock', t = PL.reduce((a, [l]) => a + (o[l] || 0), 0);
+  const rows = PL.map(([l, n, c]) => `<tr><td class="l"><i class="lb" style="background:${c}"></i><b>${n}</b></td><td>${fi(o[l])} pcs</td><td>${t ? Math.round(o[l] / t * 100) : 0}%</td></tr>`).join('');
+  const P = $('pop'); P.innerHTML = `<div class="ph"><div><b>${esc(title)}</b><small>${esc(sub)}</small></div><button id="popX">✕</button></div><table><tbody>${rows}<tr class="tot"><td class="l">${esc(tl)}</td><td>${fi(o[tk])} pcs</td><td>${o[tk] !== t ? '<span class="pill a" title="The parts differ from the total in the sheet">≠ ' + fi(t) + '</span>' : '100%'}</td></tr></tbody></table>
+    <div class="note" style="padding:8px 12px 10px">${PL.map(([l, n, c]) => `<span style="display:inline-block;height:8px;width:${t ? o[l] / t * 100 : 0}%;background:${c}"></span>`).join('')}</div>`;
   const r = ev.target.getBoundingClientRect(), W = Math.min(360, innerWidth * .92);
   P.style.left = Math.max(8, Math.min(innerWidth - W - 8, r.left + r.width / 2 - W / 2)) + 'px'; P.style.top = Math.min(innerHeight - 220, r.bottom + 8) + 'px'; P.classList.add('on');
 }
@@ -172,6 +172,8 @@ async function load(fresh, again){
   await Promise.all(tasks); $('loading').classList.add('off'); render();
 }
 
+const SWL = [['fg','FG','#0089b8'],['swg','At SWG','#7c5ce0'],['iqc','IQC','#e08a1e']];
+const swPop = o => Object.assign({}, o, { PL:SWL, tk:'total', tl:'Total stock' });
 /* ---------- KPI ---------- */
 const kp = (l, v, d, cls = '', attr = '') => `<div class="kp ${cls}" ${attr}><div class="l">${l}</div><div class="v">${v}</div><div class="d">${d}</div></div>`;
 
@@ -188,20 +190,21 @@ function renderSw(){
     kp('Due from L&amp;K', fi(sum(all, x => x.d1 + x.d4 + x.d8)) + ' pcs', `1 wk ${fi(sum(all, x => x.d1))} · 4 wk ${fi(sum(all, x => x.d4))} · 8 wk ${fi(sum(all, x => x.d8))}`)];
   // type summary
   const T = {}; all.forEach(x => { const o = T[x.type] || (T[x.type] = { n:0, ins:0, fg:0, swg:0, iqc:0, total:0, open:0, sh:0, due:0 }); o.n++; if (x.total > 0) o.ins++; o.fg += x.fg; o.swg += x.swg; o.iqc += x.iqc; o.total += x.total; o.open += x.open; if (x.st === 'short' || x.st === 'none') o.sh++; o.due += x.d1 + x.d4 + x.d8; });
+  S.ST = T; S.SALL = { fg:sum(all, x => x.fg), swg:sum(all, x => x.swg), iqc:sum(all, x => x.iqc), total:sum(all, x => x.total) };
   const tl = Object.entries(T).sort((a, b) => b[1].total - a[1].total), mx = Math.max(1, ...tl.map(t => t[1].total));
-  const sumT = `<div class="card"><div class="ch"><div><h2>By product type</h2><div class="sub">Click a type to see its items · Total = FG + at SWG + IQC</div></div></div><div class="tw" style="max-height:420px"><table id="swSum"><thead><tr><th class="l">Product type</th><th title="Item codes of this type that have stock now / all item codes of this type in the sheet">Codes in stock / listed</th><th>FG</th><th>At SWG</th><th>IQC</th><th class="l">Total stock</th><th>Open orders</th><th>Items short</th><th>Due from L&amp;K</th></tr></thead><tbody>
-    ${tl.map(([t, o]) => `<tr class="ck${S.grp === t ? ' sel' : ''}" data-grp="${esc(t)}"><td class="l"><b>${esc(t)}</b></td><td>${o.ins} <span class="sub2">/ ${o.n}</span></td><td>${z(o.fg)}</td><td>${z(o.swg)}</td><td>${z(o.iqc)}</td><td class="l"><b>${fi(o.total)}</b><span class="bar" style="width:${Math.max(2, o.total / mx * 110)}px"></span></td><td>${z(o.open)}</td><td>${o.sh ? `<span class="pill r">${o.sh}</span>` : '<span class="z">0</span>'}</td><td>${z(o.due)}</td></tr>`).join('')}
-    <tr class="tot"><td class="l">Total</td><td>${inS.length} / ${all.length}</td><td>${fi(sum(all, x => x.fg))}</td><td>${fi(sum(all, x => x.swg))}</td><td>${fi(sum(all, x => x.iqc))}</td><td class="l">${fi(sum(all, x => x.total))}</td><td>${fi(sum(all, x => x.open))}</td><td>${short.length}</td><td>${fi(sum(all, x => x.d1 + x.d4 + x.d8))}</td></tr></tbody></table></div></div>`;
+  const sumT = `<div class="card"><div class="ch"><div><h2>By product type</h2><div class="sub">Click a type to see its items · click Total stock for the FG / At SWG / IQC breakdown</div></div></div><div class="tw" style="max-height:420px"><table id="swSum"><thead><tr><th class="l">Product type</th><th title="Item codes of this type that have stock now / all item codes of this type in the sheet">Codes in stock / listed</th><th class="l">Total stock</th><th>Open orders</th><th>Items short</th><th>Due from L&amp;K</th></tr></thead><tbody>
+    ${tl.map(([t, o]) => `<tr class="ck${S.grp === t ? ' sel' : ''}" data-grp="${esc(t)}"><td class="l"><b>${esc(t)}</b></td><td>${o.ins} <span class="sub2">/ ${o.n}</span></td><td class="l"><a class="fgv" data-pops="${esc(t)}" title="Click for the FG / At SWG / IQC breakdown"><b>${fi(o.total)}</b></a><span class="bar" style="width:${Math.max(2, o.total / mx * 110)}px"></span></td><td>${z(o.open)}</td><td>${o.sh ? `<span class="pill r">${o.sh}</span>` : '<span class="z">0</span>'}</td><td>${z(o.due)}</td></tr>`).join('')}
+    <tr class="tot"><td class="l">Total</td><td>${inS.length} / ${all.length}</td><td class="l"><a class="fgv" data-pops="__all" title="Click for the FG / At SWG / IQC breakdown">${fi(sum(all, x => x.total))}</a></td><td>${fi(sum(all, x => x.open))}</td><td>${short.length}</td><td>${fi(sum(all, x => x.d1 + x.d4 + x.d8))}</td></tr></tbody></table></div></div>`;
   // items
   const q = S.q.toLowerCase(), STL = { short:['Short', 'a'], none:['No stock – on order', 'r'], ok:['In stock', 'g'], zero:['No stock', 'x'] };
   let L = all.filter(x => (!S.grp || x.type === S.grp) && (!S.st || x.st === S.st) && (!S.inst || x.total > 0 || x.open > 0) && qHit(x));
   L.sort((a, b) => (b.st === 'none' || b.st === 'short') - (a.st === 'none' || a.st === 'short') || b.total - a.total);
-  const items = `<div class="card"><div class="ch"><div><h2>Items${S.grp ? ' · ' + esc(S.grp) : ''}</h2><div class="sub">${fi(L.length)} items · Free = total stock − open customer orders</div></div>
+  const items = `<div class="card"><div class="ch"><div><h2>Items${S.grp ? ' · ' + esc(S.grp) : ''}</h2><div class="sub">${fi(L.length)} items · click Total stock for the FG / At SWG / IQC breakdown</div></div>
     <div class="fl">${srchBox()}
       <div class="seg" id="stSeg">${[['', 'All'], ['short', 'Short'], ['none', 'No stock, on order'], ['ok', 'In stock']].map(([k, t]) => `<button data-st="${k}" class="${S.st === k ? 'on' : ''}">${t}</button>`).join('')}</div>
       <label class="sub2"><input type="checkbox" id="inst" ${S.inst ? 'checked' : ''}> only items with stock or orders</label>${S.grp ? `<button class="btn" data-grp="">✕ ${esc(S.grp)}</button>` : ''}<button class="btn" id="csv">⬇ CSV</button></div></div>
-    <div class="tw"><table id="swItems"><thead><tr><th class="l">Cat code</th><th class="l">Item</th><th class="l">Type</th><th>FG</th><th>At SWG</th><th>IQC</th><th>Total</th><th>Open orders</th><th>Free</th><th>Due 1 wk</th><th>Due 4 wk</th><th>Due 8 wk</th><th class="l">Status</th></tr></thead><tbody>
-    ${L.slice(0, 600).map(x => `<tr><td class="l"><b>${esc(x.cat)}</b><div class="sub2">${esc(x.model)} · ${esc(x.code)}</div></td><td class="l w">${esc(x.name)}</td><td class="l sub2">${esc(x.type)}</td><td>${z(x.fg)}</td><td>${z(x.swg)}</td><td>${z(x.iqc)}</td><td><b>${fi(x.total)}</b></td><td>${z(x.open)}</td><td style="color:${x.free < 0 ? 'var(--bad)' : 'inherit'}">${x.open ? fi(x.free) : '<span class="z">—</span>'}</td><td>${z(x.d1)}</td><td>${z(x.d4)}</td><td>${z(x.d8)}</td><td class="l"><span class="pill ${STL[x.st][1]}">${STL[x.st][0]}</span></td></tr>`).join('') || '<tr><td colspan="13" class="l sub2">Nothing for this selection</td></tr>'}</tbody></table></div>${L.length > 600 ? '<div class="note">Showing the first 600 – search or pick a type to narrow down.</div>' : ''}</div>`;
+    <div class="tw"><table id="swItems"><thead><tr><th class="l">Cat code</th><th class="l">Item</th><th class="l">Type</th><th>Total stock</th><th>Open orders</th><th class="l">Status</th></tr></thead><tbody>
+    ${L.slice(0, 600).map(x => `<tr><td class="l"><b>${esc(x.cat)}</b><div class="sub2">${esc(x.model)} · ${esc(x.code)}</div></td><td class="l w">${esc(x.name)}</td><td class="l sub2">${esc(x.type)}</td><td>${x.total ? `<a class="fgv" data-popsi="${esc(x.cat)}|${esc(x.code)}" title="Click for the FG / At SWG / IQC breakdown"><b>${fi(x.total)}</b></a>` : '<span class="z">0</span>'}</td><td>${z(x.open)}</td><td class="l"><span class="pill ${STL[x.st][1]}">${STL[x.st][0]}</span></td></tr>`).join('') || '<tr><td colspan="6" class="l sub2">Nothing for this selection</td></tr>'}</tbody></table></div>${L.length > 600 ? '<div class="note">Showing the first 600 – search or pick a type to narrow down.</div>' : ''}</div>`;
   return `<div class="kpis">${k.join('')}</div>${sumT}${items}`;
 }
 
@@ -256,6 +259,8 @@ document.addEventListener('click', e => {
   const sg = e.target.closest('[data-sug]'); if (sg) { pickSug(+sg.dataset.sug); return; }
   if (e.target.id === 'popX' || !e.target.closest('#pop')) $('pop').classList.remove('on');
   const pf = e.target.closest('[data-popf]'); if (pf) { e.stopPropagation(); const k = pf.dataset.popf, o = k === '__all' ? S.ALL : S.F[k]; if (o) showPop(e, Object.assign({}, o, { lp:null }), k === '__all' ? 'All metering stock' : k, 'FG stock by location'); return; }
+  const ps = e.target.closest('[data-pops]'); if (ps) { e.stopPropagation(); const k = ps.dataset.pops, o = k === '__all' ? S.SALL : S.ST[k]; if (o) showPop(e, swPop(o), k === '__all' ? 'All switchgear stock' : k, 'Total stock: FG + At SWG + IQC'); return; }
+  const psi = e.target.closest('[data-popsi]'); if (psi) { e.stopPropagation(); const [c, d] = psi.dataset.popsi.split('|'), x = (S.sw.items || []).find(z => z.cat === c && String(z.code) === d); if (x) showPop(e, swPop(x), x.cat, `${x.model || ''} · ${x.name || ''}`.slice(0, 90)); return; }
   const pi = e.target.closest('[data-popi]'); if (pi) { e.stopPropagation(); const [c, d] = pi.dataset.popi.split('|'), x = (S.mt.items || []).find(z => z.cat === c && String(z.code) === d); if (x) showPop(e, x, x.cat, `${x.model} · ${x.name}`.slice(0, 90)); return; }
   const g = e.target.closest('[data-grp]'); if (g) { S.grp = S.grp === g.dataset.grp ? '' : g.dataset.grp; render(); return; }
   const l = e.target.closest('[data-loc]'); if (l) { S.loc = S.loc === l.dataset.loc && l.classList.contains('kp') ? '' : l.dataset.loc; render(); return; }

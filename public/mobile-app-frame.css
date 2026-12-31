@@ -212,3 +212,36 @@ html.app-mode .verdict, html.app-mode .insight { background: #fff6ec !important;
 html.app-mode .kpi .val { color: #3d2c4a !important; font-weight: 800 !important; }
 html.app-mode .kpi .lbl { color: var(--mxc, #f08c5a) !important; font-weight: 700 !important; }
 html.app-mode .pill, html.app-mode .tag { background: #fde8d6 !important; color: #9a4a22 !important; }
+
+/* ===== 31-Dec-2026: compact phone layout – more on one screen, long messages wrap ===== */
+html.app-mode .err, html.app-mode #errBox { overflow-wrap: anywhere; white-space: normal; font-size: 12.5px !important; line-height: 1.4; padding: 8px 12px !important; margin: 0 0 8px !important; }
+@media (max-width: 760px) {
+  html.app-mode .wrap { padding: 8px 8px 28px !important; }
+  html.app-mode .bar { padding: 0 !important; margin: 0 !important; gap: 4px !important; min-height: 0 !important; }
+  html.app-mode .mx-fbtn { font-size: 13px; padding: 6px 12px; margin: 0 0 6px; }
+  html.app-mode .card { padding: 9px 10px !important; margin-bottom: 8px !important; border-radius: 12px !important; }
+  html.app-mode h2 { font-size: 14px !important; }
+  html.app-mode .mx-chev { top: 8px; width: 24px; height: 24px; } html.app-mode .mx-info { top: 9px; }
+  html.app-mode .mx-sec.mx-closed { padding-bottom: 9px !important; }
+  html.app-mode .kpis, html.app-mode .pow, html.app-mode .kpi-row { gap: 6px !important; }
+  html.app-mode .kpi, html.app-mode .card.tile { padding: 10px 9px 7px !important; border-radius: 11px !important; }
+  html.app-mode .kpi .v, html.app-mode .kpi-value, html.app-mode .tile .v, html.app-mode .tile .big { font-size: 16.5px !important; line-height: 1.2; }
+  html.app-mode .kpi .s, html.app-mode .kpi-sub { font-size: 10.5px !important; line-height: 1.3; }
+  html.app-mode table { font-size: 12px; }
+  html.app-mode table.mx-t:not(.mx-cards) td, html.app-mode table.mx-t:not(.mx-cards) th { padding: 5px 6px !important; }
+  html.app-mode table.mx-cards tr { padding: 7px 10px; margin-bottom: 6px; }
+  html.app-mode table.mx-cards td { padding: 2px 6px 2px 0 !important; font-size: 12.5px; }
+  html.app-mode table.mx-cards td.mx-title { font-size: 14px; padding-bottom: 3px !important; }
+  html.app-mode .mx-tbar button { font-size: 12px; padding: 6px 11px; }
+  /* Products: family buttons three per row */
+  html.app-mode .chips { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; gap: 5px !important; margin-bottom: 8px !important; }
+  html.app-mode .chips button { padding: 5px 7px 6px !important; gap: 3px !important; border-radius: 9px !important; }
+  html.app-mode .chips .cn { font-size: 11px !important; gap: 4px !important; }
+  html.app-mode .chips .ci { width: 17px !important; height: 17px !important; font-size: 8px !important; }
+  /* FG Stock: short header, one line of controls */
+  html.app-mode .top { padding: 8px 10px !important; gap: 6px !important; }
+  html.app-mode .top .s { display: none !important; }
+  html.app-mode .top h1 { color: inherit !important; }
+  html.app-mode .top .btnw { padding: 6px 10px !important; font-size: 12px !important; white-space: nowrap; }
+  html.app-mode .top .vt button { padding: 6px 11px !important; font-size: 12.5px !important; }
+}

@@ -13,6 +13,8 @@ const { sb } = require('../lib/appAuth');
 
 const SUPABASE_URL = 'https://xfdfbrfudsaxqgpsdboa.supabase.co';
 const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InhmZGZicmZ1ZHNheHFncHNkYm9hIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODE3OTA1MzgsImV4cCI6MjA5NzM2NjUzOH0.sfUC5Mn_d7-FGkvQHyD01kdGM81TjG4VWzXoFv43n94';
+// 31-Dec-2026: the server key is used for reading / writing, so the public key can be made read-only.
+const DB_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_SERVICE_KEY || SUPABASE_ANON_KEY;
 const FY_START_DATE = '2025-04-01';
 const FY_START = '2025-04-01T00:00:00+05:30';
 const FIELDS = 'id, SAP_OA_No, OA_Date, Status, Subject, Region, Grand_Total, Modified_Time, Created_Time, '
@@ -69,7 +71,7 @@ async function upsert(rows) {
     const batch = all.slice(i, i + 500);
     const res = await fetch(`${SUPABASE_URL}/rest/v1/oa_deal_link?on_conflict=so_id`, {
       method: 'POST',
-      headers: { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${SUPABASE_ANON_KEY}`, 'Content-Type': 'application/json',
+      headers: { apikey: DB_KEY, Authorization: `Bearer ${DB_KEY}`, 'Content-Type': 'application/json',
                  Prefer: 'resolution=merge-duplicates,return=minimal' },
       body: JSON.stringify(batch)
     });
@@ -115,7 +117,7 @@ async function syncLeadConv(req, res, token) {
   for (let i = 0; i < all.length; i += 500) {
     const res2 = await fetch(`${SUPABASE_URL}/rest/v1/lead_conv?on_conflict=lead_id`, {
       method: 'POST',
-      headers: { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${SUPABASE_ANON_KEY}`, 'Content-Type': 'application/json',
+      headers: { apikey: DB_KEY, Authorization: `Bearer ${DB_KEY}`, 'Content-Type': 'application/json',
                  Prefer: 'resolution=merge-duplicates,return=minimal' },
       body: JSON.stringify(all.slice(i, i + 500))
     });
