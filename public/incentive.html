@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script src="/pm-cache.js?v=1"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Product Incentive</title>
+<!-- 31-Dec-2026 · Product Incentive (tab key incentive). Data: RPC pm_incentive(fy) = supabase/incentive.sql.
+     Monthly products are worked out per calendar month; FDP per quarter. To change a rate or minimum price, edit the SQL and the P list below. -->
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--ink:#10243f;--mu:#566a88;--li:#dfe6f0;--bg:#eef2f8;--ac:#0a6fa8;--nav:#0b2b4a;--gold:#f5b301;--good:#0f7a36;--bad:#b3261e;--soft:#f5f8fc}
+body{font-family:Inter,'Segoe UI',system-ui,sans-serif;background:var(--bg);color:var(--ink);font-size:13.5px;line-height:1.45;-webkit-font-smoothing:antialiased}
+button,select,input{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:3px solid #7cc4f5;outline-offset:2px}
+.wrap{max-width:1500px;margin:0 auto;padding:14px 16px 60px}
+.num{font-variant-numeric:tabular-nums}
+.stage{background:var(--nav);color:#fff;border-radius:18px;padding:18px 20px 0;overflow:hidden}
+.hd{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.hd h1{font-size:21px;font-weight:800;letter-spacing:-.01em}
+.seg{display:flex;background:rgba(255,255,255,.1);border-radius:12px;padding:4px;gap:2px}
+.seg button{border:0;background:none;color:#cfe0f1;font-weight:700;padding:8px 15px;border-radius:9px}
+.seg button.on{background:#fff;color:var(--nav)}
+.ctl{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:14px}
+.chips{display:flex;gap:4px;flex-wrap:wrap}
+.chips button{border:1px solid rgba(255,255,255,.25);background:none;color:#dbe8f5;border-radius:9px;padding:7px 11px;font-weight:600}
+.chips button.on{background:var(--gold);border-color:var(--gold);color:#2b2000}
+.chips button:disabled{opacity:.35;cursor:default}
+.ctl select{background:#143a60;color:#fff;border:1px solid rgba(255,255,255,.25);border-radius:9px;padding:8px 10px;max-width:190px}
+.go{background:var(--gold);color:#2b2000;border:0;border-radius:10px;font-weight:800;padding:9px 20px}
+.go.stale{box-shadow:0 0 0 4px rgba(245,179,1,.35)}
+.ghost{background:none;border:1px solid rgba(255,255,255,.35);color:#fff;border-radius:10px;padding:8px 14px;font-weight:600}
+.per{color:#b9cde2;margin-top:12px;font-size:13px}.per b{color:#fff}
+.top{display:grid;grid-template-columns:minmax(250px,1fr) minmax(420px,1.7fr);gap:20px;align-items:end;margin-top:8px}
+.big{padding-bottom:20px}.big .v{font-size:46px;font-weight:800;letter-spacing:-.03em;line-height:1.1}
+.big .c{color:#b9cde2;margin-top:4px}.big .c b{color:#fff}.up{color:#6ee7a0;font-weight:700}.dn{color:#ffb4a8;font-weight:700}
+.trend{display:flex;align-items:flex-end;gap:5px;height:58px;margin-top:14px;max-width:360px}
+.trend div{flex:1;background:#2b5782;border-radius:4px 4px 0 0;min-height:2px}.trend div.on{background:var(--gold)}
+.tl{display:flex;gap:5px;max-width:360px;font-size:10.5px;color:#a9c0d8}.tl span{flex:1;text-align:center}
+.pod{display:grid;grid-template-columns:1fr 1.12fr 1fr;gap:10px;align-items:end}
+.pc{border:0;background:none;padding:0;color:#fff;text-align:center;display:flex;flex-direction:column;align-items:center}
+.pc .nm{font-weight:700;font-size:14px}.pc .rg{color:#a9c0d8;font-size:12px}
+.pc .bl{width:100%;border-radius:12px 12px 0 0;margin-top:8px;padding:12px 6px;background:#1d4a75}
+.pc .bl .p{font-size:22px;font-weight:800}.pc .bl .t{font-size:11.5px;color:#c9dcee}
+.pc.p1 .bl{background:var(--gold);color:#2b2000;height:132px}.pc.p1 .bl .t{color:#5a4300}.pc.p2 .bl{height:102px}.pc.p3 .bl{height:84px}
+.pc .r{font-size:13px;font-weight:800}
+.tabs{display:flex;gap:4px;margin:14px 0 12px;flex-wrap:wrap}
+.tabs button{border:0;background:none;font-weight:700;color:var(--mu);padding:9px 14px;border-radius:10px}
+.tabs button.on{background:#fff;color:var(--ac);box-shadow:0 1px 4px rgba(15,40,80,.1)}
+.g2{display:grid;grid-template-columns:1.55fr 1fr;gap:14px;align-items:start}
+.card{background:#fff;border:1px solid var(--li);border-radius:14px;padding:16px 18px;margin-bottom:14px}
+.card h2{font-size:16px;font-weight:800}.card .s{color:var(--mu);margin:2px 0 12px}
+.race{display:grid;grid-template-columns:26px 128px 1fr 92px;gap:10px;align-items:center;width:100%;border:0;background:none;text-align:left;padding:7px 4px;border-radius:9px}
+.race:hover,.gm:hover{background:var(--soft)}
+.race .k{font-weight:800;color:var(--mu);text-align:center}.race .n{font-weight:700}
+.race .b{height:22px;background:#edf2f8;border-radius:6px;overflow:hidden;position:relative}
+.race .b i{display:block;height:100%;background:var(--ac);border-radius:6px;transition:width .7s cubic-bezier(.2,.8,.2,1)}
+.race:first-of-type .b i{background:var(--gold)}
+.race .a{text-align:right;font-weight:800}.race .m{grid-column:3/5;font-size:12px;color:var(--mu);margin-top:-6px}
+.mv{font-size:11px;font-weight:700}.mv.u{color:var(--good)}.mv.d{color:var(--bad)}
+.zero{display:flex;flex-wrap:wrap;gap:6px}.zero button{background:#fff4f2;border:1px solid #f3cdc7;color:#8f1f18;border-radius:8px;padding:5px 10px;font-weight:600;font-size:12.5px}
+.gm{display:flex;justify-content:space-between;gap:10px;padding:9px 6px;border-top:1px solid var(--li);border-radius:8px}
+.gm b{font-size:14px}.gm small{color:var(--mu);display:block;font-size:12px}
+.tw{overflow-x:auto}table{border-collapse:collapse;width:100%}
+th{background:#0a5f91;color:#fff;text-align:left;font-size:12px;font-weight:700;padding:9px 10px;white-space:nowrap}
+th:first-child{border-radius:8px 0 0 0}th:last-child{border-radius:0 8px 0 0}
+td{padding:9px 10px;border-bottom:1px solid var(--li);vertical-align:top}.r{text-align:right!important}
+tr.se{cursor:pointer}tr.se:hover{background:var(--soft)}tr.open{background:#eaf4fb}
+.pill{display:inline-block;background:#e9f3fa;color:#0a4d78;border-radius:7px;padding:2px 8px;font-weight:600;font-size:12px;margin:0 4px 4px 0}
+.det{background:var(--soft);padding:12px 14px!important}.det h3{font-size:13.5px;margin:12px 0 6px;display:flex;justify-content:space-between}.det h3:first-child{margin-top:0}
+.det th{background:#dce8f2;color:#1f3d5c}.det td{background:#fff}.no{color:var(--bad);font-weight:600}
+.pg{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:12px}
+.pd{background:#fff;border:1px solid var(--li);border-radius:14px;padding:14px 16px;text-align:left}
+button.pd:hover{border-color:var(--ac)}.pd .h{display:flex;justify-content:space-between;gap:8px;font-weight:800;font-size:14.5px}
+.pd p{color:var(--mu);font-size:12.5px;margin-top:4px}.pd .q{margin-top:10px;font-size:13px}.pd.off{background:#f7f9fc}
+.fd{padding:12px 4px;border-top:1px solid var(--li);cursor:pointer}.fd:hover{background:var(--soft)}
+.fd .l{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}.fd .l b{font-size:14px}
+.tr{position:relative;height:16px;background:#edf2f8;border-radius:8px;margin:8px 0 4px}.tr i{display:block;height:100%;border-radius:8px;background:var(--ac)}
+.tr.w1 i{background:var(--good)}.tr.w2 i{background:var(--gold)}.tr u{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--ink)}
+.empty{padding:26px;text-align:center;color:var(--mu)}.hide{display:none!important}
+input.f{border:1px solid var(--li);border-radius:9px;padding:8px 12px;width:260px;max-width:100%;background:#fff}
+.bar{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px;align-items:center}
+.out{border:1px solid var(--li);background:#fff;border-radius:9px;padding:8px 13px;font-weight:700}
+@media(max-width:900px){.top,.g2{grid-template-columns:1fr}.big .v{font-size:38px}.big{padding-bottom:4px}}
+@media(max-width:560px){.wrap{padding:8px 8px 50px}.stage{padding:14px 12px 0;border-radius:14px}.race{grid-template-columns:20px 92px 1fr 70px;gap:7px}.pc .nm{font-size:12px}.pc .bl .p{font-size:17px}.pod{gap:6px}.card{padding:13px 12px}.ctl select{flex:1;max-width:none}
+ .hm{display:none}td,th{padding:8px 7px}.det{padding:8px 4px!important}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body><div class="wrap">
+<div class="stage">
+  <div class="hd"><h1>Product Incentive</h1>
+    <div class="seg" id="mode"><button data-m="mon" class="on">Monthly products</button><button data-m="fdp">FDP quarterly</button></div></div>
+  <div class="ctl"><div class="chips" id="chips"></div></div>
+  <div class="ctl"><select id="fGm" aria-label="GM"></select><select id="fRg" aria-label="Region"></select><select id="fSe" aria-label="Sales engineer"></select>
+    <button class="go" id="go">Generate</button><button class="ghost" id="rst">Clear filters</button><button class="ghost" id="rf" title="Load the latest invoices">⟳ Refresh</button></div>
+  <div class="per" id="per"></div>
+  <div class="top"><div class="big" id="big"></div><div class="pod" id="pod"></div></div>
+</div>
+<div class="card hide" id="err" role="alert" style="margin:14px 0 0;color:var(--bad);font-weight:600"></div>
+<div class="tabs" id="tabs"></div>
+<div id="view"></div>
+</div>
+<script>
+const SUPA='https://xfdfbrfudsaxqgpsdboa.supabase.co/rest/v1', KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InhmZGZicmZ1ZHNheHFncHNkYm9hIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODE3OTA1MzgsImV4cCI6MjA5NzM2NjUzOH0.sfUC5Mn_d7-FGkvQHyD01kdGM81TjG4VWzXoFv43n94', FY=2026;
+let DATA=null, L=[], F=[], RG={}, PEOPLE=[], lastM=4;
+const $=i=>document.getElementById(i), E=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const R=v=>'₹'+Math.round(v).toLocaleString('en-IN'), N=v=>(+v).toLocaleString('en-IN',{maximumFractionDigits:1}), LK=v=>'₹'+(v/1e5).toLocaleString('en-IN',{maximumFractionDigits:1})+' L';
+const MN=['','January','February','March','April','May','June','July','August','September','October','November','December'], MO=[4,5,6,7,8,9,10,11,12,1,2,3], S3=m=>MN[m].slice(0,3);
+const D8=d=>`${d.slice(8)} ${S3(+d.slice(5,7))}`;
+const P={ACB:['ACB (MDO / EDO)','₹500 each · microprocessor release'],MATS:['Motorised ATS','₹500 each for 800–1600A · ₹1,000 for 2000–3200A'],SOL:['Solenoid ATS','₹1,000 for 100–125A · ₹2,000 for 160–630A · ₹5,000 for 800A and above'],
+ GMD:['GMD','₹500 each at ₹18,000 or more'],PQ8800:['PQ 8800X','₹2,000 at ₹1,20,000 · ₹5,000 at ₹2,00,000'],PQ8500:['PQ 8500','₹1,000 at ₹65,000 · ₹2,000 at ₹1,00,000'],LD3:['Load Disconnector 3-phase','₹500 each at ₹6,000 or more'],
+ MCS:['MCS / MTS','₹500 each · 800A and above'],EG100:['EG 100 + ACB / MCCB','₹1,000 each at ₹6,000 or more, with a breaker'],TEMP:['Temperature monitoring + ACB','₹2,000 per TM 2700, with an ACB'],
+ CUBE:['Nanovip Cube with clamps','₹3,000 at ₹1,75,000 including clamps'],NANO1:['Nanovip One','₹2,000 at ₹85,000 · 1000A clamp or 3000A flexi'],EVON:['EVON charger','₹250 each']};
+const GMS={'Nitin Agarwal':['Hyderabad','Vijayawada','East India'],'Anwar':['Delhi NCR','Eastern UP','MP','Punjab','Rajasthan'],'Joseph':['Chennai','Coimbatore','Madurai & Salem','North Kerala','South Kerala','Govt Projects'],'Vaibhav':['Mumbai','Pune','Goa'],'Vinod Kumar':['Karnataka'],'Vivek':['Gujarat','Nagpur & CG'],'Sam J':['Export'],'Head Office':['Data Centre','OEM','Head Office']};
+const gmOf=r=>Object.keys(GMS).find(g=>GMS[g].includes(r))||'Head Office';
+const HOUSE=/^(elmeasure marketing|product management|crm admin|-no sales)/i, qOf=m=>[4,4,4,1,1,1,2,2,2,3,3,3][m-1];
+const S={mode:'mon',m:null,qn:null,gm:'',rg:'',se:'',tab:'board',open:null,q:''}; let G=null;
+function take(d){DATA=d;RG=d.region||{};PEOPLE=Object.keys(RG).filter(s=>!HOUSE.test(s));lastM=d.asof?+d.asof.slice(5,7):4;
+ L=(d.lines||[]).map(a=>({it:a[0],dt:a[1],m:+a[1].slice(5,7),doc:a[2],oa:a[3],cu:a[4],se:a[5],md:a[7],ds:a[8],q:+a[9],p:+a[10],mn:+a[11],rt:+a[12],uq:+a[13],st:a[14]})).map(x=>({...x,inc:x.uq*x.rt,miss:(x.q-x.uq)*x.rt}));
+ F=(d.fdp||[]).map(a=>({se:a[0],dt:a[1],qn:qOf(+a[1].slice(5,7)),doc:a[2],oa:a[3],cu:a[4],v:+a[6],sr:a[7]}));
+ S.m??=lastM;S.qn??=qOf(lastM)}
+async function load(){$('go').disabled=$('rf').disabled=true;$('err').classList.add('hide');if(!DATA)$('view').innerHTML='<div class="card empty">Loading incentive data…</div>';
+ try{const r=await fetch(`${SUPA}/rpc/pm_incentive`,{method:'POST',headers:{apikey:KEY,Authorization:'Bearer '+KEY,'Content-Type':'application/json'},body:JSON.stringify({p_fy:FY})});
+  if(!r.ok)throw new Error(r.status===404?'The incentive SQL has not been run in Supabase yet.':(await r.text()).slice(0,200));
+  take(await r.json());filters();chips();gen()}
+ catch(e){$('err').textContent='Could not load data. '+e.message;$('err').classList.remove('hide');if(!DATA)$('view').innerHTML=''}
+ $('go').disabled=$('rf').disabled=false}
+const slab=v=>v>=3e6?30000:v>=2e6?10000:0;
+const sum=(a,f)=>a.reduce((t,x)=>t+f(x),0), grp=(a,f)=>a.reduce((o,x)=>((o[f(x)]??=[]).push(x),o),{});
+const keep=se=>!HOUSE.test(se)&&(!S.gm||gmOf(RG[se])===S.gm)&&(!S.rg||RG[se]===S.rg)&&(!S.se||se===S.se);
+function board(m){const o={};L.filter(x=>keep(x.se)&&(m==='all'||x.m===m)).forEach(x=>{const e=o[x.se]??={se:x.se,rg:RG[x.se],inc:0,miss:0,u:0,ln:[]};e.inc+=x.inc;e.miss+=x.miss;e.u+=x.uq;e.ln.push(x)});return Object.values(o).sort((a,b)=>b.inc-a.inc||a.se.localeCompare(b.se))}
+function regs(b){const o={};b.forEach(e=>{const r=o[e.rg]??={rg:e.rg,inc:0,n:0,ln:[]};r.inc+=e.inc;if(e.inc)r.n++;r.ln.push(...e.ln)});return Object.values(o).filter(r=>r.inc).sort((a,b)=>b.inc-a.inc)}
+function topP(ln){const g=grp(ln.filter(x=>x.inc),x=>x.it);return Object.entries(g).map(([k,v])=>({k,inc:sum(v,x=>x.inc),u:sum(v,x=>x.uq)})).sort((a,b)=>b.inc-a.inc)}
+function active(){return PEOPLE.filter(keep).filter(s=>DATA.active.includes(s)||(G?.b||[]).some(e=>e.se===s&&e.inc))}
+function filters(){const opt=(l,a,v)=>`<option value="">${l}</option>`+a.map(x=>`<option ${x===v?'selected':''}>${E(x)}</option>`).join('');
+ const rs=[...new Set(PEOPLE.map(s=>RG[s]))].filter(r=>!S.gm||gmOf(r)===S.gm).sort(); const ss=PEOPLE.filter(s=>(!S.gm||gmOf(RG[s])===S.gm)&&(!S.rg||RG[s]===S.rg)).sort();
+ $('fGm').innerHTML=opt('All GMs',Object.keys(GMS),S.gm);$('fRg').innerHTML=opt('All regions',rs,S.rg);$('fSe').innerHTML=opt('All sales engineers',ss,S.se)}
+function chips(){$('chips').innerHTML=S.mode==='mon'?MO.map(m=>`<button data-c="${m}" class="${S.m===m?'on':''}" ${MO.indexOf(m)>MO.indexOf(lastM)?'disabled':''}>${S3(m)}</button>`).join('')+`<button data-c="all" class="${S.m==='all'?'on':''}">Year to date</button>`
+ :[1,2,3,4].map(q=>`<button data-c="${q}" class="${S.qn===q?'on':''}" ${q>qOf(lastM)?'disabled':''}>Q${q} · ${['Apr–Jun','Jul–Sep','Oct–Dec','Jan–Mar'][q-1]}</button>`).join('')}
+function stale(){$('go').classList.add('stale')}
+function pod(a,sub){const c=(e,i)=>e?`<button class="pc p${i}" data-se="${E(e.se)}"><span class="r">${['','1st','2nd','3rd'][i]}</span><span class="nm">${E(e.se)}</span><span class="rg">${E(e.rg)}</span><span class="bl"><span class="p num">${R(e.inc)}</span><br><span class="t">${sub(e)}</span></span></button>`:'<div></div>';
+ $('pod').innerHTML=a.length?c(a[1],2)+c(a[0],1)+c(a[2],3):''}
+function count(el,v){const t0=performance.now();if(matchMedia('(prefers-reduced-motion:reduce)').matches){el.textContent=R(v);return}(function f(t){const k=Math.min(1,(t-t0)/700);el.textContent=R(v*(1-Math.pow(1-k,3)));if(k<1)requestAnimationFrame(f)})(t0);setTimeout(()=>el.textContent=R(v),800)}
+function gen(){$('go').classList.remove('stale');S.mode==='mon'?genM():genF()}
+function genM(){const b=board(S.m),tot=sum(b,e=>e.inc),n=b.filter(e=>e.inc).length;
+ const pm=S.m==='all'||S.m===4?null:MO[MO.indexOf(S.m)-1], pb=pm?board(pm):null, pt=pb?sum(pb,e=>e.inc):0;
+ G={b,tot,pb,pm};const y=S.m==='all'?'':(S.m<4?2027:2026), ld=S.m==='all'?0:new Date(y,S.m,0).getDate();
+ $('per').innerHTML=S.m==='all'?`Invoices from <b>1 April 2026</b> to <b>${+DATA.asof.slice(8)} ${MN[lastM]} ${DATA.asof.slice(0,4)}</b>`:`Invoices from <b>1 ${MN[S.m]} ${y}</b> to <b>${ld} ${MN[S.m]} ${y}</b>${S.m===lastM&&DATA.asof?` · billed so far till ${D8(DATA.asof)}`:''}`;
+ const act=active().length, tr=MO.slice(0,MO.indexOf(lastM)+1).map(m=>[m,sum(board(m),e=>e.inc)]),mx=Math.max(1,...tr.map(t=>t[1]));
+ $('big').innerHTML=`<div class="v num" id="cv"></div><div class="c">earned by <b>${n}</b> of ${act} sales engineers${pb&&pt?` · <span class="${tot>=pt?'up':'dn'}">${tot>=pt?'▲':'▼'} ${Math.abs(Math.round((tot/pt-1)*100))}%</span> vs ${S3(pm)}`:''}</div>
+ <div class="trend">${tr.map(t=>`<div class="${S.m==='all'||t[0]===S.m?'on':''}" style="height:${t[1]/mx*100}%" title="${S3(t[0])}: ${R(t[1])}"></div>`).join('')}</div><div class="tl">${tr.map(t=>`<span>${S3(t[0])}</span>`).join('')}</div>`;
+ count($('cv'),tot);pod(b.filter(e=>e.inc),e=>{const t=topP(e.ln)[0];return t?E(P[t.k][0]):''});
+ $('tabs').innerHTML=[['board','Scoreboard'],['se','Engineers and OA details'],['pd','Products'],['miss','Missed incentive']].map(t=>`<button data-t="${t[0]}" class="${S.tab===t[0]?'on':''}">${t[1]}</button>`).join('');view()}
+function view(){if(S.mode==='fdp')return viewF();({board:vBoard,se:vSe,pd:vPd,miss:vMiss}[S.tab])()}
+function vBoard(){const {b,pb,pm}=G,r=regs(b),pr=pb?regs(pb).map(x=>x.rg):[],mx=r[0]?.inc||1;
+ const all=[...new Set(active().map(s=>RG[s]))],z=all.filter(x=>!r.some(y=>y.rg===x)),zs=active().filter(s=>!b.some(e=>e.se===s&&e.inc)).sort();
+ const gm=Object.keys(GMS).map(g=>{const e=b.filter(x=>gmOf(x.rg)===g),i=sum(e,x=>x.inc),t=active().filter(s=>gmOf(RG[s])===g).length;return{g,i,n:e.filter(x=>x.inc).length,t,top:e[0]}}).filter(x=>x.t).sort((a,b)=>b.i-a.i);
+ $('view').innerHTML=`<div class="g2"><div class="card"><h2>Region race</h2><p class="s">Click a region to see its engineers</p>${r.map((x,i)=>{const p=pr.indexOf(x.rg),d=p<0?0:p-i,t=topP(x.ln)[0];return`<button class="race" data-rg="${E(x.rg)}"><span class="k">${i+1}</span><span class="n">${E(x.rg)}${pm?` <span class="mv ${d>0?'u':'d'}">${d>0?'▲'+d:d<0?'▼'+-d:p<0?'<span class="u" style="color:var(--good)">new</span>':''}</span>`:''}</span><span class="b"><i style="width:${x.inc/mx*100}%"></i></span><span class="a num">${R(x.inc)}</span><span class="m">${x.n} engineer${x.n>1?'s':''} earning · most from ${E(P[t.k][0])}</span></button>`}).join('')||'<div class="empty">No incentive earned in this selection.</div>'}</div>
+ <div><div class="card"><h2>GM league</h2><p class="s">Team total, and how many engineers are earning</p>${gm.map((x,i)=>`<div class="gm"><div><b>${i+1}. ${E(x.g)}</b><small>${x.n} of ${x.t} earning${x.top?.inc?` · best: ${E(x.top.se)}`:''}</small></div><b class="num">${R(x.i)}</b></div>`).join('')}</div>
+ ${z.length?`<div class="card"><h2>Regions still at zero</h2><p class="s">One eligible sale puts them on the board</p><div class="zero">${z.map(x=>`<button data-rg="${E(x)}">${E(x)}</button>`).join('')}</div></div>`:''}
+ <div class="card"><h2>Engineers yet to earn (${zs.length})</h2><p class="s">On the target list, with no incentive in this period</p><div class="zero">${zs.map(x=>`<button data-se="${E(x)}">${E(x)}</button>`).join('')||'Everyone has earned.'}</div></div></div></div>`}
+function lines(ln){return`<div class="tw"><table><tr><th>Invoice date</th><th>Invoice no.</th><th>OA no.</th><th>Customer</th><th>Model</th><th class="r">Qty</th><th class="r">Unit price</th><th class="r">Minimum</th><th class="r">Rate</th><th class="r">Incentive</th></tr>${ln.map(x=>`<tr><td>${D8(x.dt)}</td><td>${E(x.doc)}</td><td>${E(x.oa||'—')}</td><td>${E(x.cu)}</td><td title="${E(x.ds)}">${E(x.md)}</td><td class="r num">${N(x.q)}</td><td class="r num">${R(x.p)}</td><td class="r num">${x.mn?R(x.mn):'—'}</td><td class="r num">${R(x.rt)}</td><td class="r num">${x.inc?`<b>${R(x.inc)}</b>${x.uq<x.q?`<br><small>${N(x.uq)} of ${N(x.q)} matched</small>`:''}`:`<span class="no">${x.st==='low'?'Below minimum price':'No matching breaker'}</span>`}</td></tr>`).join('')}</table></div>`}
+function detail(e){const g=grp(e.ln,x=>x.it);return Object.entries(g).sort((a,b)=>sum(b[1],x=>x.inc)-sum(a[1],x=>x.inc)).map(([k,v])=>`<h3><span>${E(P[k][0])}</span><span class="num">${R(sum(v,x=>x.inc))}</span></h3>${lines(v)}`).join('')}
+function vSe(){$('view').innerHTML=`<div class="card"><div class="bar"><div><h2>Sales engineer statement</h2><p class="s" style="margin:0">Click a name for products, invoices and OA numbers</p></div><div><input class="f" id="q" placeholder="Search engineer, customer or OA no." value="${E(S.q)}"> <button class="out" id="csv">Download Excel (CSV)</button></div></div><div class="tw" id="sw"></div></div>`;seT();
+ $('q').oninput=e=>{S.q=e.target.value;seT()};$('csv').onclick=csv}
+function seT(){const q=S.q.toLowerCase(),b=G.b.filter(e=>!q||e.se.toLowerCase().includes(q)||e.ln.some(x=>(x.cu+' '+x.oa+' '+x.doc).toLowerCase().includes(q)));
+ $('sw').innerHTML=b.length?`<table><tr><th>Rank</th><th>Sales engineer</th><th class="hm">Region</th><th class="hm">Products that earned (units)</th><th class="r hm">Missed</th><th class="r">Incentive</th></tr>${b.map(e=>`<tr class="se ${S.open===e.se?'open':''}" data-o="${E(e.se)}"><td><b>${e.inc?G.b.indexOf(e)+1:'—'}</b></td><td><b>${E(e.se)}</b></td><td class="hm">${E(e.rg)}</td><td class="hm">${topP(e.ln).map(t=>`<span class="pill">${E(P[t.k][0])} ${N(t.u)}</span>`).join('')||'—'}</td><td class="r num hm">${e.miss?R(e.miss):'—'}</td><td class="r num"><b>${R(e.inc)}</b></td></tr>${S.open===e.se?`<tr><td colspan="6" class="det">${detail(e)}</td></tr>`:''}`).join('')}<tr><td></td><td><b>Total</b></td><td class="hm"></td><td class="hm"></td><td class="r num hm"><b>${R(sum(b,e=>e.miss))}</b></td><td class="r num"><b>${R(sum(b,e=>e.inc))}</b></td></tr></table>`:'<div class="empty">No eligible sale matches this search.</div>'}
+function vPd(){const ln=G.b.flatMap(e=>e.ln);const a=Object.keys(P).map(k=>{const v=ln.filter(x=>x.it===k),i=sum(v,x=>x.inc),by=Object.entries(grp(v,x=>x.se)).map(([s,w])=>[s,sum(w,x=>x.inc)]).sort((a,b)=>b[1]-a[1])[0],rb=Object.entries(grp(v,x=>RG[x.se])).map(([s,w])=>[s,sum(w,x=>x.inc)]).sort((a,b)=>b[1]-a[1])[0];return{k,i,u:sum(v,x=>x.uq),by,rb}}).sort((a,b)=>b.i-a.i);
+ $('view').innerHTML=`<div class="pg">${a.map(x=>`<div class="pd ${x.i?'':'off'}"><div class="h"><span>${E(P[x.k][0])}</span><span class="num">${R(x.i)}</span></div><p>${P[x.k][1]}</p><div class="q">${x.i?`<b class="num">${N(x.u)}</b> units earned incentive<br>Top region: <b>${E(x.rb[0])}</b><br>Top engineer: <b>${E(x.by[0])}</b> (${R(x.by[1])})`:'Open for anyone to win'}</div></div>`).join('')}</div>`}
+function vMiss(){const ln=G.b.flatMap(e=>e.ln).filter(x=>x.miss),lo=ln.filter(x=>x.st==='low').sort((a,b)=>b.miss-a.miss),pa=ln.filter(x=>x.st!=='low').sort((a,b)=>b.miss-a.miss);
+ const T=(a,h,s,c)=>`<div class="card"><h2>${h}: ${R(sum(a,x=>x.miss))}</h2><p class="s">${s}</p>${a.length?`<div class="tw"><table><tr><th>Sales engineer</th><th>Product</th><th>Customer</th><th>OA no.</th><th class="r">Units</th><th class="r">Unit price</th><th class="r">${c?'Short by, per unit':'Needs'}</th><th class="r">Incentive missed</th></tr>${a.map(x=>`<tr><td><b>${E(x.se)}</b></td><td>${E(P[x.it][0])}</td><td>${E(x.cu)}</td><td>${E(x.oa||'—')}</td><td class="r num">${N(x.q-x.uq)}</td><td class="r num">${R(x.p)}</td><td class="r num">${c?R(x.mn-x.p):x.it==='TEMP'?'ACB':'ACB / MCCB'}</td><td class="r num"><b>${R(x.miss)}</b></td></tr>`).join('')}</table></div>`:'<div class="empty">Nothing missed here.</div>'}</div>`;
+ $('view').innerHTML=T(lo,'Sold below the minimum price','A better price on these would have paid the engineer',1)+T(pa,'Sold without the matching breaker','Bill the breaker to the same customer in the same month to earn this',0)}
+function genF(){const f=F.filter(x=>x.qn===S.qn&&keep(x.se)),b=Object.entries(grp(f,x=>x.se)).map(([se,ln])=>{const v=sum(ln,x=>x.v);return{se,rg:RG[se],v,inc:slab(v),ln}}).sort((a,b)=>b.v-a.v);G={b};
+ $('per').innerHTML=`FDP invoice value (MCB, RCCB, isolator, SPD, DB) for <b>${['','1 April to 30 June','1 July to 30 September','1 October to 31 December','1 January to 31 March'][S.qn]}</b>`;
+ const w=b.filter(e=>e.inc),nx=b.filter(e=>e.v<2e6)[0];
+ $('big').innerHTML=`<div class="v num" id="cv"></div><div class="c">earned by <b>${w.length}</b> sales engineer${w.length===1?'':'s'}${nx?`<br>Closest to ₹10,000: <b>${E(nx.se)}</b>, needs ${LK(2e6-nx.v)} more`:''}</div>`;count($('cv'),sum(b,e=>e.inc));pod(b.slice(0,3),e=>LK(e.v)+' billed');$('tabs').innerHTML='';view()}
+function viewF(){const mx=Math.max(3.3e6,G.b[0]?.v||0);$('view').innerHTML=`<div class="card"><h2>Road to ₹30,000</h2><p class="s">₹20 L in the quarter pays ₹10,000 and ₹30 L pays ₹30,000. The two marks on each bar show these levels. Click a name for invoices and OA numbers.</p>${G.b.map((e,i)=>`<div class="fd" data-o="${E(e.se)}" tabindex="0"><div class="l"><span><b>${i+1}. ${E(e.se)}</b> &nbsp;${E(e.rg)}</span><span class="num"><b>${LK(e.v)}</b> · ${e.inc?`earns <b>${R(e.inc)}</b>${e.v<3e6?`, ${LK(3e6-e.v)} more for ₹30,000`:''}`:`${LK(2e6-e.v)} more for ₹10,000`}</span></div><div class="tr ${e.inc>1e4?'w2':e.inc?'w1':''}"><i style="width:${e.v/mx*100}%"></i><u style="left:${2e6/mx*100}%"></u><u style="left:${3e6/mx*100}%"></u></div>${S.open===e.se?`<div class="det tw"><table><tr><th>Invoice date</th><th>Invoice no.</th><th>OA no.</th><th>Customer</th><th>Products</th><th class="r">Value before GST</th></tr>${e.ln.sort((a,b)=>b.v-a.v).map(x=>`<tr><td>${D8(x.dt)}</td><td>${E(x.doc)}</td><td>${E(x.oa||'—')}</td><td>${E(x.cu)}</td><td>${E(x.sr)}</td><td class="r num">${R(x.v)}</td></tr>`).join('')}</table></div>`:''}</div>`).join('')||'<div class="empty">No FDP billing in this quarter.</div>'}</div>`}
+function csv(){const c=v=>`"${String(v??'').replace(/"/g,'""')}"`,h=['Sales engineer','Region','Product','Invoice date','Invoice no','OA no','Customer','Model','Qty','Unit price','Minimum price','Rate','Units paid','Incentive','Remark'];
+ const t=[h,...G.b.flatMap(e=>e.ln.map(x=>[e.se,e.rg,P[x.it][0],x.dt,x.doc,x.oa,x.cu,x.md,x.q,x.p,x.mn||'',x.rt,x.uq,x.inc,x.st==='ok'?'':x.st==='low'?'Below minimum price':'No matching breaker']))].map(r=>r.map(c).join(',')).join('\r\n');
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+t],{type:'text/csv'}));a.download=`Product_Incentive_${S.m==='all'?'YTD':S3(S.m)}.csv`;a.click()}
+$('mode').onclick=e=>{const b=e.target.closest('[data-m]');if(!b||!DATA)return;S.mode=b.dataset.m;S.open=null;document.querySelectorAll('#mode button').forEach(x=>x.classList.toggle('on',x===b));chips();gen()};
+$('chips').onclick=e=>{const b=e.target.closest('[data-c]');if(!b||b.disabled)return;const v=b.dataset.c;S.mode==='mon'?S.m=v==='all'?'all':+v:S.qn=+v;S.open=null;chips();stale()};
+$('fGm').onchange=e=>{S.gm=e.target.value;S.rg='';S.se='';filters();stale()};$('fRg').onchange=e=>{S.rg=e.target.value;S.se='';filters();stale()};$('fSe').onchange=e=>{S.se=e.target.value;stale()};
+$('go').onclick=()=>DATA&&gen();$('rf').onclick=load;$('rst').onclick=()=>{if(!DATA)return;S.gm=S.rg=S.se='';S.open=null;S.q='';filters();gen()};
+$('tabs').onclick=e=>{const b=e.target.closest('[data-t]');if(!b)return;S.tab=b.dataset.t;document.querySelectorAll('#tabs button').forEach(x=>x.classList.toggle('on',x===b));view()};
+document.addEventListener('click',e=>{const s=e.target.closest('.wrap [data-se]'),r=e.target.closest('#view [data-rg]'),o=e.target.closest('[data-o]');
+ if(s){S.open=s.dataset.se;if(S.mode==='mon'){S.tab='se';S.q=G.b.some(x=>x.se===S.open)?S.open:'';if(!S.q)S.open=null;gen()}else view();$('view').scrollIntoView({behavior:'smooth'})}
+ else if(r){S.rg=r.dataset.rg;S.gm='';S.se='';S.tab='se';S.q='';filters();gen()}
+ else if(o&&!e.target.closest('.det')){S.open=S.open===o.dataset.o?null:o.dataset.o;S.mode==='fdp'?viewF():seT()}});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('.fd'))e.target.click()});
+load();
+</script></body></html>
